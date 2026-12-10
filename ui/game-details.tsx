@@ -2,6 +2,7 @@ import { useRef } from "react";
 import type { CatalogSnapshot } from "./catalog-store";
 import { PlayMode } from "../src/model";
 import { Artwork } from "./artwork";
+import { playGame } from "./play-game";
 interface GameDetailsProps {
   state: CatalogSnapshot;
   onClose: () => void;
@@ -17,12 +18,8 @@ export function GameDetails({ state, onClose, onPlay }: GameDetailsProps) {
     dialog.current?.close();
   }
   const game = state.selected;
-  function playGame() {
-    if (!game?.cartridge_min_players) return;
-    const party = new URL("https://sidequest-party-dev.melbourneandrew.com/");
-    party.searchParams.set("game", game.id);
-    party.searchParams.set("minPlayers", String(game.cartridge_min_players));
-    onPlay(party.href);
+  function play() {
+    playGame(game, onPlay);
   }
   return (
     <dialog ref={attach} onClose={onClose} aria-labelledby="detail-title">
@@ -50,7 +47,7 @@ export function GameDetails({ state, onClose, onPlay }: GameDetailsProps) {
             ))}
           </div>
           {game?.status === "published" && game.cartridge_min_players ? (
-            <button className="play-game" onClick={playGame}>Play Game</button>
+            <button className="play-game" onClick={play}>Play Game</button>
           ) : (
             <p className="notice">{game?.status === "published" ? "No playable file attached." : "Publish this game to play it in a party."}</p>
           )}
