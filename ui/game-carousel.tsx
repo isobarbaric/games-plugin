@@ -39,7 +39,7 @@ export function GameCarousel({ listings, onOpen }: { listings: Listing[]; onOpen
             <div className="carousel-copy">
               <h3>{game.title}</h3>
               {game.description && <p>{game.description}</p>}
-              <button onClick={() => onOpen(game.id)}>View game</button>
+              <button onClick={() => onOpen(game.id)}>Play Game</button>
             </div>
           </article>
         ))}
