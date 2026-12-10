@@ -20,7 +20,7 @@ The private plugin can then be saved with Plugin Creator and installed through t
 
 ## Current capability
 
-Public catalog search and game details can work without authentication. The server advertises owned reads and creator tools, but those remain unavailable until server-side authentication is configured. The workflow explains that limitation and can prepare proposed listing text in chat without claiming it was saved. It does not bypass auth or use ChatGPT metadata as ownership.
+Sidequest Dev uses open editing on the shared MCP endpoint. Anyone can create a draft, attach files, edit, publish or unpublish any listing. The Published games view shows published listings and Editable listings also includes drafts and unpublished games.
 
 [Play Games](sidequest/skills/play-games/SKILL.md) covers public discovery, offline play and Sidequest rooms. [Create Game](sidequest/skills/create-game/SKILL.md) covers authoring, listing management and cartridge uploads. Published cartridges are eligible for Play next when their player range matches the room.
 
