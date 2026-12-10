@@ -1,3 +1,4 @@
+import { z } from 'zod';
 import type { Connection } from './database';
 import { listingSchema, type Listing, type Metadata, type ListInput, ListingStatus } from './model';
 
@@ -7,6 +8,11 @@ function decode(row: Record<string, unknown>): Listing {
     updated_at: (row.updated_at instanceof Date ? row.updated_at : new Date(String(row.updated_at))).toISOString(),
   });
 }
+const createRequestSchema = z.object({
+  owner_id: z.string(), request_key: z.uuid(), input_hash: z.string(), listing_id: z.uuid(),
+}).strict();
+type CreateRequestRecord = z.infer<typeof createRequestSchema>;
+
 export class ListingRepository {
   constructor(private readonly connection: Connection) {}
   async find(id: string, owner: string | null, owned = false, lock = false): Promise<Listing | null> {
@@ -39,9 +45,9 @@ export class ListingRepository {
   async lockCreateRequest(owner: string, key: string): Promise<void> {
     await this.connection.query('SELECT pg_advisory_xact_lock(hashtextextended($1, 0))', [JSON.stringify([owner, key])]);
   }
-  async findCreateRequest(owner: string, key: string): Promise<Record<string, unknown> | null> {
+  async findCreateRequest(owner: string, key: string): Promise<CreateRequestRecord | null> {
     const result = await this.connection.query('SELECT * FROM listing_create_requests WHERE owner_id=$1 AND request_key=$2', [owner, key]);
-    return result.rows[0] ?? null;
+    return result.rows[0] ? createRequestSchema.parse(result.rows[0]) : null;
   }
   async recordCreateRequest(owner: string, key: string, hash: string, id: string): Promise<void> {
     await this.connection.query('INSERT INTO listing_create_requests VALUES ($1,$2,$3,$4)', [owner, key, hash, id]);

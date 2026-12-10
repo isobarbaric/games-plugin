@@ -71,3 +71,9 @@ Checked files:
 - Next.js builds and tests made no deployment, database-provider, or identity-provider calls. Package installation downloaded public dependencies. The local pnpm configuration emitted an unresolved GITHUB_TOKEN warning; public dependency installation and all checks succeeded without exposing credentials.
 
 PR preparation reran the same CLI with `--changed-since main` against the new empty baseline `6665e1a` (replacing `--all`). Exit 0; the same 12 TypeScript files were checked with zero diagnostics.
+
+## TypeScript contract follow-up
+
+Applied build-frontend's architecture, module-structure, and API type guidance to the complete PR. Service entrypoints now use schema-derived request types, distinguishing optional pre-default inputs from normalized repository inputs. The list response has a named `ListingPage` contract, MCP serialization preserves its concrete result type, and creation-retry records are validated and typed at the repository boundary instead of leaking untyped database values into the service. Runtime validation and public tool behavior remain unchanged.
+
+Rechecked `pnpm typecheck`, `pnpm test` (10 passed), `pnpm build`, and code-contracts with `--changed-since main --profile general`: all exited 0; the same 12 TypeScript files produced zero diagnostics. Hosted-service limitations above still apply.

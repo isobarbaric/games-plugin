@@ -2,7 +2,7 @@ import { createHash, randomUUID } from 'node:crypto';
 import { z } from 'zod';
 import type { Database } from './database';
 import { ListingRepository } from './repository';
-import { CatalogError, ErrorCode, ListingStatus, metadataSchema, createSchema, listSchema, updateSchema, transitionSchema, type Listing, type ListInput } from './model';
+import { CatalogError, ErrorCode, ListingStatus, metadataSchema, createSchema, listSchema, updateSchema, transitionSchema, type Listing, type ListInput, type ListRequest, type ListingPage, type CreateInput, type UpdateInput, type TransitionInput, type Metadata } from './model';
 
 function requireOwner(owner: string | null): string {
   if (!owner) throw new CatalogError(ErrorCode.Unauthenticated, 'Sign in to access your listings.');
@@ -23,7 +23,7 @@ function filterHash(input: ListInput, owner: string | null): string {
 }
 export class ListingService {
   constructor(private readonly database: Database) {}
-  async list(raw: unknown, owner: string | null) {
+  async list(raw: ListRequest, owner: string | null): Promise<ListingPage> {
     const input = listSchema.parse(raw);
     if (input.owned_only) requireOwner(owner);
     const filter = filterHash(input, owner);
@@ -43,7 +43,7 @@ export class ListingService {
   async get(id: string, owner: string | null): Promise<Listing> {
     return requireListing(await new ListingRepository(this.database).find(z.uuid().parse(id), owner));
   }
-  async create(raw: unknown, identity: string | null): Promise<Listing> {
+  async create(raw: CreateInput, identity: string | null): Promise<Listing> {
     const owner = requireOwner(identity);
     const input = createSchema.parse(raw);
     const metadata = metadataSchema.parse({ title: input.title, description: input.description,
@@ -55,14 +55,14 @@ export class ListingService {
       const prior = await repository.findCreateRequest(owner, input.request_key);
       if (prior) {
         if (prior.input_hash !== hash) throw new CatalogError(ErrorCode.Conflict, 'Request key already used with different input.');
-        return requireListing(await repository.find(String(prior.listing_id), owner, true));
+        return requireListing(await repository.find(prior.listing_id, owner, true));
       }
       const listing = await repository.insert(randomUUID(), owner, metadata);
       await repository.recordCreateRequest(owner, input.request_key, hash, listing.id);
       return listing;
     });
   }
-  async update(raw: unknown, identity: string | null): Promise<Listing> {
+  async update(raw: UpdateInput, identity: string | null): Promise<Listing> {
     const input = updateSchema.parse(raw);
     return this.mutate(input.id, input.expected_version, identity, current => {
       const metadata = metadataSchema.parse({ ...currentMetadata(current), ...input.changes });
@@ -70,7 +70,7 @@ export class ListingService {
       return { ...current, ...metadata };
     });
   }
-  async publish(raw: unknown, identity: string | null): Promise<Listing> {
+  async publish(raw: TransitionInput, identity: string | null): Promise<Listing> {
     const input = transitionSchema.parse(raw);
     return this.mutate(input.id, input.expected_version, identity, current => {
       const next = { ...current, status: ListingStatus.Published };
@@ -78,7 +78,7 @@ export class ListingService {
       return next;
     });
   }
-  async unpublish(raw: unknown, identity: string | null): Promise<Listing> {
+  async unpublish(raw: TransitionInput, identity: string | null): Promise<Listing> {
     const input = transitionSchema.parse(raw);
     return this.mutate(input.id, input.expected_version, identity, current => {
       if (current.status === ListingStatus.Draft) throw new CatalogError(ErrorCode.InvalidTransition, 'A draft has not been published.');
@@ -101,6 +101,6 @@ export class ListingService {
     });
   }
 }
-function currentMetadata(listing: Listing) {
+function currentMetadata(listing: Listing): Metadata {
   return { title: listing.title, description: listing.description, thumbnail_url: listing.thumbnail_url, tags: listing.tags, play_mode: listing.play_mode };
 }

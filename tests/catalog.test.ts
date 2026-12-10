@@ -7,6 +7,7 @@ import { ListingService } from '../src/service';
 import { createCatalogHandler } from '../src/mcp';
 import { authenticate } from '../src/auth';
 import type { Database } from '../src/database';
+import { PlayMode, type CreateInput } from '../src/model';
 
 const pg = new PGlite();
 const database: Database = {
@@ -14,7 +15,7 @@ const database: Database = {
   transaction: work => pg.transaction(tx => work({ query: async (sql, values) => values ? tx.query(sql, values) : (await tx.exec(sql)).at(-1) ?? { rows: [] } })),
 };
 const service = new ListingService(database);
-const draft = (overrides = {}) => ({ title: 'Chess', play_mode: 'multiplayer', request_key: randomUUID(), ...overrides });
+const draft = (overrides: Partial<CreateInput> = {}): CreateInput => ({ title: 'Chess', play_mode: PlayMode.Multiplayer, request_key: randomUUID(), ...overrides });
 beforeAll(async () => { await migrate(database); }, 30000);
 afterAll(async () => { await pg.close(); });
 
@@ -52,7 +53,8 @@ test('create retries are owner-scoped and payload-bound', async () => {
   await expect(service.create({ ...input, title: 'Different' }, 'retry-owner')).rejects.toMatchObject({ code: 'conflict' });
   expect((await service.create(input, 'other-owner')).id).not.toBe(first.id);
   await expect(service.create(input, null)).rejects.toMatchObject({ code: 'unauthenticated' });
-  await expect(service.create({ ...input, owner_id: 'forged' }, 'retry-owner')).rejects.toThrow();
+  const forgedInput = { ...input, owner_id: 'forged' };
+  await expect(service.create(forgedInput, 'retry-owner')).rejects.toThrow();
 });
 
 test('list search and cursor pagination never expose private records', async () => {
@@ -62,6 +64,7 @@ test('list search and cursor pagination never expose private records', async () 
     if (i < 3) await service.publish({ id: row.id, expected_version: 1 }, owner);
   }
   const first = await service.list({ query: 'Needle', limit: 2 }, null);
+  if (!first.next_cursor) throw new Error('Expected another page');
   const second = await service.list({ query: 'Needle', limit: 2, cursor: first.next_cursor }, null);
   expect(new Set([...first.listings, ...second.listings].map(row => row.id)).size).toBe(3);
   expect(second.next_cursor).toBeNull();
@@ -92,7 +95,7 @@ test('HTTP MCP discovers exactly six tools and validates tool calls', async () =
   expect(denied.result._meta['mcp/www_authenticate']).toHaveLength(1);
   const created = await rpc('mcp-owner', 'tools/call', { name: 'create_listing', arguments: draft() });
   expect(created.result.structuredContent.data.owner_id).toBe('mcp-owner');
-  const invalid = await rpc('mcp-owner', 'tools/call', { name: 'create_listing', arguments: draft({ play_mode: 'unknown' }) });
+  const invalid = await rpc('mcp-owner', 'tools/call', { name: 'create_listing', arguments: { ...draft(), play_mode: 'unknown' } });
   expect(invalid.result?.isError || invalid.error).toBeTruthy();
 });
 

@@ -39,9 +39,14 @@ export const listingSchema = metadataSchema.extend({
 });
 export type Listing = z.infer<typeof listingSchema>;
 export type Metadata = z.infer<typeof metadataSchema>;
-export type CreateInput = z.infer<typeof createSchema>;
-export type ListInput = z.infer<typeof listSchema>;
-export type UpdateInput = z.infer<typeof updateSchema>;
+export type CreateInput = z.input<typeof createSchema>;
+export type ListRequest = z.input<typeof listSchema>;
+export type ListInput = z.output<typeof listSchema>;
+export interface ListingPage {
+  listings: Listing[];
+  next_cursor: string | null;
+}
+export type UpdateInput = z.input<typeof updateSchema>;
 export type TransitionInput = z.infer<typeof transitionSchema>;
 export enum ErrorCode {
   Unauthenticated = 'unauthenticated', NotFound = 'not_found', Conflict = 'conflict',

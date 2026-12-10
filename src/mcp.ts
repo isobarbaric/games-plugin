@@ -1,11 +1,11 @@
 import { createMcpHandler } from 'mcp-handler';
 import { z } from 'zod';
-import { ListingService } from './service';
-import { CatalogError, ErrorCode, createSchema, updateSchema, transitionSchema, listSchema } from './model';
+import type { ListingService } from './service';
+import { CatalogError, ErrorCode, createSchema, updateSchema, transitionSchema, listSchema, type Listing, type ListingPage } from './model';
 
 export function createCatalogHandler(service: ListingService, owner: string | null, resourceUrl: string) {
   return createMcpHandler(server => {
-    async function result(work: () => Promise<unknown>) {
+    async function result<T extends Listing | ListingPage>(work: () => Promise<T>) {
       try {
         const value = await work();
         return { content: [{ type: 'text' as const, text: JSON.stringify(value) }], structuredContent: { data: value } };
