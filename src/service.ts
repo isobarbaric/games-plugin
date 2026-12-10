@@ -1,5 +1,6 @@
 import { createHash, randomUUID } from 'node:crypto';
 import { z } from 'zod';
+import type { AssetStorage } from './r2';
 import { GameAssets } from './game-assets';
 import type { Database } from './database';
 import { ListingRepository } from './repository';
@@ -25,7 +26,7 @@ function validatePublished(listing: { status: ListingStatus; description: string
 }
 export class ListingService {
   readonly assets: GameAssets;
-  constructor(private readonly database: Database) { this.assets = new GameAssets(database); }
+  constructor(private readonly database: Database, storage?: () => AssetStorage) { this.assets = new GameAssets(database, storage); }
   async list(raw: ListRequest, owner: string | null): Promise<ListingPage> {
     const input = listSchema.parse(raw);
     if (input.owned_only) requireOwner(owner);

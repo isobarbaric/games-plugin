@@ -1,0 +1,14 @@
+{
+  "name": "games-catalog-dev",
+  "main": "cloudflare/catalog.mjs",
+  "compatibility_date": "2026-12-01",
+  "compatibility_flags": ["nodejs_compat"],
+  "workers_dev": false,
+  "preview_urls": false,
+  "routes": [{"pattern":"games-dev.melbourneandrew.com","custom_domain":true}],
+  "vars": {"MCP_RESOURCE_URL":"https://games-dev.melbourneandrew.com/api/mcp"},
+  "alias": {"#catalog-files":"./cloudflare/files.mjs"},
+  "rules": [{"type":"Text","globs":["**/*.svg","**/*.html"],"fallthrough":true}],
+  "r2_buckets": [{"binding":"GAME_FILES","bucket_name":"games-catalog-dev-assets"}],
+  "build": {"command":"pnpm ui:build"}
+}

@@ -6,7 +6,7 @@ import { useTestCatalog } from './support/database';
 import { draft } from './support/listing';
 
 const { service } = useTestCatalog();
-vi.mock('../src/catalog-runtime', () => ({ catalogService: () => service }));
+vi.mock('../src/catalog-runtime', () => ({ catalogService: () => service, hasCatalogDatabase: () => true }));
 afterEach(() => { vi.unstubAllGlobals(); vi.unstubAllEnvs(); });
 
 test('signed Access users reach their own drafts through the protected browser transport', async () => {
