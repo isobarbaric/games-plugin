@@ -9,6 +9,17 @@ let room,
   scores = {},
   loadedUrl = "",
   connected = false;
+const launchUrl = new URL(location.href);
+const partyCode = (
+  launchUrl.pathname.split("/")[2] || launchUrl.searchParams.get("party")
+)?.toUpperCase();
+let launch = !partyCode && launchUrl.searchParams.get("game")
+  ? {
+      game: launchUrl.searchParams.get("game"),
+      minPlayers: Number(launchUrl.searchParams.get("minPlayers")) || 1,
+      sent: false,
+    }
+  : null;
 let toastTimer;
 const markers = new Map();
 function note(message) {
@@ -81,6 +92,7 @@ function configure() {
 function setSession(data) {
   const changed = data.session !== session?.session;
   session = { ...data };
+  if (data.game) launch = null;
   if (changed) {
     scores = {};
     for (const node of markers.values()) node.remove();
@@ -101,9 +113,18 @@ function setSession(data) {
   renderStatus();
 }
 function renderStatus() {
+  const hasGame = Boolean(session?.game);
+  const showLobby = connected && Boolean(session) && !hasGame && !launch;
+  $("lobbyPrompt").hidden = !showLobby;
+  $("partyStatus").hidden = hasGame || showLobby;
+  $("partyStatusText").textContent = !connected || !session
+    ? "Connecting to party…"
+    : launch && !launch.sent && players.length < launch.minPlayers
+      ? "Invite another player to start this game."
+      : "Loading game…";
   $("browseGames").disabled = !connected;
   $("browsePlaying").hidden = !connected || !session?.game;
-  $("nextGame").disabled = !connected;
+  $("nextGame").disabled = !connected || Boolean(launch);
   $("gameTitle").textContent = session?.game?.name || "";
   $("restart").hidden = !connected || !session?.game;
   $("machine").dataset.status = session?.status || "lobby";
@@ -317,6 +338,9 @@ function disconnected(message) {
   $("message").disabled = true;
   $("offline").querySelector("span").textContent = message;
   $("offline").hidden = false;
+  $("lobbyPrompt").hidden = true;
+  $("partyStatus").hidden = Boolean(session?.game);
+  $("partyStatusText").textContent = message;
 }
 async function openInvite(client, code, options) {
   if (globalThis.CloudPartyClient) return client.joinById(code, options);
@@ -329,21 +353,17 @@ async function openInvite(client, code, options) {
 }
 async function connect() {
   const client = new (globalThis.CloudPartyClient || Colyseus.Client)(location.origin.replace(/^http/, "ws"));
-  const url = new URL(location.href);
-  const code = (
-    url.pathname.split("/")[2] || url.searchParams.get("party")
-  )?.toUpperCase();
+  const code = partyCode;
   const options = { name: localStorage.getItem("sidequest-name") || "" };
   try {
     room = code
       ? await openInvite(client, code, options)
       : await client.create("party", options);
-    let launchGame = !code && url.searchParams.get("game");
-    const minPlayers = Number(url.searchParams.get("minPlayers")) || 1;
     function launchWhenReady() {
-      if (!launchGame || session?.game || players.length < minPlayers) return;
-      room.send("next_game", {session: null, game: launchGame});
-      launchGame = null;
+      if (!launch || launch.sent || session?.game || players.length < launch.minPlayers) return;
+      launch.sent = true;
+      room.send("next_game", {session: null, game: launch.game});
+      renderStatus();
     }
     connected = true;
     history.replaceState(null, "", "/party/" + room.roomId);
@@ -353,7 +373,7 @@ async function connect() {
       players = m.people;
       m.chat.forEach(chat);
       setSession(m);
-      if (launchGame && players.length < minPlayers) {
+      if (launch && players.length < launch.minPlayers) {
         chat({system: true, body: "Invite another player to start this game."});
       }
       launchWhenReady();
@@ -379,7 +399,13 @@ async function connect() {
       if (m.session === session.session && m.epoch === session.epoch)
         sendGame("input", m);
     });
-    room.onMessage("notice", note);
+    room.onMessage("notice", (message) => {
+      if (launch?.sent) {
+        launch = null;
+        renderStatus();
+      }
+      note(message);
+    });
     room.onMessage("cursor", cursor);
     room.onMessage("message", chat);
     room.onMessage("frame", (m) => {

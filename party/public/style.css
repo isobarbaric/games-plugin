@@ -101,9 +101,6 @@ input:focus-visible {
   color: #aaa;
   text-wrap: balance;
 }
-#game:not([hidden]) + .lobby-prompt {
-  display: none;
-}
 #machine[data-session]:not([data-session=""]) .arena {
   width: min(100cqw, 180cqh);
   height: auto;

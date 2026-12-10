@@ -25,7 +25,11 @@
               id="game"
               title="Shared game"
             ></iframe>
-            <div class="lobby-prompt">
+            <div id="partyStatus" class="lobby-prompt" role="status">
+              <img src="/mark.svg" width="42" height="42" alt="" />
+              <p id="partyStatusText">Connecting to party…</p>
+            </div>
+            <div id="lobbyPrompt" class="lobby-prompt" hidden>
               <img src="/mark.svg" width="42" height="42" alt="" />
               <h1>What game should we make?</h1>
               <p>Describe your idea to Codex, or pick a game for the party.</p>
