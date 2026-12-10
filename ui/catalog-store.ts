@@ -7,6 +7,7 @@ export type CallTool = (
   args: Record<string, unknown>,
 ) => Promise<unknown>;
 const resultSchema = z.object({
+  _meta: z.object({ "games/sign-in": z.string().optional() }).optional(),
   isError: z.boolean().optional(),
   structuredContent: z.object({ data: z.unknown() }).optional(),
 });
@@ -19,12 +20,22 @@ export interface CatalogSnapshot {
   data: ListingPage | null;
   loading: boolean;
   error: string | null;
+  signInUrl: string | null;
   selected: Listing | null;
   detailLoading: boolean;
   detailError: string | null;
 }
+class SignInRequired extends Error {
+  constructor(readonly url: string) { super("Sign in to see your games."); }
+}
 export function readToolData(result: unknown): unknown {
   const parsed = resultSchema.parse(result);
+  const signIn = parsed._meta?.["games/sign-in"];
+  if (parsed.isError && signIn) {
+    const url = new URL(signIn);
+    if ((url.protocol === "https:" || (url.protocol === "http:" && ["localhost","127.0.0.1"].includes(url.hostname))) && url.pathname === "/creator/sign-in")
+      throw new SignInRequired(url.href);
+  }
   if (parsed.isError)
     throw new Error(
       "The catalog could not complete this request.",
@@ -40,11 +51,12 @@ export class CatalogStore {
     data: null,
     loading: true,
     error: null,
+    signInUrl: null,
     selected: null,
     detailLoading: false,
     detailError: null,
   };
-  constructor(private call: CallTool) {}
+  constructor(private call: CallTool, readonly openSignIn: (url: string) => void = url => window.location.assign(url)) {}
   subscribe = (listener: () => void) => {
     this.listeners.add(listener);
     return () => {
@@ -56,11 +68,10 @@ export class CatalogStore {
     this.snapshot = { ...this.snapshot, ...change };
     this.listeners.forEach((listener) => listener());
   }
-  async list(input: ListRequest) {
-    const request = { ...input, owned_only: false };
+  async list(request: ListRequest) {
     const id = ++this.requestId;
     this.closeDetails();
-    this.update({ request, data: null, loading: true, error: null });
+    this.update({ request, data: null, loading: true, error: null, signInUrl: null });
     try {
       const data = pageSchema.parse(
         readToolData(
@@ -68,19 +79,16 @@ export class CatalogStore {
         ),
       );
       if (id === this.requestId) this.update({ data, loading: false });
-    } catch {
+    } catch (error) {
       if (id === this.requestId)
         this.update({
           loading: false,
-          error: "Games couldn’t load. Try again.",
+          signInUrl: error instanceof SignInRequired ? error.url : null,
+          error: error instanceof SignInRequired ? error.message : "Games couldn’t load. Try again.",
         });
     }
   }
   receive(request: ListRequest, result: unknown) {
-    if (request.owned_only) {
-      void this.list({ query: request.query, page_size: request.page_size });
-      return;
-    }
     ++this.requestId;
     this.closeDetails();
     try {
@@ -89,14 +97,15 @@ export class CatalogStore {
         data: pageSchema.parse(readToolData(result)),
         loading: false,
         error: null,
+        signInUrl: null,
       });
-    } catch {
+    } catch (error) {
       this.update({
         request,
         data: null,
         loading: false,
-        error:
-          "Games couldn’t load. Try again.",
+        signInUrl: error instanceof SignInRequired ? error.url : null,
+        error: error instanceof SignInRequired ? error.message : "Games couldn’t load. Try again.",
       });
     }
   }

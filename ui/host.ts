@@ -18,6 +18,7 @@ export async function connectHost(render: (store: CatalogStore) => void) {
   );
   const store = new CatalogStore((name, args) =>
     app.callServerTool({ name, arguments: args }),
+    url => { void app.openLink({url}); },
   );
   let request: ListRequest = {};
   app.ontoolinput = (params) => {
