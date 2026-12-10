@@ -36,9 +36,9 @@ Give the user the playable HTML and its controls. For a requested room launch, f
 
 ## Manage a listing
 
-Use the authenticated creator connection for writes. If sign-in is unavailable, offer the proposed listing text in chat and identify it as unsaved.
+Sidequest Dev is a shared catalog. Anyone with its URL can read drafts, edit listings, attach files, publish and unpublish. Use the hosted MCP connection directly.
 
-- Call `create_game` for a private draft using the intended title and an explicit `play_mode` of `solo` or `multiplayer`. Reuse one UUID `request_key` and identical input if the reply is lost. Describe the objective and controls. Tags and an HTTPS thumbnail URL are optional.
+- Call `create_game` for a shared draft using the intended title and an explicit `play_mode` of `solo` or `multiplayer`. Reuse one UUID `request_key` and identical input if the reply is lost. Describe the objective and controls. Tags and an HTTPS thumbnail URL are optional.
 - For existing work, find the intended listing with `list_games` and `owned_only: true`, then read it with `get_game`. Call `update_game` with only the requested fields in `changes`. Null clears the description or thumbnail URL. Edits to a published listing go live immediately.
 - Use `publish_game` when asked to make the listing public. It requires a nonblank description. Use `unpublish_game` to withdraw a published listing while retaining its data. Use the latest observed listing version as `expected_version` for edits and transitions. On conflict, reread and reconcile the intended change. Report the status the server confirms.
 

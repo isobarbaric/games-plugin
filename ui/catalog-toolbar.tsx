@@ -40,12 +40,12 @@ export function CatalogFilters({ request, onSearch }: CatalogToolbarProps) {
     onSearch({ ...request, owned_only: true, page: 1 });
   }
   return (
-    <div className="filters" aria-label="Listing ownership">
+    <div className="filters" aria-label="Listing visibility">
       <button aria-pressed={!request.owned_only} onClick={all}>
-        All Games
+        Published games
       </button>
       <button aria-pressed={!!request.owned_only} onClick={owned}>
-        My Games
+        Editable listings
       </button>
     </div>
   );

@@ -1,7 +1,7 @@
 {
   "$schema": "https://agent-plugins.org/schemas/1.0.0/plugin.schema.json",
   "name": "sidequest",
-  "version": "0.3.2",
+  "version": "0.3.3",
   "description": "Build HTML games, discover catalog listings and play together in Sidequest.",
   "repository": "https://github.com/isobarbaric/games-plugin",
   "extensions": {
@@ -13,7 +13,7 @@
         "composerIconDark": "./assets/sidequest-dark.svg",
         "displayName": "Sidequest",
         "shortDescription": "Create and play games",
-        "longDescription": "Create a self-contained HTML game, browse the Sidequest catalog, or start a shared round in a Sidequest party. Creators can attach game files and publish their listings through an authenticated connection.",
+        "longDescription": "Create a self-contained HTML game, browse the Sidequest catalog, or start a shared round in a Sidequest party. Anyone can edit shared listings, attach game files, and publish or unpublish games on Sidequest Dev.",
         "category": "Entertainment",
         "capabilities": [],
         "defaultPrompt": [
