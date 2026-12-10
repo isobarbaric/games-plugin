@@ -1,6 +1,6 @@
 # Games Catalog
 
-Six game-listing MCP tools backed by Postgres, with a private plugin and an interactive Browse/Feed UI. The UI uses the existing tools for search, numbered pages, and game details. Vercel hosting, a hosted database, creator sign-in, and gameplay remain unconfigured.
+Six game-listing MCP tools backed by Postgres, with a private plugin and an interactive carousel UI. The UI uses the existing tools for search, numbered pages, and game details. Vercel hosting, a hosted database, creator sign-in, and gameplay remain unconfigured.
 
 Start with [local preview setup](docs/local-preview.md), [plugin packaging](plugin/README.md), or the [verification record](VERIFICATION.md).
 
@@ -137,9 +137,9 @@ These parameters paginate game listings returned by our tool. MCP's own `tools/l
 
 ## Browse UI
 
-`list_game_listings` advertises `ui://games-catalog/browse-v2` and a Games global navigation entrypoint. Its default `{}` input opens public listings. The UI supports Browse and Feed layouts, submitted search, All Games/My Games, previous/next pages, and a details dialog. Filters reset to page 1; rapid requests cannot overwrite newer results. My Games means owned listings, not bookmarks, and still requires authentication.
+`list_game_listings` advertises `ui://games-catalog/browse-v3` and a Games global navigation entrypoint. Its default `{}` input opens public listings. The UI supports a horizontal carousel and catalog grid, submitted search, All Games/My Games, previous/next pages, and a details dialog. Filters reset to page 1; rapid requests cannot overwrite newer results. My Games means owned listings, not bookmarks, and still requires authentication.
 
-The design follows the supplied `games-browse-feed.html` reference. Its fake host sidebar, gameplay, saved games, genre filters, and recently played history are not shipped because those capabilities do not exist in the current model. Thumbnails come from listing metadata; missing or failed images get an explicit placeholder. No demo game art or data is bundled into the production UI.
+The design follows the supplied `my-games-carousel.html` reference. Its fake host sidebar, gameplay, saved games, genre filters, and recently played history are not shipped because those capabilities do not exist in the current model. Thumbnails come from listing metadata; missing or failed images use bundled pixel-art covers from the mock.
 
 Embedded UI calls tools through the MCP Apps host bridge. It respects host theme and safe-area changes. The HTML resource allows HTTPS images but no direct outbound connections; tools remain the data boundary. HTTPS image origins are intentionally unrestricted because listing thumbnails accept any HTTPS URL. The browser loads these images with no referrer; the server never fetches them.
 

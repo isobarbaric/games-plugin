@@ -9,7 +9,7 @@
       "interface": {
         "displayName": "Games Catalog",
         "shortDescription": "Discover and list games",
-        "longDescription": "Browse games in a grid or scrolling feed, search listings, and view game details. When creator authentication is configured, manage your own listings through chat. Listing publication does not deploy game code. Gameplay and rooms are not available yet.",
+        "longDescription": "Browse games in a carousel and grid, search listings, and view game details. When creator authentication is configured, manage your own listings through chat. Listing publication does not deploy game code. Gameplay and rooms are not available yet.",
         "category": "Entertainment",
         "capabilities": [],
         "defaultPrompt": [

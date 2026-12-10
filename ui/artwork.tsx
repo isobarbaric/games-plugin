@@ -3,7 +3,11 @@ import forest from "./covers/forest.png?inline";
 import track from "./covers/track.png?inline";
 import night from "./covers/night.png?inline";
 
-const covers = [forest, track, night];
+import letterpress from "./covers/letterpress.png?inline";
+import cloudstep from "./covers/cloudstep.png?inline";
+import regatta from "./covers/regatta.png?inline";
+
+const covers = [forest, track, night, letterpress, cloudstep, regatta];
 
 function coverFor(title: string) {
   let hash = 0;
