@@ -99,9 +99,8 @@ function setSession(data) {
   renderStatus();
 }
 function renderStatus() {
-  const host = room?.sessionId === session?.host;
   $("start").disabled = !connected;
-  $("replay").hidden = !connected || !host || session?.status !== "finished";
+  $("restart").hidden = !connected || !session?.game;
   $("machine").dataset.status = session?.status || "lobby";
   $("machine").dataset.host = session?.host || "";
   $("machine").dataset.epoch = session?.epoch || 0;
@@ -262,7 +261,7 @@ async function share(html, filename, rulesFile) {
   }
   const name =
     new DOMParser().parseFromString(html, "text/html").title || filename;
-  room.send("cartridge", { expectedSession: uploadSession, name, html, rules });
+  startRound(uploadSession, { name, html, rules });
   $("library").close();
 }
 $("gameFile").onchange = async (e) => {
@@ -284,8 +283,11 @@ $("demo").onclick = async () => {
     note(error.message);
   }
 };
-$("replay").onclick = () => {
-  if (connected) room.send("start", session.game.id);
+function startRound(expectedSession, { name, html, rules }) {
+  room.send("cartridge", { expectedSession, name, html, rules });
+}
+$("restart").onclick = () => {
+  if (connected && session?.game) startRound(session.session, session.game);
 };
 $("chatForm").onsubmit = (e) => {
   e.preventDefault();
@@ -339,7 +341,7 @@ function disconnected(message) {
   ready = false;
   $("invite").disabled = true;
   $("start").disabled = true;
-  $("replay").hidden = true;
+  $("restart").hidden = true;
   $("message").disabled = true;
   $("offline").querySelector("span").textContent = message;
   $("offline").hidden = false;
