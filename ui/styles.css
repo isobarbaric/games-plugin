@@ -171,13 +171,21 @@ button[aria-pressed="true"] {
   color: var(--ink);
 }
 .empty {
-  padding: 40px 20px;
-  border: 1px dashed var(--line);
-  border-radius: 15px;
+  padding: 24px 0;
+  font-size: 15px;
   color: var(--muted);
 }
+.empty h3 {
+  margin: 0 0 4px;
+  color: var(--ink);
+  font-size: 16px;
+  font-weight: 550;
+}
 .empty button {
-  margin-top: 16px;
+  margin-top: 12px;
+  padding: 7px 15px;
+  background: var(--surface);
+  border-color: transparent;
 }
 .carousel { margin: 20px 0 30px; }
 .carousel-heading, .carousel-controls { display: flex; align-items: center; gap: 8px; }
