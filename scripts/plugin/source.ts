@@ -11,6 +11,8 @@ const manifestSchema = z.object({
   extensions: z.object({ 'com.openai': z.object({ interface: z.object({
     displayName: z.string().min(1).max(30), shortDescription: z.string().min(1).max(30),
     longDescription: z.string().min(1).max(4000), category: z.literal('Entertainment'),
+    logo: z.literal('./assets/games.svg'), logoDark: z.literal('./assets/games-dark.svg'),
+    composerIcon: z.literal('./assets/games.svg'), composerIconDark: z.literal('./assets/games-dark.svg'),
     capabilities: z.array(z.string()), defaultPrompt: z.array(z.string().min(1).max(128)).max(3),
   }).strict() }).strict() }).strict(),
 }).strict();
@@ -24,5 +26,7 @@ export async function readPluginSource() {
   for (const name of expectedTools) {
     if (!skill.includes('`' + name + '`')) throw new Error(`Skill is missing ${name}.`);
   }
-  return { manifest, skill };
+  const lightIcon = await readFile(new URL(manifest.extensions['com.openai'].interface.logo, sourceRoot));
+  const darkIcon = await readFile(new URL(manifest.extensions['com.openai'].interface.logoDark, sourceRoot));
+  return { manifest, skill, lightIcon, darkIcon };
 }
