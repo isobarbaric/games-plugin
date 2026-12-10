@@ -1,0 +1,28 @@
+import { readFile } from 'node:fs/promises';
+import { parse as parseYaml } from 'yaml';
+import { z } from 'zod';
+import { expectedTools } from './contract';
+
+const sourceRoot = new URL('../../plugin/games-catalog/', import.meta.url);
+const manifestSchema = z.object({
+  $schema: z.literal('https://agent-plugins.org/schemas/1.0.0/plugin.schema.json'),
+  name: z.literal('games-catalog'), version: z.string().regex(/^\d+\.\d+\.\d+$/),
+  description: z.string().min(1), repository: z.url(),
+  extensions: z.object({ 'com.openai': z.object({ interface: z.object({
+    displayName: z.string().min(1).max(30), shortDescription: z.string().min(1).max(30),
+    longDescription: z.string().min(1).max(4000), category: z.literal('Entertainment'),
+    capabilities: z.array(z.string()), defaultPrompt: z.array(z.string().min(1).max(128)).max(3),
+  }).strict() }).strict() }).strict(),
+}).strict();
+
+export async function readPluginSource() {
+  const manifest = manifestSchema.parse(JSON.parse(await readFile(new URL('plugin.json', sourceRoot), 'utf8')));
+  const skill = await readFile(new URL('skills/manage-game-listings/SKILL.md', sourceRoot), 'utf8');
+  const frontmatter = /^---\n([\s\S]+?)\n---\n/.exec(skill);
+  if (!frontmatter) throw new Error('Skill frontmatter is missing.');
+  z.object({ name: z.literal('manage-game-listings'), description: z.string().min(1) }).strict().parse(parseYaml(frontmatter[1]));
+  for (const name of expectedTools) {
+    if (!skill.includes('`' + name + '`')) throw new Error(`Skill is missing ${name}.`);
+  }
+  return { manifest, skill };
+}

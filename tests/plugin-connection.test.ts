@@ -5,7 +5,7 @@ import { useTestCatalog } from './support/database';
 const { service } = useTestCatalog();
 
 test('plugin packaging verifies the real MCP server with read-only calls', async () => {
-  const { verifyCatalog } = await import('../scripts/plugin-package');
+  const { verifyCatalog } = await import('../scripts/plugin/connection');
   const handler = createCatalogHandler(service, null, 'https://catalog.example/api/mcp');
   const invokedTools: string[] = [];
   await verifyCatalog(new URL('https://catalog.example/api/mcp'), async (input, init) => {

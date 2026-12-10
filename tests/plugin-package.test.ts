@@ -1,6 +1,8 @@
 import { expect, test } from 'vitest';
 import { strFromU8, unzipSync } from 'fflate';
-import { buildPluginArchive, validateEndpoint, verifyCatalog } from '../scripts/plugin-package';
+import { buildPluginArchive } from '../scripts/plugin/archive';
+import { validateEndpoint } from '../scripts/plugin/contract';
+import { verifyCatalog } from '../scripts/plugin/connection';
 
 test('private archive contains only manifest, connection and workflow', async () => {
   const archive = await buildPluginArchive(new URL('https://catalog.example/api/mcp'));

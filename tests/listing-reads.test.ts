@@ -25,4 +25,3 @@ test('list search and page pagination never expose private records', async () =>
   }
   expect((await service.list({ query: "%' OR 1=1 --" }, null)).listings).toHaveLength(0);
 });
-

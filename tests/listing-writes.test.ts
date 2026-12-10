@@ -63,4 +63,3 @@ test('failed creation rolls back both the listing and request record', async () 
   await service.create(input, 'rollback-owner');
   expect((await service.list({ owned_only: true }, 'rollback-owner')).listings).toHaveLength(1);
 });
-

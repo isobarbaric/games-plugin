@@ -23,3 +23,13 @@ Public catalog search and game details can work without authentication. The serv
 Publication refers only to catalog metadata. Game execution, game rooms, prototype uploads and multiplayer integration are not available. Plugin UI surfaces and optional branding are separate follow-up work.
 
 This package is for private development, not a public directory submission. Public listing assets, policy URLs and review materials have not been prepared.
+
+## Packaging code
+
+- `scripts/plugin-package.ts`: CLI arguments, orchestration and output path.
+- `scripts/plugin/contract.ts`: required tool names and endpoint URL rules.
+- `scripts/plugin/connection.ts`: read-only MCP discovery and public-read verification.
+- `scripts/plugin/source.ts`: manifest and skill loading/validation.
+- `scripts/plugin/archive.ts`: connection generation, ZIP inventory and archive verification.
+
+The connection check requests the first catalog page with `page_size: 1` and validates the `next_page` response. The workflow uses the same numbered pagination contract documented in the root README.
