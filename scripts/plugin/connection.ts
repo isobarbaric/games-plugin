@@ -3,7 +3,7 @@ import { z } from 'zod';
 import { expectedTools } from './contract';
 
 export async function verifyCatalog(endpoint: URL, fetchImplementation: typeof fetch = fetch): Promise<void> {
-  const client = new Client({ name: 'games-catalog-package-check', version: '0.1.0' });
+  const client = new Client({ name: 'sidequest-package-check', version: '0.1.0' });
   const transport = new StreamableHTTPClientTransport(endpoint, {
     fetch: (url, init) => fetchImplementation(url, { ...init, redirect: 'error',
       signal: AbortSignal.any([...(init?.signal ? [init.signal] : []), AbortSignal.timeout(15000)]) }),
@@ -13,7 +13,7 @@ export async function verifyCatalog(endpoint: URL, fetchImplementation: typeof f
     const discovery = await client.listTools();
     const names = discovery.tools.map(tool => tool.name).sort();
     if (JSON.stringify(names) !== JSON.stringify([...expectedTools].sort()) || discovery.nextCursor) {
-      throw new Error('Endpoint does not expose exactly the eight Games tools.');
+      throw new Error('Endpoint does not expose exactly the eight Sidequest tools.');
     }
     const result = await client.callTool({ name: 'list_games', arguments: { page_size: 1 } });
     if (result.isError) throw new Error('Public catalog read failed; check database configuration and migrations.');

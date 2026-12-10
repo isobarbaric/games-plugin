@@ -1,17 +1,17 @@
-# Games plugin
+# Sidequest
 
-The catalog, ChatGPT plugin package, and multiplayer party server share this repository. Each has its own entry point.
+The catalog, ChatGPT plugin package, and multiplayer party server share this repository. Open the [Sidequest catalog](https://sidequest-dev.melbourneandrew.com/) to browse games or [Sidequest Party](https://sidequest-party-dev.melbourneandrew.com/) to start a room.
 
 | Component | Location | Purpose |
 | --- | --- | --- |
 | Playable games | [games/](games/README.md) | Self-contained HTML games to open locally or upload to a party. |
-| Games Catalog | Repository root | Next.js MCP backend and Postgres migrations, configured for Vercel deployment from the root. |
+| Sidequest Catalog | Repository root | Next.js MCP backend and Postgres migrations, configured for Vercel deployment from the root. |
 | ChatGPT plugin | [plugin/](plugin/README.md) | Plugin manifest, skill, and packaging instructions for the catalog. |
 | Party server | [party/](party/README.md) | Standalone Node and Cloudflare runtime for shared HTML games, chat, and cursors. |
 
-## Games Catalog backend
+## Sidequest Catalog backend
 
-Eight catalog and upload tools backed by Postgres, with a private plugin and a carousel for discovery. The UI uses the existing tools for search, numbered pages, and game details. Vercel hosting, a hosted database, creator sign-in, and gameplay remain unconfigured.
+Eight catalog and upload tools backed by Postgres, with a private plugin and a carousel for discovery. The UI uses the existing tools for search, numbered pages, and game details. The development catalog runs on Cloudflare Workers with Hyperdrive, R2 and Cloudflare Access for creator sign-in.
 
 Start with [local preview setup](docs/local-preview.md), [plugin packaging](plugin/README.md), or the [verification record](VERIFICATION.md).
 
@@ -148,7 +148,7 @@ These parameters paginate game listings returned by our tool. MCP's own `tools/l
 
 ## Browse UI
 
-`list_games` advertises `ui://games-catalog/browse-v5` and Games entrypoints for global navigation and conversation panels. Its default `{}` input opens public listings. The catalog includes an Explore carousel, public search, My Games, pagination and game details. My Games uses the connected creator identity or offers Cloudflare Access sign-in.
+`list_games` advertises `ui://sidequest/browse-v5` and Sidequest entrypoints for global navigation and conversation panels. Its default `{}` input opens public listings. The catalog includes an Explore carousel, public search, My Games, pagination and game details. My Games uses the connected creator identity or offers Cloudflare Access sign-in.
 
 The design follows the supplied `games-browse-feed.html` reference. Its fake host sidebar, gameplay, saved games, genre filters, and recently played history are not shipped because those capabilities do not exist in the current model. Thumbnails come from listing metadata; missing or failed images get an explicit placeholder. No demo game art or data is bundled into the production UI.
 

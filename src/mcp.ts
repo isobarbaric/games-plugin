@@ -11,7 +11,7 @@ export function createCatalogHandler(service: ListingService, owner: string | nu
     registerCatalogUi(server);
     const read = { readOnlyHint: true, destructiveHint: false, idempotentHint: true, openWorldHint: false };
     const write = { readOnlyHint: false, destructiveHint: false, idempotentHint: true, openWorldHint: false };
-    server.registerTool('list_games', { title: 'Games', icons: catalogIcons, _meta: catalogUiMeta, description: 'Browse published listings, or your own listings with owned_only. Search either using query.', inputSchema: listSchema, annotations: read },
+    server.registerTool('list_games', { title: 'Sidequest', icons: catalogIcons, _meta: catalogUiMeta, description: 'Browse published listings, or your own listings with owned_only. Search either using query.', inputSchema: listSchema, annotations: read },
       input => toolResult(() => service.list(input, owner), resourceUrl));
     server.registerTool('get_game', { description: 'Read a published listing or one you own.', inputSchema: z.object({ id: z.uuid() }).strict(), annotations: read },
       input => toolResult(() => service.get(input.id, owner), resourceUrl));
@@ -27,5 +27,5 @@ export function createCatalogHandler(service: ListingService, owner: string | nu
       input => toolResult(() => service.publish(input, owner), resourceUrl));
     server.registerTool('unpublish_game', { description: 'Remove an owned listing from discovery without deleting it or affecting game sessions.', inputSchema: transitionSchema, annotations: { ...write, destructiveHint: true } },
       input => toolResult(() => service.unpublish(input, owner), resourceUrl));
-  }, { serverInfo: { name: 'games-catalog', version: '0.2.0' } });
+  }, { serverInfo: { name: 'sidequest', version: '0.2.0' } });
 }

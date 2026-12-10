@@ -33,13 +33,13 @@ test('HTTP MCP discovers the catalog and upload tools and validates tool calls',
 test('catalog advertises sidebar and conversation entrypoints and serves a self-contained MCP app', async () => {
   const tools = await rpc(null, 'tools/list', {});
   const list = tools.result.tools.find((tool: { name: string }) => tool.name === 'list_games');
-  expect(list.title).toBe('Games');
+  expect(list.title).toBe('Sidequest');
   expect(list.icons.map((icon: { theme: string }) => icon.theme)).toEqual(['light', 'dark']);
   expect(list.icons[0].src).toMatch(/^data:image\/svg\+xml;base64,/);
   expect(list._meta['openai/ui'].entrypoints).toEqual([{ type: 'global' }, { type: 'thread' }]);
   const resource = await rpc(null, 'resources/read', { uri: list._meta.ui.resourceUri });
   expect(resource.result.contents[0].mimeType).toBe('text/html;profile=mcp-app');
-  expect(resource.result.contents[0].text).toContain('<title>Games</title>');
+  expect(resource.result.contents[0].text).toContain('<title>Sidequest</title>');
   expect(resource.result.contents[0]._meta.ui.csp.connectDomains).toEqual([]);
   const emptyInput = await rpc(null, 'tools/call', { name: 'list_games', arguments: {} });
   expect(emptyInput.result.isError).not.toBe(true);

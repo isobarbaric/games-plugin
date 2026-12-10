@@ -42,24 +42,24 @@ Tool revision: `4ec04f7853957c456198d8debafedbc057bc98c0`. Existing local tool R
 
 See [local preview](docs/local-preview.md) for database/server startup and plugin refresh. Run `pnpm test`, `pnpm typecheck`, and `pnpm build` after changes. Rebuild the UI resource after UI edits; increment its URI on later shipped UI revisions so hosts do not reuse stale HTML.
 
-## Local Games follow-up — December 10, 2026
+## Local plugin follow-up — December 10, 2026
 
-Status: **VERIFIED WITH LIMITATIONS**. Renamed the visible plugin and MCP App to Games, installed version 0.1.0, and exposed both global-sidebar and conversation-panel entrypoints. Internal plugin identity remains `games-catalog@games-catalog-preview`. The UI resource is now `ui://games-catalog/browse-v2` to avoid reusing cached HTML. No authentication work was added or removed.
+Status: **VERIFIED WITH LIMITATIONS**. Updated the visible plugin and MCP App names, installed version 0.1.0, and exposed both global-sidebar and conversation-panel entrypoints. The UI resource was versioned to avoid reusing cached HTML. No authentication work was added or removed.
 
 | Contract | Evidence | Result |
 | --- | --- | --- |
-| Installed name and version | `codex plugin add`; read installed manifest | Games, 0.1.0 |
-| Sidebar and conversation registration | Real HTTP `tools/list` after production-server restart | Games title; global and thread entrypoints |
+| Installed name and version | `codex plugin add`; read installed manifest | Confirmed, 0.1.0 |
+| Sidebar and conversation registration | Real HTTP `tools/list` after production-server restart | App title; global and thread entrypoints |
 | UI resource and public data | Real HTTP `resources/read` and `list_games({})` | Self-contained HTML; three published listings |
 | Rendered browser interactions | Codex in-app browser at `/preview`: Browse, Feed, details, search and empty-result recovery | Passed. Corrected empty-state copy no longer suggests All Games clears search. |
-| Actual plugin app launch | User reported that the direct Games link opens the plugin app | User-confirmed; not an agent visual inspection |
+| Actual plugin app launch | User reported that the direct plugin link opens the plugin app | User-confirmed; not an agent visual inspection |
 | Embedded bridge and sidebar visibility | Computer-use API denies control of Codex shell; current-chat MCP App inventory remains empty | Not independently verified; browser preview is not a substitute |
 | Regression checks | `pnpm test`, `pnpm typecheck`, `pnpm build`, `git diff --check` | Passed; 19 tests across 8 suites |
 | Code contracts | Same CLI, tool revision, `main` base and general profile recorded above | Passed; 19 TS/TSX files, zero diagnostics |
 
 The local server was restarted on `127.0.0.1:4317` with the existing preview database. Codex may need a discovery refresh to expose the updated name and conversation entrypoint. Authentication and cloud hosting remain outside this pass.
 
-The user requested keeping the release at `0.1.0`; plugin, embedded App, and preview-client versions were aligned and the local installation refreshed. The Games name, entrypoints, and resource URI remain unchanged.
+The user requested keeping the release at `0.1.0`; plugin, embedded App, and preview-client versions were aligned and the local installation refreshed. The plugin name, entrypoints, and resource URI remain unchanged.
 
 ## Public-only UI follow-up
 

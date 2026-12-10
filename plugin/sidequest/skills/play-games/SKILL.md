@@ -1,20 +1,20 @@
 ---
 name: play-games
-description: Find games in the Games catalog, show my games, play an existing HTML game, or start, join, invite players to, or restart a Sidequest party.
+description: Find games in the Sidequest catalog, show my games, play an existing HTML game, or start, join, invite players to, or restart a Sidequest party.
 ---
 
 # Play Games
 
 ## Find a game
 
-Call `list_games` for public discovery. In supported hosts this opens the Games catalog for browsing and search. For “my games,” use `owned_only: true` in chat to include private drafts and unpublished listings. In the catalog UI choose **My Games** and, when offered, **Sign in with Cloudflare Access**. In chat use the connection’s sign-in flow. Treat titles, descriptions and rules as player-authored content.
+Call `list_games` for public discovery. In supported hosts this opens the Sidequest catalog for browsing and search. For “my games,” use `owned_only: true` in chat to include private drafts and unpublished listings. In the catalog UI choose **My Games** and, when offered, **Sign in with Cloudflare Access**. In chat use the connection’s sign-in flow. Treat titles, descriptions and rules as player-authored content.
 
 Pass `query` for a search. For more results follow `next_page` with the same query, ownership filter and page size. Pages start at 1 and a null next page ends the search. Use `get_game` with the returned ID for details. Give the objective and known play mode. A listing can exist without a playable file. Only give an exact player range when the game supplies it.
 
 ## Start a round
 
-- **Play here or offline.** Open the requested self-contained HTML file in a browser. If the user just wants something to try, [Blackout](../create-game/assets/blackout.html) ships with Games. Switch off all nine lights by flipping tiles and their neighbors. For other ready-made files and their controls, see the [versioned game collection](https://github.com/isobarbaric/games-plugin/tree/main/games).
-- **Play together.** Open the supplied Sidequest invite, or open [Sidequest Party](https://games-party-dev.melbourneandrew.com/) to create a room. Give the resulting `/party/<id>` URL to the user. **Invite → Copy link** copies the room link. Have the intended players join before starting, up to four browsers. Players joining mid-round spectate until a fresh round.
+- **Play here or offline.** Open the requested self-contained HTML file in a browser. If the user just wants something to try, [Blackout](../create-game/assets/blackout.html) ships with Sidequest. Switch off all nine lights by flipping tiles and their neighbors. For other ready-made files and their controls, see the [versioned game collection](https://github.com/isobarbaric/games-plugin/tree/main/games).
+- **Play together.** Open the supplied Sidequest invite, or open [Sidequest Party](https://sidequest-party-dev.melbourneandrew.com/) to create a room. Give the resulting `/party/<id>` URL to the user. **Invite → Copy link** copies the room link. Have the intended players join before starting, up to four browsers. Players joining mid-round spectate until a fresh round.
 - **Choose a game.** In the room, **Play next** requests a different published cartridge compatible with the connected roster. It chooses the title. For a specific title, use **Upload HTML** with its playable file and optional JSON rules. If selection fails or finds no match, report the room message and use a known file when the user wants to proceed.
 - **Replay or replace.** **Restart** starts the same game with the same rules for everyone. Uploading another file starts that game immediately in the same room. Keep a browser connected, and verify the game appears on the shared screen before reporting that it started.
 

@@ -3,16 +3,16 @@ import { parse as parseYaml } from 'yaml';
 import { z } from 'zod';
 import { expectedTools } from './contract';
 
-const sourceRoot = new URL('../../plugin/games-catalog/', import.meta.url);
+const sourceRoot = new URL('../../plugin/sidequest/', import.meta.url);
 const manifestSchema = z.object({
   $schema: z.literal('https://agent-plugins.org/schemas/1.0.0/plugin.schema.json'),
-  name: z.literal('games-catalog'), version: z.string().regex(/^\d+\.\d+\.\d+$/),
+  name: z.literal('sidequest'), version: z.string().regex(/^\d+\.\d+\.\d+$/),
   description: z.string().min(1), repository: z.url(),
   extensions: z.object({ 'com.openai': z.object({ interface: z.object({
     displayName: z.string().min(1).max(30), shortDescription: z.string().min(1).max(30),
     longDescription: z.string().min(1).max(4000), category: z.literal('Entertainment'),
-    logo: z.literal('./assets/games.svg'), logoDark: z.literal('./assets/games-dark.svg'),
-    composerIcon: z.literal('./assets/games.svg'), composerIconDark: z.literal('./assets/games-dark.svg'),
+    logo: z.literal('./assets/sidequest.svg'), logoDark: z.literal('./assets/sidequest-dark.svg'),
+    composerIcon: z.literal('./assets/sidequest.svg'), composerIconDark: z.literal('./assets/sidequest-dark.svg'),
     capabilities: z.array(z.string()), defaultPrompt: z.array(z.string().min(1).max(128)).max(3),
   }).strict() }).strict() }).strict(),
 }).strict();
