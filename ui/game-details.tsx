@@ -5,9 +5,9 @@ import { Artwork } from "./artwork";
 interface GameDetailsProps {
   state: CatalogSnapshot;
   onClose: () => void;
-  openLink: (url: string) => void;
+  onPlay: (url: string) => void;
 }
-export function GameDetails({ state, onClose, openLink }: GameDetailsProps) {
+export function GameDetails({ state, onClose, onPlay }: GameDetailsProps) {
   const dialog = useRef<HTMLDialogElement | null>(null);
   function attach(element: HTMLDialogElement | null) {
     dialog.current = element;
@@ -22,7 +22,7 @@ export function GameDetails({ state, onClose, openLink }: GameDetailsProps) {
     const party = new URL("https://sidequest-party-dev.melbourneandrew.com/");
     party.searchParams.set("game", game.id);
     party.searchParams.set("minPlayers", String(game.cartridge_min_players));
-    openLink(party.href);
+    onPlay(party.href);
   }
   return (
     <dialog ref={attach} onClose={onClose} aria-labelledby="detail-title">

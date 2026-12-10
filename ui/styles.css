@@ -285,3 +285,14 @@ dialog p {
     scroll-behavior: auto !important;
   }
 }
+
+.party-view {
+  display: flex;
+  flex-direction: column;
+  height: 100dvh;
+  max-width: none;
+  padding: 0;
+}
+.party-view nav { padding: 6px 12px; }
+.party-view button { padding: 6px 10px; }
+.party-view iframe { flex: 1; min-height: 0; width: 100%; border: 0; }
