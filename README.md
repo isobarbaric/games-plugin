@@ -26,12 +26,12 @@ The HTTP MCP endpoint is `/api/mcp`. `pnpm migrate` also works when `DATABASE_UR
 
 | Tool | Input |
 | --- | --- |
-| `list_listings` | Optional `query`, `owned_only` (false), `cursor`, `limit` (20; maximum 100). |
-| `get_listing` | `id`. |
-| `create_listing` | `request_key` (UUID), `title`, `play_mode`; optional `description`, `thumbnail_url`, `tags`. |
-| `update_listing` | `id`, `expected_version`, `changes` containing only editable metadata. |
-| `publish_listing` | `id`, `expected_version`. |
-| `unpublish_listing` | `id`, `expected_version`. |
+| `list_game_listings` | Optional `query`, `owned_only` (false), `cursor`, `limit` (20; maximum 100). |
+| `get_game_listing` | `id`. |
+| `create_game_listing` | `request_key` (UUID), `title`, `play_mode`; optional `description`, `thumbnail_url`, `tags`. |
+| `update_game_listing` | `id`, `expected_version`, `changes` containing only editable metadata. |
+| `publish_game_listing` | `id`, `expected_version`. |
+| `unpublish_game_listing` | `id`, `expected_version`. |
 
 Results use `structuredContent.data` and matching JSON text. Lists contain `listings` and `next_cursor`; mutations and get return one listing. Domain failures return MCP `isError` with a stable `code` and message. Unknown fields and invalid input are rejected.
 

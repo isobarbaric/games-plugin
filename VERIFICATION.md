@@ -77,3 +77,9 @@ PR preparation reran the same CLI with `--changed-since main` against the new em
 Applied build-frontend's architecture, module-structure, and API type guidance to the complete PR. Service entrypoints now use schema-derived request types, distinguishing optional pre-default inputs from normalized repository inputs. The list response has a named `ListingPage` contract, MCP serialization preserves its concrete result type, and creation-retry records are validated and typed at the repository boundary instead of leaking untyped database values into the service. Runtime validation and public tool behavior remain unchanged.
 
 Rechecked `pnpm typecheck`, `pnpm test` (10 passed), `pnpm build`, and code-contracts with `--changed-since main --profile general`: all exited 0; the same 12 TypeScript files produced zero diagnostics. Hosted-service limitations above still apply.
+
+## Game-specific tool naming
+
+Renamed all six public MCP identifiers to the approved game-listing vocabulary in registration, HTTP tests, and README contracts. No aliases are retained: this server has not been deployed or connected to external clients, so no deployed-client migration is needed. Database names and tool input/output shapes are unchanged.
+
+Verification: `pnpm test` (10 passed), `pnpm typecheck`, code-contracts (`--changed-since main --profile general`, 12 files, zero diagnostics), and `git diff --check` passed. Searching the source, tests, and repository documentation for the six previous tool identifiers returned no matches (rg exit 1).
