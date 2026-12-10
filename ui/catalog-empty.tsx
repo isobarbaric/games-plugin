@@ -1,14 +1,22 @@
 import type { ListRequest } from "../src/listing-input";
+import { CatalogView } from "./catalog-view";
 
-export function CatalogEmpty({ request, onReset }: { request: ListRequest; onReset: () => void }) {
-  let message = "";
-  if (request.query) message = "Try a different search.";
-  else if (request.owned_only) message = "Drafts and published listings appear here.";
+interface CatalogEmptyProps {
+  request: ListRequest;
+  view: CatalogView;
+  onReset: () => void;
+}
+export function CatalogEmpty({ request, view, onReset }: CatalogEmptyProps) {
+  if (!request.query && view === CatalogView.Played) {
+    return <div className="empty"><p>No games played yet</p></div>;
+  }
+  const title = request.query ? "No matching games" : "No games found";
+  const message = request.query ? "Try a different search." : "Check back for new games.";
   return (
     <div className="empty">
-      <h3>{request.query ? "No matching games" : request.owned_only ? "No games yet" : "No published games yet"}</h3>
-      {message && <p>{message}</p>}
-      {(request.query || request.owned_only) && <button onClick={onReset}>Show all games</button>}
+      <h3>{title}</h3>
+      <p>{message}</p>
+      {request.query && <button onClick={onReset}>Clear search</button>}
     </div>
   );
 }

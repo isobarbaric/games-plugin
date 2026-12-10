@@ -154,7 +154,7 @@ These parameters paginate game listings returned by our tool. MCP's own `tools/l
 
 `list_games` advertises `ui://sidequest/browse` and Sidequest entrypoints for global navigation and conversation panels. Its default `{}` input opens public listings. The catalog includes an Explore carousel, public search, Editable listings, pagination and game details. Editable listings includes all shared drafts on Sidequest Dev.
 
-The design follows the supplied `games-browse-feed.html` reference. Its fake host sidebar, saved games, genre filters, and recently played history are not shipped because those capabilities do not exist in the current model. Thumbnails come from listing metadata; missing or failed images get an explicit placeholder. No demo game art or data is bundled into the production UI.
+The design follows the supplied `games-browse-feed.html` reference. Its fake host sidebar, saved-games view and genre filters are not shipped. My Games shows local play history as described below. Thumbnails come from listing metadata; missing or failed images get an explicit placeholder. No demo game art or data is bundled into the production UI.
 
 Embedded UI calls tools through the MCP Apps host bridge. It respects host theme and safe-area changes. The HTML resource allows HTTPS images but no direct outbound connections; tools remain the data boundary. HTTPS image origins are intentionally unrestricted because listing thumbnails accept any HTTPS URL. The browser loads these images with no referrer; the server never fetches them.
 
@@ -179,3 +179,13 @@ On deployments using authenticated ownership, choose **Editable listings → Con
 ### Cloudflare development deployment
 
 The development catalog Worker uses `wrangler.catalog-dev.jsonc`. Build from the repository root with `pnpm install --frozen-lockfile` and deploy with `wrangler deploy -c wrangler.catalog-dev.jsonc`. Configure the PostgreSQL origin with migrations applied and bind its Hyperdrive configuration as `HYPERDRIVE` with query caching disabled. Configure the creator Access application and its issuer and audience as described above. The Worker uses its native `GAME_FILES` R2 binding and a random Worker secret named `UPLOAD_SIGNING_KEY` to issue 15-minute PUT tickets. Set a one-day expiration rule on the bucket's `staging/` prefix. The catalog and party development hosts are separate Workers. Deploy the latter with `wrangler deploy -c party/wrangler.dev.jsonc`.
+
+### Local play history
+
+Choosing **Play Game** in catalog details saves a local entry before opening the party. The record means the person chose to play; it does not confirm that a room connected or a round started. Replays preserve `first_played_at` and update `last_played_at`. Opening details alone does not record a play.
+
+`ui/play-history.ts` stores `{ game_id, first_played_at, last_played_at }` in browser `localStorage`, with one `sidequest:play-history:v1:<game-id>` key per game. The plugin's local browser profile and widget origin supply the scope; there is no user ID, database table, MCP write, or server-authoritative history. The standalone preview has its own browser storage. Multiple views do not overwrite other games' entries; this is best-effort local state, not a transactional event log.
+
+History survives reopening under the same origin and profile. Clearing storage or changing the plugin registration/widget origin can reset it, and profiles shared by multiple people share this history. Blocked storage, quota errors, or malformed entries do not prevent play. My Games reads these local IDs, fetches current details with `get_game`, and shows published games ordered by latest play. Search and numbered pages apply within this local collection. Missing or unpublished games are omitted without deleting their history; transient read failures show a retry. Reopening My Games or returning from an embedded party rereads history. Explore keeps a separate public snapshot across tabs. History is not synced or recorded for direct party links, room **Play next**, or offline files. A new persisted shape must use an explicit migration or a new versioned key; v1 starts empty and requires no database migration.
+
+The My Games tab no longer sends `owned_only: true`. That MCP parameter remains available to creator workflows for editable listings and retains its server-side meaning. Local history uses no user identity and is never an authorization source.

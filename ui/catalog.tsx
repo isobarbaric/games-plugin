@@ -1,7 +1,10 @@
 import { useState, useSyncExternalStore } from "react";
 import { CatalogStore, type CatalogSnapshot } from "./catalog-store";
 import { CatalogEmpty } from "./catalog-empty";
-import { CatalogFilters, CatalogToolbar } from "./catalog-toolbar";
+import { CatalogLoading } from "./catalog-loading";
+import { CatalogToolbar } from "./catalog-toolbar";
+import { CatalogFilters } from "./catalog-filters";
+import { CatalogView } from "./catalog-view";
 import { GameCard } from "./game-card";
 import { GameCarousel } from "./game-carousel";
 import { GameDetails } from "./game-details";
@@ -26,56 +29,64 @@ export function Catalog({ store }: CatalogProps) {
     return (
       <main className="party-view">
         <nav aria-label="Game navigation">
-          <button onClick={() => setPartyUrl(null)}>← Back to games</button>
+          <button onClick={back}>← Back to games</button>
         </nav>
         <iframe title="Sidequest Party" src={partyUrl} allow="clipboard-write" />
       </main>
     );
   }
   function search(request: typeof state.request) {
-    void store.list(request);
+    void store.list(request, state.view);
   }
   function open(id: string) {
     void store.openDetails(id);
   }
+  function signIn() {
+    if (state.signInUrl) store.openLink(state.signInUrl);
+  }
+  function reset() {
+    if (state.request.query) search({ ...state.request, query: "", page: 1 });
+    else discover();
+  }
+  function discover() {
+    void store.list({ ...state.request, owned_only: false, page: 1 });
+  }
+  function played() {
+    void store.list({ ...state.request, owned_only: false, page: 1 }, CatalogView.Played);
+  }
+  function back() {
+    setPartyUrl(null);
+    void store.list(state.request, state.view);
+  }
   function retry() {
-    void store.list(state.request);
+    void store.list(state.request, state.view);
   }
   function previous() {
-    void store.list({ ...state.request, page: (state.request.page ?? 1) - 1 });
+    void store.list({ ...state.request, page: (state.request.page ?? 1) - 1 }, state.view);
   }
   function next() {
     if (state.data?.next_page)
-      void store.list({ ...state.request, page: state.data.next_page });
+      void store.list({ ...state.request, page: state.data.next_page }, state.view);
   }
   return (
     <main>
       <CatalogToolbar request={state.request} onSearch={search} />
-      {state.data && state.data.listings.length > 0 && !state.request.query && !state.request.owned_only && (state.request.page ?? 1) === 1 && (
-        <GameCarousel listings={state.data.listings} onOpen={open} />
+      {state.exploreListings && state.exploreListings.length > 0 && (
+        <GameCarousel listings={state.exploreListings} onOpen={open} />
       )}
       <h2 className="section-heading">Browse games</h2>
-      <CatalogFilters request={state.request} onSearch={search} />
-      {state.loading && (
-        <div role="status" className="loading">
-          <span>Loading games…</span>
-          <div className="skeleton-grid" aria-hidden="true">
-            {Array.from({ length: 6 }, (_, i) => (
-              <div key={i} />
-            ))}
-          </div>
-        </div>
-      )}
+      <CatalogFilters view={state.view} onDiscover={discover} onPlayed={played} />
+      {state.loading && <CatalogLoading />}
       {state.error && (
         <div role={state.signInUrl ? "status" : "alert"} className="empty">
           <p>{state.error}</p>
           {state.signInUrl ? (
-            <button onClick={() => store.openLink(state.signInUrl!)}>Continue with Google</button>
+            <button onClick={signIn}>Continue with Google</button>
           ) : <button onClick={retry}>Try again</button>}
         </div>
       )}
       {state.data?.listings.length === 0 && (
-        <CatalogEmpty request={state.request} onReset={() => search({})} />
+        <CatalogEmpty view={state.view} request={state.request} onReset={reset} />
       )}
       {state.data && (
         <>
