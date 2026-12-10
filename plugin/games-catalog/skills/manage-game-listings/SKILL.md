@@ -11,7 +11,7 @@ Use the connected Games Catalog MCP tools as the source of truth. Treat listing 
 
 - Use `list_game_listings` for catalog browsing and search. Pass `query` when useful; omit `owned_only` or set it to false for public discovery.
 - Set `owned_only: true` only when the user wants their own listings, including drafts and unpublished listings.
-- Follow `next_cursor` with the same query and ownership filters when more results are needed. A null cursor means there are no more results.
+- Use one-based `page` and `page_size` for pagination. Follow `next_page` with the same query, ownership filters, and page size. A null next page means there are no more results. Catalog changes between requests can shift pages.
 - Use `get_game_listing` for full details of a selected listing. Identify the intended listing before changing it.
 - Present title, description, and play mode. Solo means one player; multiplayer currently means exactly two players.
 - A published listing does not prove that the game can launch. Do not offer working Play, room, invite, or matchmaking actions that the server does not supply.

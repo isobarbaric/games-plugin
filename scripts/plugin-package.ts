@@ -43,9 +43,9 @@ export async function verifyCatalog(endpoint: URL, fetchImplementation: typeof f
     if (JSON.stringify(names) !== JSON.stringify([...expectedTools].sort()) || discovery.nextCursor) {
       throw new Error('Endpoint does not expose exactly the six Games Catalog tools.');
     }
-    const result = await client.callTool({ name: 'list_game_listings', arguments: { limit: 1 } });
+    const result = await client.callTool({ name: 'list_game_listings', arguments: { page_size: 1 } });
     if (result.isError) throw new Error('Public catalog read failed; check database configuration and migrations.');
-    z.object({ data: z.object({ listings: z.array(z.object({ id: z.uuid(), title: z.string() })), next_cursor: z.string().nullable() }) })
+    z.object({ data: z.object({ listings: z.array(z.object({ id: z.uuid(), title: z.string() })), next_page: z.number().int().positive().nullable() }) })
       .parse(result.structuredContent);
   } finally { await client.close(); }
 }

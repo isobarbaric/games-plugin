@@ -26,14 +26,14 @@ The HTTP MCP endpoint is `/api/mcp`. `pnpm migrate` also works when `DATABASE_UR
 
 | Tool | Input |
 | --- | --- |
-| `list_game_listings` | Optional `query`, `owned_only` (false), `cursor`, `limit` (20; maximum 100). |
+| `list_game_listings` | Optional `query`, `owned_only` (false), `page` (1), `page_size` (20; maximum 100). |
 | `get_game_listing` | `id`. |
 | `create_game_listing` | `request_key` (UUID), `title`, `play_mode`; optional `description`, `thumbnail_url`, `tags`. |
 | `update_game_listing` | `id`, `expected_version`, `changes` containing only editable metadata. |
 | `publish_game_listing` | `id`, `expected_version`. |
 | `unpublish_game_listing` | `id`, `expected_version`. |
 
-Results use `structuredContent.data` and matching JSON text. Lists contain `listings` and `next_cursor`; mutations and get return one listing. Domain failures return MCP `isError` with a stable `code` and message. Unknown fields and invalid input are rejected.
+Results use `structuredContent.data` and matching JSON text. Lists contain `listings` and `next_page`; mutations and get return one listing. Domain failures return MCP `isError` with a stable `code` and message. Unknown fields and invalid input are rejected.
 
 `play_mode` is required, with no default: `solo` or `multiplayer`. Multiplayer means exactly two players. There are no player-limit fields.
 
@@ -41,7 +41,7 @@ Listings contain `id`, `owner_id`, `title`, `description`, `thumbnail_url`, `tag
 
 - Creation produces a private `draft`. Ownership comes only from verified request identity.
 - `owned_only=false` returns published listings; true returns only the caller's listings in every state. Search is literal case-insensitive title/description substring matching.
-- Pagination orders by immutable creation time and ID. Cursors bind to query and owner scope. Concurrent catalog changes are visible; pagination is not a snapshot.
+- Pagination orders by immutable creation time and ID. Pages use offsets and the same search/ownership filters on each request. Concurrent publication changes can shift later pages, causing repeated or skipped results; pagination is not a snapshot.
 - Drafts and unpublished listings are visible only to their owner. Missing and inaccessible IDs have the same not-found result.
 - Publishing requires a nonblank description. It publishes listing metadata only; game execution and runtime eligibility checks are deferred.
 - Published metadata edits take effect immediately. They cannot clear the required description.

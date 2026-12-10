@@ -99,3 +99,11 @@ Checks from the target checkout:
 - `node /Users/krish/Desktop/code/software-engineering/packages/code-contracts/bin/code-contracts.js check --repo '/Users/krish/Documents/ChatGPT/chatgpt-plugin 2' --changed-since codex/games-catalog-backend --profile general --format json`: exit 0, zero diagnostics. Checked `scripts/plugin-package.ts`, `tests/catalog.test.ts`, and `tests/plugin-package.test.ts`. Base: `db38581c504058b76b1b0afdea26043894b1a663`; tool revision and pre-existing local modifications are as recorded above.
 
 Applied Plugin Creator's existing-server and package guidance, plus the previously loaded backend, TypeScript, and implementation-verification contracts. No new UI framework, hosting provider, or identity flow was introduced.
+
+## Backend module split and numbered pages
+
+Input schemas now live in `listing-input.ts`; domain errors and MCP result/error conversion have separate modules. Tests are separated into reads, writes, authentication, migrations, and MCP suites with shared database and listing fixtures. No lifecycle or authorization rules changed.
+
+The approved pagination simplification replaces the cursor/limit contract with one-based `page` (default 1), `page_size` (default 20, maximum 100), and nullable `next_page`. Queries apply visibility and search before LIMIT/OFFSET with deterministic ordering. Publication changes between requests can shift later pages. No legacy cursor aliases remain; this server has no deployed consumers. Earlier cursor-specific verification entries above are historical and superseded by this check.
+
+`pnpm typecheck`, `pnpm test` (10 tests in five suites), `pnpm build`, and `git diff --check` passed. code-contracts with `--changed-since main --profile general` checked all 21 TypeScript files with zero diagnostics at the previously recorded tool revision. New pagination tests cover successive pages, exhaustion, out-of-range pages, invalid page/page-size values, search, and owner visibility. Hosted-service limitations remain unchanged.

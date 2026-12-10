@@ -1,6 +1,7 @@
 import { z } from 'zod';
+import type { ListInput } from './listing-input';
 import type { Connection } from './database';
-import { listingSchema, type Listing, type Metadata, type ListInput, ListingStatus } from './model';
+import { listingSchema, type Listing, type Metadata, ListingStatus } from './model';
 
 function decode(row: Record<string, unknown>): Listing {
   return listingSchema.parse({ ...row,
@@ -20,13 +21,12 @@ export class ListingRepository {
     const result = await this.connection.query(`SELECT * FROM game_listings WHERE id = $1 AND ${visibility}${lock ? ' FOR UPDATE' : ''}`, [id, owner]);
     return result.rows[0] ? decode(result.rows[0]) : null;
   }
-  async list(input: ListInput, owner: string | null, after: { created_at: string; id: string } | null): Promise<Listing[]> {
+  async list(input: ListInput, owner: string | null): Promise<Listing[]> {
     const result = await this.connection.query(`SELECT * FROM game_listings
       WHERE ($1::boolean AND owner_id = $2 OR NOT $1::boolean AND status = 'published')
       AND ($3::text = '' OR strpos(lower(title || ' ' || coalesce(description, '')), lower($3)) > 0)
-      AND ($4::timestamptz IS NULL OR (created_at, id) < ($4::timestamptz, $5::uuid))
-      ORDER BY created_at DESC, id DESC LIMIT $6`,
-      [input.owned_only, owner, input.query ?? '', after?.created_at ?? null, after?.id ?? null, input.limit + 1]);
+      ORDER BY created_at DESC, id DESC LIMIT $4 OFFSET $5`,
+      [input.owned_only, owner, input.query ?? '', input.page_size + 1, (input.page - 1) * input.page_size]);
     return result.rows.map(decode);
   }
   async insert(id: string, owner: string, data: Metadata): Promise<Listing> {
