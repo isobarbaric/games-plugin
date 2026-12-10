@@ -83,3 +83,11 @@ Rechecked `pnpm typecheck`, `pnpm test` (10 passed), `pnpm build`, and code-cont
 Renamed all six public MCP identifiers to the approved game-listing vocabulary in registration, HTTP tests, and README contracts. No aliases are retained: this server has not been deployed or connected to external clients, so no deployed-client migration is needed. Database names and tool input/output shapes are unchanged.
 
 Verification: `pnpm test` (10 passed), `pnpm typecheck`, code-contracts (`--changed-since main --profile general`, 12 files, zero diagnostics), and `git diff --check` passed. Searching the source, tests, and repository documentation for the six previous tool identifiers returned no matches (rg exit 1).
+
+## Backend module split and numbered pages
+
+Input schemas now live in `listing-input.ts`; domain errors and MCP result/error conversion have separate modules. Tests are separated into reads, writes, authentication, migrations, and MCP suites with shared database and listing fixtures. No lifecycle or authorization rules changed.
+
+The approved pagination simplification replaces the cursor/limit contract with one-based `page` (default 1), `page_size` (default 20, maximum 100), and nullable `next_page`. Queries apply visibility and search before LIMIT/OFFSET with deterministic ordering. Publication changes between requests can shift later pages. No legacy cursor aliases remain; this server has no deployed consumers. Earlier cursor-specific verification entries above are historical and superseded by this check.
+
+`pnpm typecheck`, `pnpm test` (10 tests in five suites), `pnpm build`, and `git diff --check` passed. code-contracts with `--changed-since main --profile general` checked all 21 TypeScript files with zero diagnostics at the previously recorded tool revision. New pagination tests cover successive pages, exhaustion, out-of-range pages, invalid page/page-size values, search, and owner visibility. Hosted-service limitations remain unchanged.

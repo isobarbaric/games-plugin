@@ -2,7 +2,12 @@ import { createHash, randomUUID } from 'node:crypto';
 import { z } from 'zod';
 import type { Database } from './database';
 import { ListingRepository } from './repository';
-import { CatalogError, ErrorCode, ListingStatus, metadataSchema, createSchema, listSchema, updateSchema, transitionSchema, type Listing, type ListInput, type ListRequest, type ListingPage, type CreateInput, type UpdateInput, type TransitionInput, type Metadata } from './model';
+import { CatalogError, ErrorCode } from './catalog-error';
+import { ListingStatus, metadataSchema, type Listing, type ListingPage, type Metadata } from './model';
+import {
+  createSchema, listSchema, updateSchema, transitionSchema,
+  type ListRequest, type CreateInput, type UpdateInput, type TransitionInput,
+} from './listing-input';
 
 function requireOwner(owner: string | null): string {
   if (!owner) throw new CatalogError(ErrorCode.Unauthenticated, 'Sign in to access your listings.');
@@ -17,28 +22,16 @@ function validatePublished(listing: { status: ListingStatus; description: string
     throw new CatalogError(ErrorCode.Validation, 'A description is required to publish.');
   }
 }
-const cursorSchema = z.object({ created_at: z.iso.datetime(), id: z.uuid(), filter: z.string() }).strict();
-function filterHash(input: ListInput, owner: string | null): string {
-  return createHash('sha256').update(JSON.stringify([input.query ?? '', input.owned_only, input.owned_only ? owner : null])).digest('hex');
-}
 export class ListingService {
   constructor(private readonly database: Database) {}
   async list(raw: ListRequest, owner: string | null): Promise<ListingPage> {
     const input = listSchema.parse(raw);
     if (input.owned_only) requireOwner(owner);
-    const filter = filterHash(input, owner);
-    let after: z.infer<typeof cursorSchema> | null = null;
-    if (input.cursor) {
-      try { after = cursorSchema.parse(JSON.parse(Buffer.from(input.cursor, 'base64url').toString())); }
-      catch { throw new CatalogError(ErrorCode.Validation, 'Invalid cursor.'); }
-      if (after.filter !== filter) throw new CatalogError(ErrorCode.Validation, 'Cursor belongs to a different query.');
-    }
-    const rows = await new ListingRepository(this.database).list(input, owner, after);
-    const listings = rows.slice(0, input.limit);
-    const last = listings.at(-1);
-    const next_cursor = rows.length > input.limit && last
-      ? Buffer.from(JSON.stringify({ created_at: last.created_at, id: last.id, filter })).toString('base64url') : null;
-    return { listings, next_cursor };
+    const rows = await new ListingRepository(this.database).list(input, owner);
+    return {
+      listings: rows.slice(0, input.page_size),
+      next_page: rows.length > input.page_size ? input.page + 1 : null,
+    };
   }
   async get(id: string, owner: string | null): Promise<Listing> {
     return requireListing(await new ListingRepository(this.database).find(z.uuid().parse(id), owner));
