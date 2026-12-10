@@ -31,22 +31,3 @@ export function CatalogToolbar({ request, onSearch }: CatalogToolbarProps) {
     </div>
   );
 }
-
-export function CatalogFilters({ request, onSearch }: CatalogToolbarProps) {
-  function all() {
-    onSearch({ ...request, owned_only: false, page: 1 });
-  }
-  function owned() {
-    onSearch({ ...request, owned_only: true, page: 1 });
-  }
-  return (
-    <div className="filters" aria-label="Listing visibility">
-      <button aria-pressed={!request.owned_only} onClick={all}>
-        Discover
-      </button>
-      <button aria-pressed={!!request.owned_only} onClick={owned}>
-        My Games
-      </button>
-    </div>
-  );
-}

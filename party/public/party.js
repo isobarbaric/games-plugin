@@ -1,3 +1,4 @@
+import { setupGameBrowser } from "./game-browser.js";
 const $ = (id) => document.getElementById(id);
 let gameFrame = $("game");
 const bridge = "sidequest/1";
@@ -8,7 +9,7 @@ let room,
   scores = {},
   loadedUrl = "",
   connected = false;
-let toastTimer, uploadSession;
+let toastTimer;
 const markers = new Map();
 function note(message) {
   $("toast").textContent = message;
@@ -94,13 +95,16 @@ function setSession(data) {
     gameFrame.replaceWith(fresh);
     gameFrame = fresh;
   } else if (data.game) configure();
+  if (changed && $("gameBrowser").open) $("gameBrowser").close();
   $("machine").dataset.session = data.session || "";
   renderMembers();
   renderStatus();
 }
 function renderStatus() {
+  $("browseGames").disabled = !connected;
+  $("browsePlaying").hidden = !connected || !session?.game;
   $("nextGame").disabled = !connected;
-  $("start").disabled = !connected;
+  $("gameTitle").textContent = session?.game?.name || "";
   $("restart").hidden = !connected || !session?.game;
   $("machine").dataset.status = session?.status || "lobby";
   $("machine").dataset.host = session?.host || "";
@@ -238,49 +242,22 @@ window.addEventListener("keydown", (e) => {
     sendGame("key", { key: e.key });
   }
 });
-function openUpload() {
-  uploadSession = session.session;
-  $("rulesFile").value = "";
-  $("uploadHint").textContent = session.game
-    ? "A new upload starts a fresh game for everyone in this party."
-    : "Upload one self-contained HTML file to start a session for everyone.";
-  $("library").showModal();
-}
-$("start").onclick = openUpload;
-async function share(html, filename, rulesFile) {
-  if (!html.trim() || new Blob([html]).size > 96 * 1024)
-    throw Error("Choose a nonempty HTML file under 96 KiB.");
-  let rules = null;
-  if (rulesFile) {
-    if (rulesFile.size > 16 * 1024)
-      throw Error("Use a rules file under 16 KiB.");
-    try {
-      rules = JSON.parse(await rulesFile.text());
-    } catch {
-      throw Error("The rules file must contain valid JSON.");
-    }
-  }
-  const name =
-    new DOMParser().parseFromString(html, "text/html").title || filename;
-  startRound(uploadSession, { name, html, rules });
-  $("library").close();
-}
-$("gameFile").onchange = async (e) => {
-  const file = e.target.files[0];
-  if (!file) return;
-  e.target.value = "";
-  try {
-    await share(await file.text(), file.name, $("rulesFile").files[0]);
-  } catch (error) {
-    note(error.message);
-  }
-};
-function startRound(expectedSession, { name, html, rules }) {
-  room.send("cartridge", { expectedSession, name, html, rules });
-}
+setupGameBrowser(async (name, html) => {
+  if (!connected || !session) throw Error("The party has changed. Return to the shared screen.");
+  const response = await fetch("/api/parties/" + room.roomId + "/games", {
+    method: "POST",
+    headers: { "Content-Type": "application/json" },
+    body: JSON.stringify({ name, html, expectedSession: session.session }),
+  });
+  if (response.status === 409) throw Error("The party has changed. Return to the shared screen.");
+  if (!response.ok) throw Error("Couldn’t start this game. Try again.");
+});
 $("nextGame").onclick = () => room.send("next_game", { session: session?.session ?? null });
 $("restart").onclick = () => {
-  if (connected && session?.game) startRound(session.session, session.game);
+  if (connected && session?.game) {
+    const { name, html, rules } = session.game;
+    room.send("cartridge", { expectedSession: session.session, name, html, rules });
+  }
 };
 $("chatForm").onsubmit = (e) => {
   e.preventDefault();
@@ -298,42 +275,43 @@ $("nameForm").onsubmit = (e) => {
   localStorage.setItem("sidequest-name", n);
   $("nameDialog").close();
 };
-$("invite").onclick = async () => {
-  const u = new URL(location.href);
-  if (["localhost", "127.0.0.1", "[::1]"].includes(u.hostname)) {
+async function prepareInvite() {
+  const url = new URL(location.href);
+  if (["localhost", "127.0.0.1", "[::1]"].includes(url.hostname)) {
     try {
-      const data = await fetch("/network").then((r) => r.json());
-      if (data.lan) u.hostname = data.lan;
-    } catch {}
+      const response = await fetch("/network", { signal: AbortSignal.timeout(2000) });
+      const { lan } = await response.json();
+      if (lan) url.hostname = lan;
+    } catch {
+      // The current room URL still works if LAN discovery is unavailable.
+    }
   }
-  $("inviteUrl").value = u.href;
-  $("inviteDialog").showModal();
-  $("inviteUrl").select();
-  $("inviteHelp").textContent =
-    u.hostname !== location.hostname
-      ? "Friends on the same Wi-Fi can open this link."
-      : "Open this link in another browser to join this party.";
-};
-$("copy").onclick = async () => {
+  $("inviteUrl").value = url.href;
+  $("invite").disabled = !connected;
+}
+$("invite").onclick = async () => {
+  const field = $("inviteUrl");
   try {
-    if (navigator.clipboard?.writeText)
-      await navigator.clipboard.writeText($("inviteUrl").value);
-    else {
-      $("inviteUrl").select();
-      if (!document.execCommand("copy")) throw Error();
+    await navigator.clipboard.writeText(field.value);
+  } catch {
+    // On HTTP or with clipboard access blocked, leave the link selected for manual copy.
+    $("inviteDialog").showModal();
+    field.select();
+    try {
+      if (!document.execCommand("copy")) return;
+    } catch {
+      return;
     }
     $("inviteDialog").close();
-    note("Party link copied");
-  } catch {
-    $("inviteUrl").select();
-    note("Select and copy the invite link");
   }
+  note("Party link copied");
 };
 function disconnected(message) {
   connected = false;
   ready = false;
   $("invite").disabled = true;
-  $("start").disabled = true;
+  $("browseGames").disabled = true;
+  $("browsePlaying").hidden = true;
   $("nextGame").disabled = true;
   $("restart").hidden = true;
   $("message").disabled = true;
@@ -370,7 +348,7 @@ async function connect() {
     connected = true;
     history.replaceState(null, "", "/party/" + room.roomId);
     $("message").disabled = false;
-    $("invite").disabled = false;
+    void prepareInvite();
     room.onMessage("welcome", (m) => {
       players = m.people;
       m.chat.forEach(chat);

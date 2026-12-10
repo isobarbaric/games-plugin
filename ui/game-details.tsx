@@ -2,6 +2,7 @@ import { useRef, type MouseEvent, type PointerEvent } from "react";
 import type { CatalogSnapshot } from "./catalog-store";
 import { PlayMode } from "../src/model";
 import { Artwork } from "./artwork";
+import { playGame } from "./play-game";
 interface GameDetailsProps {
   state: CatalogSnapshot;
   onClose: () => void;
@@ -37,12 +38,9 @@ export function GameDetails({ state, onClose, onPlay }: GameDetailsProps) {
   const game = state.selected;
   const unconfirmed = state.detailLoading || Boolean(state.detailError);
   const playable = game?.status === "published" && Boolean(game.cartridge_min_players);
-  function playGame() {
-    if (unconfirmed || !playable || !game?.cartridge_min_players) return;
-    const party = new URL("https://sidequest-party-dev.melbourneandrew.com/");
-    party.searchParams.set("game", game.id);
-    party.searchParams.set("minPlayers", String(game.cartridge_min_players));
-    onPlay(party.href);
+  function play() {
+    if (unconfirmed) return;
+    playGame(game, onPlay);
   }
   return (
     <dialog ref={attach} onClose={onClose} aria-labelledby="detail-title"
@@ -71,12 +69,13 @@ export function GameDetails({ state, onClose, onPlay }: GameDetailsProps) {
             ))}
           </div>
           {(unconfirmed || playable) && (
-            <button className="play-game" onClick={playGame} disabled={unconfirmed}
+            <button className="play-game" onClick={play} disabled={unconfirmed}
               title={unconfirmed ? "Waiting for confirmed game availability" : undefined}>
               Play Game
             </button>
           )}
           {!unconfirmed && !playable && (
+
             <p className="notice">{game?.status === "published" ? "No playable file attached." : "Publish this game to play it in a party."}</p>
           )}
         </>

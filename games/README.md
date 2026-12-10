@@ -1,9 +1,10 @@
 # Party game catalog
 
-Open a game's HTML file in your browser to play locally. For multiplayer, have everyone join the same party, then choose **Upload HTML** and select the file.
+Open a game's HTML file in your browser to play locally. For multiplayer, have everyone join the same party, then send the file through the [party upload API](../party/README.md#upload-a-game-over-http).
 
 | Game (HTML) | Players | How to play |
 | --- | --- | --- |
+| [Alpenglow · Rescue Wing](alpenglow/1/alpenglow.html) | 1–4, solo or co-op | Choose a gun station and hold to fire. Protect the rescue airship through three waves. Two gunners hitting the same drone deal bonus damage. |
 | [Blackout](blackout/1/blackout.html) | 1–4, solo or co-op | Switch off all nine lights. Each tile flips itself and its horizontal and vertical neighbors. |
 | [Checkers](checkers/1/checkers.html) | 2, with party spectators or local pass-and-play | Choose Red or Ivory. Red moves first. Jump opposing pieces to capture them. |
 | [Dune Express](dune-express/1/dune-express.html) | 1 courier, with party spectators | Deliver a parcel across 600 m of Mars. Switch lanes, jump striped hurdles and collect power cells. |
