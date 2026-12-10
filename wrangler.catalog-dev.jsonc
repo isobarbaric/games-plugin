@@ -9,6 +9,7 @@
   "vars": {"MCP_RESOURCE_URL":"https://games-dev.melbourneandrew.com/api/mcp"},
   "alias": {"#catalog-files":"./cloudflare/files.mjs"},
   "rules": [{"type":"Text","globs":["**/*.svg","**/*.html"],"fallthrough":true}],
+  "hyperdrive": [{"binding":"HYPERDRIVE","id":"591017fbc89a4372bd9a56b239e298e4"}],
   "r2_buckets": [{"binding":"GAME_FILES","bucket_name":"games-catalog-dev-assets"}],
   "build": {"command":"pnpm ui:build"}
 }
