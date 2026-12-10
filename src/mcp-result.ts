@@ -1,8 +1,7 @@
 import { z } from 'zod';
 import { CatalogError, ErrorCode } from './catalog-error';
-import type { Listing, ListingPage } from './model';
 
-export async function toolResult<T extends Listing | ListingPage>(work: () => Promise<T>, resourceUrl: string) {
+export async function toolResult<T>(work: () => Promise<T>, resourceUrl: string) {
   try {
     const value = await work();
     return { content: [{ type: 'text' as const, text: JSON.stringify(value) }], structuredContent: { data: value } };

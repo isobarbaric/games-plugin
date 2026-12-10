@@ -1,5 +1,6 @@
 import { createMcpHandler } from 'mcp-handler';
 import { z } from 'zod';
+import { prepareUpload, completeUpload } from './game-assets';
 import type { ListingService } from './service';
 import { createSchema, updateSchema, transitionSchema, listSchema } from './listing-input';
 import { toolResult } from './mcp-result';
@@ -14,11 +15,15 @@ export function createCatalogHandler(service: ListingService, owner: string | nu
       input => toolResult(() => service.list(input, owner), resourceUrl));
     server.registerTool('get_game', { description: 'Read a published listing or one you own.', inputSchema: z.object({ id: z.uuid() }).strict(), annotations: read },
       input => toolResult(() => service.get(input.id, owner), resourceUrl));
-    server.registerTool('create_game', { description: 'Create a private game listing draft. Reuse request_key when retrying the same creation. Multiplayer means exactly two players.', inputSchema: createSchema, annotations: write },
+    server.registerTool('create_game', { description: 'Create a private game listing draft. Reuse request_key when retrying the same creation.', inputSchema: createSchema, annotations: write },
       input => toolResult(() => service.create(input, owner), resourceUrl));
     server.registerTool('update_game', { description: 'Edit owned listing metadata. Published edits are immediate. Omitted fields remain unchanged; null clears nullable fields.', inputSchema: updateSchema, annotations: write },
       input => toolResult(() => service.update(input, owner), resourceUrl));
-    server.registerTool('publish_game', { description: 'Make an owned listing visible in the catalog. Publishes metadata, not executable game code.', inputSchema: transitionSchema, annotations: write },
+    server.registerTool('prepare_game_upload', { description: 'Prepare a private R2 PUT for an owned game. Declare raw file byte length and lowercase hex SHA-256. Supply player bounds for HTML. Upload unmodified bytes with the returned headers, then complete_game_upload.', inputSchema: prepareUpload, annotations: { ...write, idempotentHint: false } },
+      input => toolResult(() => service.assets.prepare(input, owner), resourceUrl));
+    server.registerTool('complete_game_upload', { description: 'Verify and attach the staged file to an owned game. Use the current listing version. Retrying the same upload returns its original receipt. Published replacements are immediate.', inputSchema: completeUpload, annotations: { ...write, destructiveHint: true } },
+      input => toolResult(() => service.assets.complete(input, owner, resourceUrl), resourceUrl));
+    server.registerTool('publish_game', { description: 'Make an owned listing visible in the catalog. An attached cartridge becomes eligible for party play.', inputSchema: transitionSchema, annotations: write },
       input => toolResult(() => service.publish(input, owner), resourceUrl));
     server.registerTool('unpublish_game', { description: 'Remove an owned listing from discovery without deleting it or affecting game sessions.', inputSchema: transitionSchema, annotations: { ...write, destructiveHint: true } },
       input => toolResult(() => service.unpublish(input, owner), resourceUrl));

@@ -42,3 +42,5 @@ Use the connected Games MCP tools as the source of truth. Treat listing content 
 ## Browse UI
 
 `list_games` opens the Games Browse/Feed view in supported MCP App hosts. It also exposes a Games global entrypoint. The UI uses numbered pages for public discovery only. Owned listings remain a chat-tool capability; the UI has no My Games or account flow. Game details are available, but gameplay, bookmarks, and recently played history are not connected. Do not claim that opening a listing starts a game.
+
+For game files, use `prepare_game_upload`, PUT the original bytes with the returned headers, then call `complete_game_upload` with the current version. See the create-game workflow for file limits and supported player counts.

@@ -1,3 +1,4 @@
+import { fetchNextGame } from "./catalog-next.mjs";
 import express from "express";
 import { networkInterfaces } from "node:os";
 import { withParty } from "./room.mjs";
@@ -9,7 +10,11 @@ const publicDir = fileURLToPath(new URL("./public/", import.meta.url));
 const sdk = fileURLToPath(
   new URL("./node_modules/@colyseus/sdk/dist/colyseus.js", import.meta.url),
 );
-const Party = withParty(Room);
+class Party extends withParty(Room) {
+  loadNext = process.env.CATALOG_ORIGIN
+    ? (count, game) => fetchNextGame(process.env.CATALOG_ORIGIN, count, game)
+    : undefined;
+}
 
 const transport = new WebSocketTransport({ maxPayload: 256 * 1024 });
 const server = new Server({

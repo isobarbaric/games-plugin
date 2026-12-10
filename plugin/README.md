@@ -1,6 +1,6 @@
 # Games plugin
 
-This is the private plugin's source package, built on the existing Games HTTP MCP server. It includes a manifest and a conversational workflow for the six game-listing tools. The server supplies the Browse/Feed MCP App, exposed from the Games entrypoint and catalog tool results. Packaging does not deploy the server, create a database, or implement sign-in.
+This is the private plugin's source package, built on the existing Games HTTP MCP server. It includes a manifest and a conversational workflow for the eight game-listing tools. The server supplies the Browse/Feed MCP App, exposed from the Games entrypoint and catalog tool results. Packaging does not deploy the server, create a database, or implement sign-in.
 
 ## Local Codex preview
 
@@ -14,7 +14,7 @@ After a real HTTPS MCP endpoint and its database are available:
 pnpm plugin:package https://YOUR_DEPLOYED_HOST/api/mcp
 ```
 
-The command performs MCP initialization, discovers exactly the six expected tools, and verifies one anonymous `list_games` call before producing `dist/plugins/games-catalog.zip`. It never calls a mutation or supplies an owner identity. A discovery-only server with a broken database fails this check.
+The command performs MCP initialization, discovers exactly the eight expected tools, and verifies one anonymous `list_games` call before producing `dist/plugins/games-catalog.zip`. It never calls a mutation or supplies an owner identity. A discovery-only server with a broken database fails this check.
 
 `mcp.json` is generated with the supplied, verified URL. No fake deployment address or credentials are checked into the source package. The ZIP contains the plugin manifest, light and dark icons, MCP connection, listing workflow and the create-game skill with its playable Blackout example. The archive is reopened and its entries checked before writing.
 

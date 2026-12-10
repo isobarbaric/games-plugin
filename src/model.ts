@@ -2,7 +2,6 @@ import { z } from 'zod';
 
 export enum PlayMode {
   Solo = 'solo',
-  // note: multiplayer means exactly two players until the runtime contract expands
   Multiplayer = 'multiplayer',
 }
 export enum ListingStatus {
