@@ -39,8 +39,7 @@ export function GameDetails({ state, onClose, openLink }: GameDetailsProps) {
             title={state.selected.title}
           />
           <p className="meta">
-            {state.selected.play_mode === PlayMode.Solo ? "Solo" : "Multiplayer"}{" "}
-            · {state.selected.status}
+            {state.selected.play_mode === PlayMode.Solo ? "Solo" : "Multiplayer"}
           </p>
           <p className="description">
             {state.selected.description ?? "No description yet."}
