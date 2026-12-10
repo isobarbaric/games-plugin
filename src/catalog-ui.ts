@@ -4,7 +4,6 @@ export { catalogIcons, readCatalogHtml };
 export const catalogUiUri = "ui://sidequest/browse";
 export const catalogUiMeta = {
   ui: { resourceUri: catalogUiUri },
-  "openai/iconStyle": "monochrome",
   "openai/ui": { entrypoints: [{ type: "global" }, { type: "thread" }] },
 };
 export function registerCatalogUi(server: McpServer) {

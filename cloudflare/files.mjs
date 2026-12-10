@@ -1,5 +1,5 @@
-import light from "../plugin/sidequest/assets/sidequest-outline-black.svg";
-import dark from "../plugin/sidequest/assets/sidequest-outline-white.svg";
+import light from "../plugin/sidequest/assets/sidequest.svg";
+import dark from "../plugin/sidequest/assets/sidequest-dark.svg";
 import html from "../dist/ui/catalog.html";
 import { Buffer } from "node:buffer";
 
