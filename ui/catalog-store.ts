@@ -18,6 +18,7 @@ const pageSchema = z.object({
 export interface CatalogSnapshot {
   request: ListRequest;
   data: ListingPage | null;
+  exploreListings: Listing[] | null;
   loading: boolean;
   error: string | null;
   signInUrl: string | null;
@@ -46,9 +47,11 @@ export class CatalogStore {
   private listeners = new Set<() => void>();
   private requestId = 0;
   private detailId = 0;
+  private exploreRequest: Promise<void> | null = null;
   private snapshot: CatalogSnapshot = {
     request: {},
     data: null,
+    exploreListings: null,
     loading: true,
     error: null,
     signInUrl: null,
@@ -68,16 +71,29 @@ export class CatalogStore {
     this.snapshot = { ...this.snapshot, ...change };
     this.listeners.forEach((listener) => listener());
   }
+  private async readPage(request: ListRequest): Promise<ListingPage> {
+    return pageSchema.parse(
+      readToolData(await this.call("list_games", listSchema.parse(request))),
+    );
+  }
+  private loadExplore(request: ListRequest, result?: Promise<ListingPage>) {
+    if (this.snapshot.exploreListings !== null || this.exploreRequest) return;
+    const publicPage = !request.owned_only && !request.query && (request.page ?? 1) === 1;
+    this.exploreRequest = (publicPage && result ? result : this.readPage({}))
+      .then(data => { this.update({ exploreListings: data.listings }); })
+      .catch(() => {
+        // Discovery failures leave the browse results usable; the next navigation retries.
+      })
+      .finally(() => { this.exploreRequest = null; });
+  }
   async list(request: ListRequest) {
     const id = ++this.requestId;
     this.closeDetails();
     this.update({ request, data: null, loading: true, error: null, signInUrl: null });
     try {
-      const data = pageSchema.parse(
-        readToolData(
-          await this.call("list_games", listSchema.parse(request)),
-        ),
-      );
+      const result = this.readPage(request);
+      this.loadExplore(request, result);
+      const data = await result;
       if (id === this.requestId) this.update({ data, loading: false });
     } catch (error) {
       if (id === this.requestId)
@@ -92,14 +108,17 @@ export class CatalogStore {
     ++this.requestId;
     this.closeDetails();
     try {
+      const data = pageSchema.parse(readToolData(result));
+      this.loadExplore(request, Promise.resolve(data));
       this.update({
         request,
-        data: pageSchema.parse(readToolData(result)),
+        data,
         loading: false,
         error: null,
         signInUrl: null,
       });
     } catch (error) {
+      this.loadExplore(request);
       this.update({
         request,
         data: null,

@@ -38,6 +38,12 @@ export function Catalog({ store }: CatalogProps) {
   function open(id: string) {
     void store.openDetails(id);
   }
+  function signIn() {
+    if (state.signInUrl) store.openLink(state.signInUrl);
+  }
+  function reset() {
+    search({});
+  }
   function retry() {
     void store.list(state.request);
   }
@@ -51,8 +57,8 @@ export function Catalog({ store }: CatalogProps) {
   return (
     <main>
       <CatalogToolbar request={state.request} onSearch={search} />
-      {state.data && state.data.listings.length > 0 && !state.request.query && !state.request.owned_only && (state.request.page ?? 1) === 1 && (
-        <GameCarousel listings={state.data.listings} onOpen={open} />
+      {state.exploreListings && state.exploreListings.length > 0 && (
+        <GameCarousel listings={state.exploreListings} onOpen={open} />
       )}
       <h2 className="section-heading">Browse games</h2>
       <CatalogFilters request={state.request} onSearch={search} />
@@ -70,12 +76,12 @@ export function Catalog({ store }: CatalogProps) {
         <div role={state.signInUrl ? "status" : "alert"} className="empty">
           <p>{state.error}</p>
           {state.signInUrl ? (
-            <button onClick={() => store.openLink(state.signInUrl!)}>Continue with Google</button>
+            <button onClick={signIn}>Continue with Google</button>
           ) : <button onClick={retry}>Try again</button>}
         </div>
       )}
       {state.data?.listings.length === 0 && (
-        <CatalogEmpty request={state.request} onReset={() => search({})} />
+        <CatalogEmpty request={state.request} onReset={reset} />
       )}
       {state.data && (
         <>
