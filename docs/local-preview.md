@@ -37,9 +37,9 @@ pnpm exec next start --hostname 127.0.0.1 --port 4317
 
 This cluster uses local trust authentication and binds only loopback. Do not expose it or reuse its settings for deployment. The preview browser client is anonymous; the UI only browses public listings. Existing private tools still require authentication.
 
-## Refresh the installed plugin
+## Opt in to a local plugin connection
 
-Copy the source manifest and skill into the existing marketplace’s `plugins/sidequest` directory. Preserve its generated `mcp.json`, which points to the loopback endpoint. Bump the source manifest version for a package update; never edit Codex’s plugin cache directly.
+For local UI development only, copy the source package to a separate preview marketplace and set its `mcp.json` server URL to `http://127.0.0.1:4317/api/mcp`. Keep this override in your own preview marketplace. For a shared installation, use the ZIP from `pnpm plugin:package`, including its hosted `mcp.json`. Bump the source manifest version for a package update; never edit Codex’s plugin cache directly.
 
 ```sh
 cp plugin/sidequest/plugin.json "$HOME/.codex/local-marketplaces/sidequest-preview/plugins/sidequest/plugin.json"

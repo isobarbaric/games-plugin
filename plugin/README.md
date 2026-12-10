@@ -2,17 +2,15 @@
 
 This is the private plugin's source package, built on the existing Sidequest HTTP MCP server. It includes a manifest and Create Game and Play Games skills covering the eight catalog tools and the Sidequest party workflow. The server supplies the Sidequest carousel MCP App, exposed from the Sidequest entrypoint and catalog tool results. Packaging does not deploy the server, create a database, or implement sign-in.
 
-## Local Codex preview
+## Install the shared development plugin
 
-A local copy is installed as `sidequest@sidequest-preview`, using `http://127.0.0.1:4317/api/mcp`. It is separate from an account-saved/cloud plugin and only works while the local server and database are running. See [local preview instructions](../docs/local-preview.md) for startup, installation, usage, and teardown. The active chat may need a new turn or a new chat to load newly installed tools.
-
-## Package against a hosted server
-
-After a real HTTPS MCP endpoint and its database are available:
+The packaged plugin and the source manifest use the [Sidequest Dev MCP server](https://sidequest-dev.melbourneandrew.com/api/mcp). It serves the catalog UI to all installations. Build the distributable archive from the repository root:
 
 ```sh
-pnpm plugin:package https://YOUR_DEPLOYED_HOST/api/mcp
+pnpm plugin:package
 ```
+
+Supply an explicit HTTPS endpoint to package against a different deployment. For a developer-only loopback server, see [local preview](../docs/local-preview.md).
 
 The command performs MCP initialization, discovers exactly the eight expected tools, and verifies one anonymous `list_games` call before producing `dist/plugins/sidequest.zip`. It never calls a mutation or supplies an owner identity. A discovery-only server with a broken database fails this check.
 
