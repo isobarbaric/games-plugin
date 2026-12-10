@@ -12,6 +12,8 @@ The party starts with a black screen, member cursors and chat. An invite link gr
 
 **Offline solo:** double-click the same Snake HTML, then choose **Start solo round**. All game code, styles, and artwork live in this file.
 
+For **Checkers**, have both players join before uploading [checkers.html](public/games/checkers/1/checkers.html). Two members choose **Red** and **Ivory** on the shared board. Red moves first once both sides are claimed. Other members can watch. Later arrivals can choose sides after a party restart. Open the same file directly for two-player pass-and-play.
+
 Plain HTML opens on everyone's shared screen. Animated and interactive multiplayer games implement the bridge below to keep their changing state in sync. Optional JSON is exposed as `configure.rules` for the cartridge to interpret. A future AI author can produce the same HTML and JSON pair through this versioned session model.
 
 ## Upload a game over HTTP
@@ -36,7 +38,7 @@ Cartridges run in a scripts-only sandboxed iframe. The shell and cartridge excha
 | Direction | Type | Payload and behavior |
 | --- | --- | --- |
 | Game → shell | ready | Register after the game can receive messages. |
-| Shell → game | configure | Includes session, epoch, isHost, status, participants, connected IDs, and latest checkpoint or null. Stop any previous simulation. The host initializes from participants or restores the checkpoint. Guests render it. |
+| Shell → game | configure | Includes session, epoch, isHost, selfId (the local member ID), status, participants, connected IDs, and latest checkpoint or null. Stop any previous simulation. The host initializes from participants or restores the checkpoint. Guests render it. |
 | Game → shell | input | Send session and a game-defined value. The relay attaches the sender's player ID. |
 | Shell → host game | input | Includes session, epoch, id, and value. |
 | Host game → shell | checkpoint | Send session, epoch, strictly increasing integer tick, full serializable state and a finished flag. The server distributes accepted frames. |
@@ -53,3 +55,9 @@ A checkpoint must include everything needed on the next tick, including any rand
 The static assets and Colyseus WebSocket server share one Node process. Use `PORT` and `HOST` to change the default `0.0.0.0:4317` listener. For internet play, put the process behind an HTTPS reverse proxy with WebSocket upgrades and share its public room URL. Rooms, chat, uploaded HTML (up to 96 KiB), and checkpoints live in memory. An empty room expires after a 30-second refresh window. Restarting the server clears its rooms.
 
 Run `npm test` for the relay integration checks. The server keeps the uploaded HTML and optional rules together for the duration of the session.
+
+## Cloudflare deployment
+
+Open [Sidequest Party](https://sidequest-party.isobarbaric-games.workers.dev/) to create a room, then share its party URL. The hosted app serves the same game files and HTTP upload endpoint as the local server. Each party has its own Durable Object for WebSockets and in-memory room state. Rooms expire 30 seconds after the last connection closes. An instance reset can end a room.
+
+To deploy this checkout to the configured Cloudflare Worker, run `npm ci`, `npx cf auth login`, and `npm run deploy` in the `party` directory.

@@ -26,8 +26,7 @@ function sendGame(type, data = {}) {
 // Install cursor forwarding for plain HTML as well as bridge-aware games.
 const cursorScript =
   "<script>(" +
-  function () {
-    const origin = new URL(document.referrer).origin;
+  function (origin) {
     let last = 0;
     const send = (point) =>
       parent.postMessage(
@@ -41,7 +40,7 @@ const cursorScript =
     });
     document.documentElement.addEventListener("pointerleave", () => send(null));
   }.toString() +
-  ")();<\/script>";
+  ")(" + JSON.stringify(location.origin) + ");<\/script>";
 let lastCursor = 0;
 $("arena").addEventListener("pointermove", (e) => {
   if (!connected || session?.game || performance.now() - lastCursor < 40)
@@ -73,6 +72,7 @@ function configure() {
     participants,
     latest,
     rules: game?.rules,
+    selfId: room.sessionId,
     isHost: room.sessionId === session.host,
     connected: players.map((p) => p.id),
   });
@@ -347,7 +347,7 @@ function disconnected(message) {
   $("offline").hidden = false;
 }
 async function connect() {
-  const client = new Colyseus.Client(location.origin.replace(/^http/, "ws"));
+  const client = new (globalThis.CloudPartyClient || Colyseus.Client)(location.origin.replace(/^http/, "ws"));
   const url = new URL(location.href);
   const code = (
     url.pathname.split("/")[2] || url.searchParams.get("party")

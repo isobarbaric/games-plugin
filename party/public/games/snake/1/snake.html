@@ -374,12 +374,10 @@
 
       const embedded = parent !== window;
       document.body.classList.toggle("embedded", embedded);
-      const origin = embedded
-          ? new URL(document.referrer).origin
-          : location.origin,
-        bridge = "sidequest/1";
+      let origin = document.referrer ? new URL(document.referrer).origin : null;
+      const bridge = "sidequest/1";
       const send = (type, data = {}) => {
-        if (embedded) parent.postMessage({ bridge, type, ...data }, origin);
+        if (embedded) parent.postMessage({ bridge, type, ...data }, origin ?? "*");
       };
       const glyphs = {
         N: ["10001", "11001", "10101", "10011", "10001", "10001", "10001"],
@@ -543,9 +541,10 @@
       };
       window.addEventListener("message", (e) => {
         const m = e.data;
-        if (e.source !== parent || e.origin !== origin || m?.bridge !== bridge)
+        if (!embedded || e.source !== parent || (origin && e.origin !== origin) || m?.bridge !== bridge)
           return;
         if (m.type === "configure") {
+          origin = e.origin;
           clearInterval(timer);
           session = m.session;
           epoch = m.epoch;
