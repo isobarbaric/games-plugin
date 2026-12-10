@@ -210,3 +210,40 @@ test(
     await Promise.all([a.room.leave(), b.room.leave(), late.room.leave()]);
   },
 );
+
+test("concurrent opens of a missing invite create one lobby and preserve its capacity", async t => {
+  const url = await startServer(t);
+  const id = "ABC1DEF2";
+  const endpoint = url.replace("ws:", "http:") + "/api/parties/" + id + "/join";
+  const reserve = () => fetch(endpoint, {method:"POST"});
+
+  const responses = await Promise.all([reserve(), reserve(), reserve(), reserve()]);
+  const seats = [];
+  for (const response of responses) {
+    assert.equal(response.status, 200);
+    const seat = await response.json();
+    assert.equal(seat.roomId, id);
+    seats.push(seat);
+  }
+  assert.equal((await reserve()).status, 409);
+  const clients = [];
+  try {
+    for (const seat of seats) {
+      const room = await new Client(url).consumeSeatReservation(seat);
+      room.onMessage("*", () => {});
+      clients.push(room);
+    }
+    const relay = onceChat(clients[1]);
+    clients[0].send("chat", "same lobby");
+    assert.equal((await relay).body, "same lobby");
+  } finally {
+    await Promise.all(clients.map(room => room.leave()));
+  }
+});
+function onceChat(room) {
+  return new Promise(resolve => {
+    const off = room.onMessage("message", message => {
+      if (!message.system) { off(); resolve(message); }
+    });
+  });
+}

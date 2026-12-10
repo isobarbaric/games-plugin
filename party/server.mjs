@@ -1,5 +1,6 @@
 import { fetchNextGame } from "./catalog-next.mjs";
 import express from "express";
+import { AsyncLocalStorage } from "node:async_hooks";
 import { networkInterfaces } from "node:os";
 import { withParty } from "./room.mjs";
 import { fileURLToPath } from "node:url";
@@ -10,10 +11,26 @@ const publicDir = fileURLToPath(new URL("./public/", import.meta.url));
 const sdk = fileURLToPath(
   new URL("./node_modules/@colyseus/sdk/dist/colyseus.js", import.meta.url),
 );
+const inviteId = new AsyncLocalStorage();
 class Party extends withParty(Room) {
   loadNext = process.env.CATALOG_ORIGIN
     ? (count, game) => fetchNextGame(process.env.CATALOG_ORIGIN, count, game)
     : undefined;
+
+  get publicRoomId() { return inviteId.getStore(); }
+}
+
+// Concurrent first visitors must reserve seats in the same new room.
+const opening = new Map();
+async function reserveInvite(id, options) {
+  let pending = opening.get(id);
+  if (!pending && !matchMaker.getLocalRoomById(id)) {
+    pending = inviteId.run(id, () => matchMaker.createRoom("party", {}))
+      .finally(() => opening.delete(id));
+    opening.set(id, pending);
+  }
+  if (pending) await pending;
+  return matchMaker.joinById(id, options);
 }
 
 const transport = new WebSocketTransport({ maxPayload: 256 * 1024 });
@@ -21,6 +38,16 @@ const server = new Server({
   transport,
   greet: false,
   express(app) {
+    app.post(/^\/api\/parties\/([a-f0-9]{8})\/join$/i, express.json({limit:"1kb"}), async (req, res) => {
+      try {
+        const seat = await reserveInvite(req.params[0].toUpperCase(), {name:req.body?.name});
+        res.json(seat);
+      } catch (error) {
+        if (matchMaker.getLocalRoomById(req.params[0].toUpperCase())?.locked)
+          return res.status(409).json({error:"Party full."});
+        throw error;
+      }
+    });
     const uploadPath = "/api/parties/:partyId/games";
     app.post(
       uploadPath,

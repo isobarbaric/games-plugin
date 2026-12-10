@@ -349,6 +349,15 @@ function disconnected(message) {
   $("offline").querySelector("span").textContent = message;
   $("offline").hidden = false;
 }
+async function openInvite(client, code, options) {
+  if (globalThis.CloudPartyClient) return client.joinById(code, options);
+  if (!/^[A-F0-9]{8}$/.test(code)) throw Error("Invalid party ID");
+  const response = await fetch("/api/parties/" + code + "/join", {
+    method: "POST", headers: {"Content-Type": "application/json"}, body: JSON.stringify(options),
+  });
+  if (!response.ok) throw Error("Party unavailable");
+  return client.consumeSeatReservation(await response.json());
+}
 async function connect() {
   const client = new (globalThis.CloudPartyClient || Colyseus.Client)(location.origin.replace(/^http/, "ws"));
   const url = new URL(location.href);
@@ -358,7 +367,7 @@ async function connect() {
   const options = { name: localStorage.getItem("sidequest-name") || "" };
   try {
     room = code
-      ? await client.joinById(code, options)
+      ? await openInvite(client, code, options)
       : await client.create("party", options);
     connected = true;
     history.replaceState(null, "", "/party/" + room.roomId);
