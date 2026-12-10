@@ -7,6 +7,8 @@ description: Design, build, and playtest a self-contained 3:2 HTML game for the 
 
 Deliver a playable round in a single offline-capable HTML file, including its CSS, JavaScript, and art. Keep the file at or below 96 KiB (98,304 bytes). Bundled games follow `games/<slug>/<version>/<slug>.html`. Add each game to the [game catalog](../../../games/README.md) with its play modes and objective.
 
+When the user asks for a 3D game, use Three.js for the game world and camera. Bundle the Three.js modules the game uses into the HTML so it runs offline within the 96 KiB limit.
+
 ## Find the decision that makes the game worth replaying
 
 - Start with a sentence a player could tell a friend. “Finish three laps. Take the outside line for a boost, or hug the inside to block the pass.” Build enough of the round to try that choice before adding more tracks, power-ups, or menus.

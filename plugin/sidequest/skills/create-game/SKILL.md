@@ -9,6 +9,8 @@ For a listing-only request, skip game construction and start at **Manage a listi
 
 Deliver the requested game as one playable HTML file. Inline its JavaScript, CSS and artwork so it opens offline and in a scripts-only sandbox. Keep the encoded file within 96 KiB. A catalog listing is metadata; creating or publishing one is a separate action.
 
+When the user asks for a 3D game, use Three.js for the game world and camera. Bundle the Three.js modules the game uses into the HTML so it runs offline within the 96 KiB limit.
+
 [Blackout](assets/blackout.html) is a working co-op puzzle and bridge example. For a new game, keep the bridge behavior that applies and replace the mechanics, controls, and presentation. Give the player a clear objective, controls, feedback, and a way to play another round.
 
 Fit the board, score, prompts and touch controls inside a uniformly scaled 3:2 landscape stage. Test at phone and desktop sizes. For multiplayer, let participants choose a side, role or seat before play. Have the host arbitrate competing claims and release disconnected seats during selection. Checkpoint assignments and phase, hold gameplay until required seats fill, and reopen selection on restart.
