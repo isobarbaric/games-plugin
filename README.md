@@ -1,17 +1,17 @@
-# Games plugin
+# Sidequest
 
-The catalog, ChatGPT plugin package, and multiplayer party server share this repository. Each has its own entry point.
+The catalog, ChatGPT plugin package, and multiplayer party server share this repository. Open the [Sidequest catalog](https://sidequest-dev.melbourneandrew.com/) to browse games or [Sidequest Party](https://sidequest-party-dev.melbourneandrew.com/) to start a room.
 
 | Component | Location | Purpose |
 | --- | --- | --- |
 | Playable games | [games/](games/README.md) | Self-contained HTML games to open locally or upload to a party. |
-| Games Catalog | Repository root | Next.js MCP backend and Postgres migrations, configured for Vercel deployment from the root. |
+| Sidequest Catalog | Repository root | Next.js MCP backend and Postgres migrations, configured for Vercel deployment from the root. |
 | ChatGPT plugin | [plugin/](plugin/README.md) | Plugin manifest, skill, and packaging instructions for the catalog. |
 | Party server | [party/](party/README.md) | Standalone Node and Cloudflare runtime for shared HTML games, chat, and cursors. |
 
-## Games Catalog backend
+## Sidequest Catalog backend
 
-Eight catalog and upload tools backed by Postgres, with a private plugin and a carousel for discovery. The UI uses the existing tools for search, numbered pages, and game details. Vercel hosting, a hosted database, creator sign-in, and gameplay remain unconfigured.
+Eight catalog and upload tools backed by Postgres, with a private plugin and a carousel for discovery. The UI uses the existing tools for search, numbered pages, and game details. The development catalog runs on Cloudflare Workers with Hyperdrive, R2 and Cloudflare Access for creator sign-in.
 
 Start with [local preview setup](docs/local-preview.md), [plugin packaging](plugin/README.md), or the [verification record](VERIFICATION.md).
 
@@ -148,7 +148,7 @@ These parameters paginate game listings returned by our tool. MCP's own `tools/l
 
 ## Browse UI
 
-`list_games` advertises `ui://games-catalog/browse-v5` and Games entrypoints for global navigation and conversation panels. Its default `{}` input opens public listings. The catalog includes an Explore carousel, public search, My Games, pagination and game details. My Games uses the connected creator identity or offers Cloudflare Access sign-in.
+`list_games` advertises `ui://sidequest/browse-v6` and Sidequest entrypoints for global navigation and conversation panels. Its default `{}` input opens public listings. The catalog includes an Explore carousel, public search, My Games, pagination and game details. My Games uses the connected creator identity or offers Cloudflare Access sign-in.
 
 The design follows the supplied `games-browse-feed.html` reference. Its fake host sidebar, gameplay, saved games, genre filters, and recently played history are not shipped because those capabilities do not exist in the current model. Thumbnails come from listing metadata; missing or failed images get an explicit placeholder. No demo game art or data is bundled into the production UI.
 
@@ -170,7 +170,7 @@ The party server uses the public catalog selection endpoint to retrieve a publis
 
 On the catalog's proxied HTTPS hostname, create a self-hosted Access application covering `/creator/*`. Choose the identity providers and Allow policy for your creators. Set `CF_ACCESS_TEAM_DOMAIN` to the team origin (for example `https://your-team.cloudflareaccess.com`, without a trailing slash) and `CF_ACCESS_AUD` to the application's audience tag. If the protected hostname differs from the public MCP hostname, set `CREATOR_PORTAL_ORIGIN` to its HTTPS origin. Both hostnames must serve the same catalog and database.
 
-Choose **My Games → Sign in with Cloudflare Access**. Access returns you to the protected catalog with My Games selected. Browser requests use the signed application assertion on the protected route. The embedded app opens the creator catalog in a separate browser context. Existing OAuth clients continue to use the public MCP endpoint. Ownership uses the verified issuer and subject, so changing identity providers requires explicit account linking to transfer existing listings.
+Choose **My Games → Continue with Google**. Access returns you to the protected catalog with My Games selected. Browser requests use the signed application assertion on the protected route. The embedded app opens the creator catalog in a separate browser context. Existing OAuth clients continue to use the public MCP endpoint. Ownership uses the verified issuer and subject, so changing identity providers requires explicit account linking to transfer existing listings.
 
 ### Cloudflare development deployment
 

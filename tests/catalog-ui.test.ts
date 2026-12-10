@@ -72,8 +72,8 @@ test("host-delivered results supersede an in-flight UI search", async () => {
 });
 
 test("owner filtering survives sign-in and ordinary errors keep retry available", async () => {
-  const signIn = 'https://games.example/creator/sign-in';
-  const call = vi.fn().mockResolvedValueOnce({isError:true,_meta:{'games/sign-in':signIn}}).mockResolvedValueOnce(page());
+  const signIn = 'https://sidequest.example/creator/sign-in';
+  const call = vi.fn().mockResolvedValueOnce({isError:true,_meta:{'sidequest/sign-in':signIn}}).mockResolvedValueOnce(page());
   const store = new CatalogStore(call);
   await store.list({owned_only:true});
   expect(store.getSnapshot().signInUrl).toBe(signIn);

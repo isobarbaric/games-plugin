@@ -7,7 +7,7 @@ export type CallTool = (
   args: Record<string, unknown>,
 ) => Promise<unknown>;
 const resultSchema = z.object({
-  _meta: z.object({ "games/sign-in": z.string().optional() }).optional(),
+  _meta: z.object({ "sidequest/sign-in": z.string().optional() }).optional(),
   isError: z.boolean().optional(),
   structuredContent: z.object({ data: z.unknown() }).optional(),
 });
@@ -30,7 +30,7 @@ class SignInRequired extends Error {
 }
 export function readToolData(result: unknown): unknown {
   const parsed = resultSchema.parse(result);
-  const signIn = parsed._meta?.["games/sign-in"];
+  const signIn = parsed._meta?.["sidequest/sign-in"];
   if (parsed.isError && signIn) {
     const url = new URL(signIn);
     if ((url.protocol === "https:" || (url.protocol === "http:" && ["localhost","127.0.0.1"].includes(url.hostname))) && url.pathname === "/creator/sign-in")
@@ -84,7 +84,7 @@ export class CatalogStore {
         this.update({
           loading: false,
           signInUrl: error instanceof SignInRequired ? error.url : null,
-          error: error instanceof SignInRequired ? error.message : "Games couldn’t load. Try again.",
+          error: error instanceof SignInRequired ? error.message : "Sidequest couldn’t load. Try again.",
         });
     }
   }
@@ -105,7 +105,7 @@ export class CatalogStore {
         data: null,
         loading: false,
         signInUrl: error instanceof SignInRequired ? error.url : null,
-        error: error instanceof SignInRequired ? error.message : "Games couldn’t load. Try again.",
+        error: error instanceof SignInRequired ? error.message : "Sidequest couldn’t load. Try again.",
       });
     }
   }

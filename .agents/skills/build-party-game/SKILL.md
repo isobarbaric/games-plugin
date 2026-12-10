@@ -48,7 +48,7 @@ For the message shapes and host migration contract, use the [party bridge refere
 
 - A player sends intent, such as a destination square or a steering direction. The host uses the relay's player ID to check whether that action is legal. A stale click must not take two turns. In a real-time game, clear held controls on release or focus loss.
 - Let the host own the rules, timers, randomness, score, and result. Checkpoint enough state for a new host to continue the same round. Each browser renders the accepted state and adds its own selection or “you” marker. Give spectators a readable view of the action.
-- Support direct opening of the HTML for a quick playtest. If the rules need two people, local pass-and-play works for turn-based games. For upload or catalog attachment requests, follow the [existing delivery workflow](../../../plugin/games-catalog/skills/create-game/SKILL.md#deliver-or-launch).
+- Support direct opening of the HTML for a quick playtest. If the rules need two people, local pass-and-play works for turn-based games. For upload or catalog attachment requests, follow the [existing delivery workflow](../../../plugin/sidequest/skills/create-game/SKILL.md#deliver-or-launch).
 
 ## Playtest before handoff
 

@@ -62,7 +62,7 @@ Run `npm test` for the relay integration checks. The server keeps the uploaded H
 
 ## Cloudflare deployment
 
-Open [Sidequest Party](https://sidequest-party.isobarbaric-games.workers.dev/) to create a room, then share its party URL. Download a game from the [repository catalog](../games/README.md), then use the file picker or the HTTP upload endpoint to start it in a party. Each party has its own Durable Object for WebSockets and in-memory room state. Rooms expire 30 seconds after the last connection closes. An instance reset can end a room.
+Open [Sidequest Party](https://sidequest-party-dev.melbourneandrew.com/) to create a room, then share its party URL. Download a game from the [repository catalog](../games/README.md), then use the file picker or the HTTP upload endpoint to start it in a party. Each party has its own Durable Object for WebSockets and in-memory room state. Rooms expire 30 seconds after the last connection closes. An instance reset can end a room.
 
 To deploy this checkout to the configured Cloudflare Worker, run `npm ci`, `npx cf auth login`, and `npm run deploy` in the `party` directory.
 

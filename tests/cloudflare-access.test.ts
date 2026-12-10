@@ -10,8 +10,8 @@ vi.mock('../src/catalog-runtime', () => ({ catalogService: () => service, hasCat
 afterEach(() => { vi.unstubAllGlobals(); vi.unstubAllEnvs(); });
 
 test('signed Access users reach their own drafts through the protected browser transport', async () => {
-  const team = 'https://games-test.cloudflareaccess.com';
-  const origin = 'https://games.example';
+  const team = 'https://sidequest-test.cloudflareaccess.com';
+  const origin = 'https://sidequest.example';
   const audience = 'test-audience';
   vi.stubEnv('CF_ACCESS_TEAM_DOMAIN',team);
   vi.stubEnv('CF_ACCESS_AUD',audience);

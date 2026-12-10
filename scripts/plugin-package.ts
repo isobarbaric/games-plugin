@@ -10,7 +10,7 @@ async function main(): Promise<void> {
   const url = validateEndpoint(endpoint);
   await verifyCatalog(url);
   const archive = await buildPluginArchive(url);
-  const output = resolve('dist/plugins/games-catalog.zip');
+  const output = resolve('dist/plugins/sidequest.zip');
   await mkdir(resolve('dist/plugins'), { recursive: true });
   await writeFile(output, archive);
   console.log(`Verified eight tools and a public catalog read. Private plugin archive: ${output}`);

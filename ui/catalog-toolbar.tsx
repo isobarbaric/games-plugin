@@ -16,7 +16,7 @@ export function CatalogToolbar({ request, onSearch }: CatalogToolbarProps) {
   }
   return (
     <div className="top">
-      <h1>Games</h1>
+      <h1>Sidequest</h1>
       <form onSubmit={search} role="search">
         <input
           key={request.query ?? ""}
