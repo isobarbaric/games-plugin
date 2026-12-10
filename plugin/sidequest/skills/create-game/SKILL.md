@@ -1,6 +1,6 @@
 ---
 name: create-game
-description: Build or adapt a playable HTML game for offline or Sidequest play. Use also to draft, edit, attach files to, publish, or unpublish a Games catalog listing.
+description: Build or adapt a playable HTML game for offline or Sidequest play. Use also to draft, edit, attach files to, publish, or unpublish a Sidequest catalog listing.
 ---
 
 # Create Game

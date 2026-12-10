@@ -6,7 +6,7 @@ import { CatalogStore } from "./catalog-store";
 export async function connectPreview(render: (store: CatalogStore) => void) {
   const creator = window.location.pathname === "/creator/sign-in";
   const client = new Client({
-    name: "games-catalog-browser-preview",
+    name: "sidequest-browser-preview",
     version: "0.1.0",
   });
   await client.connect(

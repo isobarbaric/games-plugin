@@ -14,8 +14,8 @@ const connection =
 connection.catch(() => {
   root.render(
     <main>
-      <h1>Games couldn’t connect</h1>
-      <p>Reopen Games to try again.</p>
+      <h1>Sidequest couldn’t connect</h1>
+      <p>Reopen Sidequest to try again.</p>
     </main>,
   );
 });

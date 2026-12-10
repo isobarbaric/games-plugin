@@ -1,7 +1,7 @@
 import { SignJWT, jwtVerify } from "jose";
 import { Buffer } from "node:buffer";
 
-const audience = "games-dev-r2-put";
+const audience = "sidequest-dev-r2-put";
 const staging = /^staging\/[a-f0-9-]{36}$/;
 
 export function bucketStorage(env) {

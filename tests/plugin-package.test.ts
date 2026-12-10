@@ -8,23 +8,23 @@ test('private archive contains only manifest, icons, connection and both skill b
   const archive = await buildPluginArchive(new URL('https://catalog.example/api/mcp'));
   const files = unzipSync(archive);
   expect(Object.keys(files).sort()).toEqual([
-    'games-catalog/assets/games-dark.svg', 'games-catalog/assets/games.svg',
-    'games-catalog/mcp.json', 'games-catalog/plugin.json',
-    'games-catalog/skills/create-game/SKILL.md', 'games-catalog/skills/create-game/agents/openai.yaml',
-    'games-catalog/skills/create-game/assets/blackout.html',
-    'games-catalog/skills/play-games/SKILL.md', 'games-catalog/skills/play-games/agents/openai.yaml',
+    'sidequest/assets/sidequest-dark.svg', 'sidequest/assets/sidequest.svg',
+    'sidequest/mcp.json', 'sidequest/plugin.json',
+    'sidequest/skills/create-game/SKILL.md', 'sidequest/skills/create-game/agents/openai.yaml',
+    'sidequest/skills/create-game/assets/blackout.html',
+    'sidequest/skills/play-games/SKILL.md', 'sidequest/skills/play-games/agents/openai.yaml',
   ]);
-  const example = files['games-catalog/skills/create-game/assets/blackout.html'];
+  const example = files['sidequest/skills/create-game/assets/blackout.html'];
   expect(example.byteLength).toBeLessThanOrEqual(96 * 1024);
   expect(strFromU8(example)).toContain('sidequest/1');
-  const manifest = JSON.parse(strFromU8(files['games-catalog/plugin.json']));
-  expect(manifest.extensions['com.openai'].interface.displayName).toBe('Games');
+  const manifest = JSON.parse(strFromU8(files['sidequest/plugin.json']));
+  expect(manifest.extensions['com.openai'].interface.displayName).toBe('Sidequest');
   const ui = manifest.extensions['com.openai'].interface;
   for (const path of [ui.logo, ui.logoDark, ui.composerIcon, ui.composerIconDark]) {
-    expect(strFromU8(files['games-catalog/' + path.slice(2)])).toContain('<svg');
+    expect(strFromU8(files['sidequest/' + path.slice(2)])).toContain('<svg');
   }
-  const connection = JSON.parse(strFromU8(files['games-catalog/mcp.json']));
-  expect(connection.mcpServers['games-catalog']).toEqual({ type: 'streamable-http', url: 'https://catalog.example/api/mcp' });
+  const connection = JSON.parse(strFromU8(files['sidequest/mcp.json']));
+  expect(connection.mcpServers['sidequest']).toEqual({ type: 'streamable-http', url: 'https://catalog.example/api/mcp' });
 });
 
 test('package URLs cannot carry credentials or use plaintext HTTP', () => {
