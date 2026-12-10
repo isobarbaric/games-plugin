@@ -5,7 +5,7 @@ description: Build or adapt a playable HTML game for offline or Sidequest play. 
 
 # Create Game
 
-For a listing-only request, skip game construction and start at **Manage a listing**.
+For a listing-only request, skip game construction and start at **Manage a listing**. Publishing still requires the thumbnail check below.
 
 Deliver the requested game as one playable HTML file. Inline its JavaScript, CSS and artwork so it opens offline and in a scripts-only sandbox. Keep the encoded file within 96 KiB. A catalog listing is metadata; creating or publishing one is a separate action.
 
@@ -24,7 +24,7 @@ Fit the board, score, prompts and touch controls inside a uniformly scaled 3:2 l
 
 ## Capture the listing thumbnail
 
-When preparing a new listing or a requested cover, use the creator’s chosen artwork if supplied. Otherwise, capture a PNG of the actual game during the playtest. Keep an existing cover when editing unrelated listing details.
+When preparing a new listing, publishing a listing without a thumbnail, or creating a requested cover, use the creator’s chosen artwork if supplied. Otherwise, capture a PNG of the actual game during the playtest. Keep an existing cover when publishing or editing unrelated listing details.
 
 1. Open the playable HTML and play until the core action is visible. For example, steer the snake toward food or make the first capture in checkers. For a multiplayer-only game, capture the shared board after players have joined.
 2. Frame the game at its native 3:2 aspect ratio (960 × 640 is a good starting size). Take a PNG screenshot of the **rendered game stage** using the browser’s element screenshot or a screenshot clipped to the stage bounds. Include the in-game HUD and exclude browser chrome, party chat, and surrounding margins.
@@ -40,7 +40,8 @@ Sidequest Dev is a shared catalog. Anyone with its URL can read drafts, edit lis
 
 - Call `create_game` for a shared draft using the intended title and an explicit `play_mode` of `solo` or `multiplayer`. Reuse one UUID `request_key` and identical input if the reply is lost. Describe the objective and controls. Tags and an HTTPS thumbnail URL are optional.
 - For existing work, find the intended listing with `list_games` and `owned_only: true`, then read it with `get_game`. Call `update_game` with only the requested fields in `changes`. Null clears the description or thumbnail URL. Edits to a published listing go live immediately.
-- Use `publish_game` when asked to make the listing public. It requires a nonblank description. Use `unpublish_game` to withdraw a published listing while retaining its data. Use the latest observed listing version as `expected_version` for edits and transitions. On conflict, reread and reconcile the intended change. Report the status the server confirms.
+- When asked to make the listing public, read it with `get_game` and check `thumbnail_url`. Preserve an existing thumbnail. If it is missing, follow **Capture the listing thumbnail**, then **Attach files** with role `thumbnail`. Confirm that `complete_game_upload` succeeded and the returned listing has a thumbnail before calling `publish_game`; use the returned version as `expected_version`. If neither the playable game nor supplied artwork is available, or capture or attachment fails, report the blocker and do not publish without a thumbnail.
+- Call `publish_game` only after the thumbnail check above; it also requires a nonblank description. Use `unpublish_game` to withdraw a published listing while retaining its data. Use the latest observed listing version as `expected_version` for edits and transitions. On conflict, reread and reconcile the intended change, including the thumbnail check before retrying publication. Report the status the server confirms.
 
 ## Attach files
 
