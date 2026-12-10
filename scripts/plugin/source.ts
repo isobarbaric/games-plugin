@@ -17,16 +17,23 @@ const manifestSchema = z.object({
   }).strict() }).strict() }).strict(),
 }).strict();
 
+async function readSkill(name: string) {
+  const skill = await readFile(new URL(`skills/${name}/SKILL.md`, sourceRoot), 'utf8');
+  const frontmatter = /^---\n([\s\S]+?)\n---\n/.exec(skill);
+  if (!frontmatter) throw new Error(`Missing frontmatter in ${name}.`);
+  z.object({ name: z.literal(name), description: z.string().min(1) }).strict().parse(parseYaml(frontmatter[1]));
+  return skill;
+}
+
 export async function readPluginSource() {
   const manifest = manifestSchema.parse(JSON.parse(await readFile(new URL('plugin.json', sourceRoot), 'utf8')));
-  const skill = await readFile(new URL('skills/manage-game-listings/SKILL.md', sourceRoot), 'utf8');
-  const frontmatter = /^---\n([\s\S]+?)\n---\n/.exec(skill);
-  if (!frontmatter) throw new Error('Skill frontmatter is missing.');
-  z.object({ name: z.literal('manage-game-listings'), description: z.string().min(1) }).strict().parse(parseYaml(frontmatter[1]));
+  const skill = await readSkill('manage-game-listings');
+  const createGame = await readSkill('create-game');
+  const exampleGame = await readFile(new URL('skills/create-game/assets/blackout.html', sourceRoot));
   for (const name of expectedTools) {
     if (!skill.includes('`' + name + '`')) throw new Error(`Skill is missing ${name}.`);
   }
   const lightIcon = await readFile(new URL(manifest.extensions['com.openai'].interface.logo, sourceRoot));
   const darkIcon = await readFile(new URL(manifest.extensions['com.openai'].interface.logoDark, sourceRoot));
-  return { manifest, skill, lightIcon, darkIcon };
+  return { manifest, skill, lightIcon, darkIcon, createGame, exampleGame };
 }

@@ -9,8 +9,13 @@ test('private archive contains only manifest, icons, connection and workflow', a
   const files = unzipSync(archive);
   expect(Object.keys(files).sort()).toEqual([
     'games-catalog/assets/games-dark.svg', 'games-catalog/assets/games.svg',
-    'games-catalog/mcp.json', 'games-catalog/plugin.json', 'games-catalog/skills/manage-game-listings/SKILL.md',
+    'games-catalog/mcp.json', 'games-catalog/plugin.json',
+    'games-catalog/skills/create-game/SKILL.md', 'games-catalog/skills/create-game/assets/blackout.html',
+    'games-catalog/skills/manage-game-listings/SKILL.md',
   ]);
+  const example = files['games-catalog/skills/create-game/assets/blackout.html'];
+  expect(example.byteLength).toBeLessThanOrEqual(96 * 1024);
+  expect(strFromU8(example)).toContain('sidequest/1');
   const manifest = JSON.parse(strFromU8(files['games-catalog/plugin.json']));
   expect(manifest.extensions['com.openai'].interface.displayName).toBe('Games Catalog');
   const ui = manifest.extensions['com.openai'].interface;
