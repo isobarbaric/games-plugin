@@ -200,8 +200,8 @@ button[aria-pressed="true"] {
 .carousel-copy h3, .carousel-copy p { display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 2; overflow: hidden; overflow-wrap: anywhere; }
 .carousel-copy h3 { font-size: clamp(24px,4vw,36px); line-height: 1.1; margin: 0; letter-spacing: -.04em; }
 .carousel-copy p { margin-top: 8px; font-size: 14px; }
-.carousel-copy button { margin-top: 15px; padding: 7px 16px; border-radius: 18px; font-weight: 600; background: #fff4db; color: #17302a; }
-.carousel-copy button:hover:enabled { background: white; }
+.carousel-copy button, .play-game { margin-top: 15px; padding: 7px 16px; border-radius: 18px; font-weight: 600; background: #fff4db; color: #17302a; }
+.carousel-copy button:hover:enabled, .play-game:hover { background: white; }
 .skeleton-grid {
   display: grid;
   grid-template-columns: repeat(3, 1fr);

@@ -51,7 +51,7 @@ export function Catalog({ store }: CatalogProps) {
         <div role={state.signInUrl ? "status" : "alert"} className="empty">
           <p>{state.error}</p>
           {state.signInUrl ? (
-            <button onClick={() => store.openSignIn(state.signInUrl!)}>Continue with Google</button>
+            <button onClick={() => store.openLink(state.signInUrl!)}>Continue with Google</button>
           ) : <button onClick={retry}>Try again</button>}
         </div>
       )}
@@ -82,7 +82,7 @@ export function Catalog({ store }: CatalogProps) {
         </>
       )}
       {(state.selected || state.detailLoading || state.detailError) && (
-        <GameDetails state={state} onClose={store.closeDetails} />
+        <GameDetails openLink={store.openLink} state={state} onClose={store.closeDetails} />
       )}
     </main>
   );

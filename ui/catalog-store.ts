@@ -56,7 +56,7 @@ export class CatalogStore {
     detailLoading: false,
     detailError: null,
   };
-  constructor(private call: CallTool, readonly openSignIn: (url: string) => void = url => window.location.assign(url)) {}
+  constructor(private call: CallTool, readonly openLink: (url: string) => void = url => window.location.assign(url)) {}
   subscribe = (listener: () => void) => {
     this.listeners.add(listener);
     return () => {

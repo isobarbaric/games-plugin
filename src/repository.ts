@@ -21,7 +21,9 @@ export class ListingRepository {
   constructor(private readonly connection: Connection) {}
   async find(id: string, owner: string | null, owned = false, lock = false): Promise<Listing | null> {
     const visibility = owned ? 'owner_id = $2' : "(owner_id = $2 OR status = 'published')";
-    const result = await this.connection.query(`SELECT * FROM game_listings WHERE id = $1 AND (${visibility} OR $3::boolean)${lock ? ' FOR UPDATE' : ''}`, [id, owner, owner === sharedCatalogOwner]);
+    const result = await this.connection.query(`SELECT game_listings.*, (SELECT min_players FROM game_uploads
+      WHERE game_id = game_listings.id AND active AND role = 'cartridge') AS cartridge_min_players
+      FROM game_listings WHERE id = $1 AND (${visibility} OR $3::boolean)${lock ? ' FOR UPDATE' : ''}`, [id, owner, owner === sharedCatalogOwner]);
     return result.rows[0] ? decode(result.rows[0]) : null;
   }
   async list(input: ListInput, owner: string | null): Promise<Listing[]> {

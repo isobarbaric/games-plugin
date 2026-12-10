@@ -1,7 +1,8 @@
-export async function fetchNextGame(origin, players, currentGame) {
+export async function fetchNextGame(origin, players, currentGame, selectedId) {
   if (!origin) throw new Error("Catalog is not configured.");
   const url = new URL("/api/games/next", origin);
   url.searchParams.set("players", String(players));
+  if (selectedId) url.searchParams.set("game", selectedId);
   if (currentGame?.catalogId) url.searchParams.set("exclude", currentGame.catalogId);
   if (currentGame?.htmlSha256) url.searchParams.set("exclude_sha256", currentGame.htmlSha256);
   const response = await fetch(url, { redirect: "error", signal: AbortSignal.timeout(8000) });
@@ -10,5 +11,6 @@ export async function fetchNextGame(origin, players, currentGame) {
   const game = await response.json();
   if (typeof game?.id !== "string" || typeof game.html !== "string" || typeof game.name !== "string")
     throw new Error("Invalid cartridge.");
+  if (selectedId && game.id !== selectedId) throw new Error("Catalog returned another game.");
   return game;
 }

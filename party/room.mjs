@@ -66,7 +66,7 @@ export const withParty = Base => class Party extends Base {
       if (client.sessionId === this.host && generation === this.epoch)
         this.lastHostPulse = Date.now();
     });
-    this.onMessage("next_game", (client, request) => this.playNext(client, request?.session));
+    this.onMessage("next_game", (client, request) => this.playNext(client, request?.session, request?.game));
     this.onMessage("cartridge", (client, choice) => {
       const result = this.publishGame(choice, client.sessionId);
       if (result.error) client.send("notice", result.error);
@@ -125,20 +125,23 @@ export const withParty = Base => class Party extends Base {
     });
   }
 
-  async playNext(client, expectedSession) {
+  async playNext(client, expectedSession, selectedId) {
+    if (selectedId !== undefined && (typeof selectedId !== "string" || !/^[a-f0-9-]{36}$/i.test(selectedId))) {
+      return client.send("notice", "Invalid catalog game.");
+    }
     if (this.loadingNext || expectedSession !== this.session || !this.people.has(client.sessionId)) return;
     if (!this.loadNext) return client.send("notice", "The game catalog is not connected.");
     const roster = [...this.people.keys()];
     this.loadingNext = true;
     try {
-      const game = await this.loadNext(roster.length, this.game);
+      const game = await this.loadNext(roster.length, this.game, selectedId);
       if (!this.people.has(client.sessionId)) return;
       if (this.session !== expectedSession || roster.length !== this.people.size || roster.some(id => !this.people.has(id))) {
         client.send("notice", "The room changed. Choose Play next again.");
         return;
       }
       if (!game) {
-        client.send("notice", "No other published game supports this party size.");
+        client.send("notice", selectedId ? "This game is unavailable for this party size." : "No other published game supports this party size.");
         return;
       }
       const result = this.publishGame({ expectedSession, name: game.name, html: game.html }, client.sessionId, game.id);

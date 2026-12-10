@@ -18,6 +18,7 @@ export const metadataSchema = z.object({
   play_mode: z.enum(PlayMode),
 }).strict();
 export const listingSchema = metadataSchema.extend({
+  cartridge_min_players: z.number().int().min(1).max(4).nullish(),
   id: z.uuid(), owner_id: z.string(), status: z.enum(ListingStatus), version: z.number().int().positive(),
   created_at: z.string(), updated_at: z.string(),
 });
