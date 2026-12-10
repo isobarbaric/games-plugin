@@ -137,7 +137,7 @@ These parameters paginate game listings returned by our tool. MCP's own `tools/l
 
 ## Browse UI
 
-`list_game_listings` advertises `ui://games-catalog/browse-v1` and a Games global navigation entrypoint. Its default `{}` input opens public listings. The UI supports Browse and Feed layouts, submitted search, All Games/My Games, previous/next pages, and a details dialog. Filters reset to page 1; rapid requests cannot overwrite newer results. My Games means owned listings, not bookmarks, and still requires authentication.
+`list_game_listings` advertises `ui://games-catalog/browse-v2` and a Games global navigation entrypoint. Its default `{}` input opens public listings. The UI supports Browse and Feed layouts, submitted search, All Games/My Games, previous/next pages, and a details dialog. Filters reset to page 1; rapid requests cannot overwrite newer results. My Games means owned listings, not bookmarks, and still requires authentication.
 
 The design follows the supplied `games-browse-feed.html` reference. Its fake host sidebar, gameplay, saved games, genre filters, and recently played history are not shipped because those capabilities do not exist in the current model. Thumbnails come from listing metadata; missing or failed images get an explicit placeholder. No demo game art or data is bundled into the production UI.
 
