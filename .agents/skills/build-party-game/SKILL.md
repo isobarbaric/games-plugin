@@ -34,6 +34,14 @@ body { display: grid; place-items: center; background: #16211c; }
 
 To map a pointer into the game world, subtract the rendered canvas rectangle’s left/top from the event’s client coordinates. Multiply by `960 / rect.width` and `640 / rect.height` respectively. Keep game state in logical units across resizes. Size touch targets and text for the smallest rendered stage. Verify a tap near each edge after resizing.
 
+## Let multiplayer players choose sides before play
+
+1. Open each multiplayer round with a shared side picker. Show the available sides, who has chosen each one, and which seats still need players. For a free-for-all, let players choose a character or color. For co-op, let them choose a role or player slot.
+2. Send each choice to the host as an input. Use the relay’s player ID to accept one seat per participant and enforce each side’s capacity. If two players claim the last seat on a side, accept the first valid claim and show the remaining choices to the other player. Checkpoint the assignments and round phase so a new host can resume selection.
+3. While players choose, keep the simulation clock stopped and reject gameplay inputs. Start automatically when all required seats are filled. Anyone without a seat watches as a spectator. Release seats held by players who disconnect during selection, and reopen the picker on restart.
+
+[Checkers](../../../games/checkers/1/checkers.html) shows the two-player flow. One player chooses Red, another chooses Ivory, and Red can move as soon as both have chosen.
+
 ## Share one round across browsers
 
 For the message shapes and host migration contract, use the [party bridge reference](../../../party/README.md#cartridge-bridge). For a small working handshake, read the [Blackout cartridge](../../../games/blackout/1/blackout.html).
@@ -46,5 +54,5 @@ For the message shapes and host migration contract, use the [party bridge refere
 
 1. Play a round from the opening screen to the result and replay it. Watch for a choice that always wins, a player who spends most of the round waiting, or a loss whose cause is unclear. Adjust the rule, timing, or feedback and replay that moment.
 2. Open at **360 × 640** and **1280 × 720**. The stage should measure **360 × 240** and **1080 × 720** respectively, within pixel rounding. Check HUD legibility, touch controls, and hit detection, including in the actual party iframe.
-3. For shared play, use two independent browser sessions in one local party. Verify both can affect the same round, a late joiner sees the current state, and closing the host preserves progress when the rules allow play to continue. Confirm a restart creates a fresh round.
+3. For shared play, use two independent browser sessions in one local party. Try moving before side selection finishes, then have both players claim the same last seat. Verify only one claim succeeds and choosing another open seat lets play begin. Check that both players can affect the same round, a late joiner sees the current state, and closing the host preserves progress when the rules allow play to continue. Confirm a restart creates a fresh round.
 4. Open the delivered file offline and check its byte size with `wc -c`. Report what you actually played and any multiplayer path you could not verify.
