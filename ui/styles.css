@@ -79,11 +79,12 @@ main {
   gap: 20px;
 }
 .top form {
+  position: relative;
   display: flex;
   align-items: center;
   border: 1px solid var(--line);
   border-radius: 24px;
-  max-width: 270px;
+  max-width: 240px;
   width: 55%;
 }
 .top input {
@@ -91,9 +92,51 @@ main {
   min-width: 0;
   border: 0;
   background: none;
-  padding: 9px 14px;
+  padding: 5px 34px 5px 36px;
   font-size: 14px;
   border-radius: 24px;
+}
+.top input::placeholder {
+  color: var(--muted);
+  opacity: 1;
+}
+.top input::-webkit-search-cancel-button {
+  appearance: none;
+}
+.search-icon {
+  position: absolute;
+  left: 14px;
+  width: 11px;
+  height: 11px;
+  border: 1px solid var(--muted);
+  border-radius: 50%;
+  pointer-events: none;
+}
+.search-icon::after {
+  content: "";
+  position: absolute;
+  width: 5px;
+  height: 1px;
+  background: var(--muted);
+  right: -4px;
+  bottom: -2px;
+  transform: rotate(45deg);
+}
+.search-clear {
+  position: absolute;
+  right: 4px;
+  display: grid;
+  place-items: center;
+  width: 24px;
+  height: 24px;
+  padding: 0;
+  border-radius: 50%;
+  color: var(--muted);
+  font-size: 20px;
+  line-height: 1;
+}
+.top input:placeholder-shown + .search-clear {
+  display: none;
 }
 .filters {
   display: flex;
