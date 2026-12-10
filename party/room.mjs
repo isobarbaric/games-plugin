@@ -83,7 +83,7 @@ export const withParty = Base => class Party extends Base {
       if (
         this.status !== "playing" ||
         msg?.session !== this.session ||
-        !this.participants.some((p) => p.id === client.sessionId)
+        !(this.openRoster ? this.people.has(client.sessionId) : this.participants.some((p) => p.id === client.sessionId))
       )
         return;
       this.clients.getById(this.host)?.send("input", {
@@ -108,6 +108,12 @@ export const withParty = Base => class Party extends Base {
       )
         return;
       this.lastHostPulse = Date.now();
+      // A cartridge can admit everyone until its host starts the round.
+      if (!this.latest) this.openRoster = msg.openRoster === true;
+      if (this.openRoster && msg.openRoster !== true) {
+        this.participants = [...this.people.values()].map(person => ({ ...person }));
+        this.openRoster = false;
+      }
       this.latest = { tick: msg.tick, state: msg.state };
       if (msg.finished) this.status = "finished";
       this.broadcast("frame", {
@@ -200,6 +206,7 @@ export const withParty = Base => class Party extends Base {
     this.session = randomUUID();
     this.status = "playing";
     this.latest = null;
+    this.openRoster = false;
     this.participants = [...this.people.values()].map((p) => ({ ...p }));
     this.broadcast("session", this.info());
     this.roster();

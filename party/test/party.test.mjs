@@ -247,3 +247,25 @@ function onceChat(room) {
     });
   });
 }
+
+test("a game can accept joins until Start and keep later arrivals spectating", async (t) => {
+  const url = await startServer(t);
+  const host = await player(url);
+  host.room.send("cartridge", { expectedSession: null, name: "Lobby", html: "<title>Lobby</title>" });
+  const { epoch, session } = await host.take("session");
+  host.room.send("checkpoint", { epoch, session, tick: 0, openRoster: true, state: { waiting: true } });
+  await host.take("frame");
+  const guest = await player(url, host.room.roomId);
+  guest.room.send("input", { session, value: "start" });
+  assert.equal((await host.take("input")).id, guest.room.sessionId);
+  host.room.send("checkpoint", { epoch, session, tick: 1, state: { waiting: false } });
+  await host.take("frame");
+  const spectator = await player(url, host.room.roomId);
+  guest.room.send("input", { session, value: "build" });
+  assert.equal((await host.take("input")).value, "build");
+  spectator.room.send("input", { session, value: "spectator move" });
+  spectator.room.send("chat", "input barrier");
+  await host.take("message", m => m.body === "input barrier");
+  assert.equal(host.messages.some(m => m.type === "input" && m.data.id === spectator.room.sessionId), false);
+  await Promise.all([host.room.leave(), guest.room.leave(), spectator.room.leave()]);
+});

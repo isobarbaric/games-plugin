@@ -50,6 +50,8 @@ Cartridges run in a scripts-only sandboxed iframe. The shell and cartridge excha
 | Game → shell | cursor | A point with x and y in [0,1] relative to the play surface, or null on pointer exit. |
 | Game → shell | summary | Optional score map keyed by player ID, with the session ID. |
 
+For games with a Start button, the host can set `openRoster: true` on the first checkpoint and subsequent lobby checkpoints. While open, any connected member can send input. On Start, snapshot the connected IDs into game state and omit the flag or set it to false. The relay then freezes the current roster until restart.
+
 A checkpoint must include everything needed on the next tick, including any random-generator state and timers. The room checks the sender, session, generation, and tick before accepting authoritative updates. Host disconnect or eight seconds without host heartbeats can cause promotion. The successor resumes from the latest accepted tick. An input still in flight at handoff may be lost.
 
 ## Deployment and checks

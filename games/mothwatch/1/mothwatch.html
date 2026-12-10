@@ -40,7 +40,7 @@ const $ = id => document.getElementById(id);
 const solo = parent === window;
 const bridge = 'sidequest/1';
 let origin = document.referrer ? new URL(document.referrer).origin : null;
-let config = solo ? {selfId:'solo',isHost:true,participants:[{id:'solo',name:'You'}],connected:['solo']} : null;
+let config = solo ? {selfId:'solo',isHost:true,connected:['solo']} : null;
 const roles = [
   {name:'Ember',power:'Solar flare',hint:'Burn all moths'},
   {name:'Rime',power:'Cold snap',hint:'Slow the swarm'},
@@ -75,31 +75,25 @@ function point(d){
 }
 const totalWaves=5;
 function fresh(){
-  return {phase:'choose',tick:0,seats:[null,null,null,null],wave:0,amber:32,flame:8,
+  return {phase:'lobby',tick:0,keepers:[],wave:0,amber:32,flame:8,
     towers:sites.map(()=>null),moths:[],nextId:0,left:0,spawnIn:0,used:[0,0,0,0],shots:[],kills:0};
 }
 let state=null,chosen=0,hover=-1,lastPaintState=0,lastControlKey='';
 const end = ()=>state && ['won','lost'].includes(state.phase);
 function post(type,fields={}){parent.postMessage({bridge,type,session:config?.session,...fields},origin??'*')}
-function roleOf(id){return state.seats.findIndex(seat=>seat?.id===id)}
-function roster(){return config.participants.filter(p=>config.connected.includes(p.id))}
-function settleSeats(){
-  const active=roster();
-  state.seats=state.seats.map(seat=>active.some(p=>p.id===seat?.id)?seat:null);
-  if(active.length && active.every(p=>roleOf(p.id)>=0))state.phase='build';
-}
+function roleOf(id){return state.keepers.indexOf(id)}
 function commit(){
   state.tick++; lastPaintState=performance.now(); controls();
-  if(!solo)post('checkpoint',{epoch:config.epoch,tick:state.tick,state,finished:end()});
+  if(!solo)post('checkpoint',{epoch:config.epoch,tick:state.tick,state,openRoster:state.phase==='lobby',finished:end()});
 }
 function intent(type,data={}){const value={type,...data}; if(solo)act(config.selfId,value);else post('input',{value})}
 function act(id,v){
-  if(!state||!v||end()||!roster().some(p=>p.id===id))return;
+  if(!state||!v||end()||!config.connected.includes(id))return;
   const role=roleOf(id);
-  if(state.phase==='choose'){
-    if(v.type!=='seat'||role!==-1||!Number.isInteger(v.role)||!roles[v.role]||state.seats[v.role])return;
-    const player=config.participants.find(p=>p.id===id);
-    state.seats[v.role]={id,name:player.name||'Keeper'}; settleSeats();
+  if(state.phase==='lobby'){
+    if(v.type!=='start')return;
+    state.keepers=[...config.connected];
+    state.phase='build';
   }else{
     if(role<0)return;
     if(v.type==='build'){
@@ -184,7 +178,7 @@ function towerArt(x,y,tower,index){
   ellipse(2,6,27,12,'#07191288');ellipse(0,1,24,13,'#9e9461');ellipse(0,-2,23,12,'#243a32');
   if(!tower){
     g.strokeStyle='#e7d18f';g.lineWidth=1.3;g.setLineDash([4,5]);g.beginPath();g.ellipse(0,-3,21,10,0,0,Math.PI*2);g.stroke();g.setLineDash([]);
-    if(state?.phase!=='choose'){ray(-7,-4,7,-4,'#ffe7a4',2);ray(0,-11,0,3,'#ffe7a4',2)}
+    if(state?.phase!=='lobby'){ray(-7,-4,7,-4,'#ffe7a4',2);ray(0,-11,0,3,'#ffe7a4',2)}
   }else{
     const h=25+tower.level*4,c=towerTypes[tower.kind].color;
     shape([[-13,-4],[-10,-h],[0,-h-4],[10,-h],[13,-4],[0,2]],'#435951','#c5b981');
@@ -257,31 +251,31 @@ const siteButtons=sites.map(([x,y],i)=>{
 });
 function action(title,subtitle,callback,{disabled=false,primary=false,selected=null}={}){
   const b=document.createElement('button');b.className='action'+(primary?' primary':'');b.disabled=disabled;b.append(title);
-  const span=document.createElement('span');span.textContent=subtitle;b.append(span);
+  if(subtitle){const span=document.createElement('span');span.textContent=subtitle;b.append(span)}
   if(selected!==null)b.setAttribute('aria-pressed',String(selected));b.onclick=callback;$('actions').append(b);
 }
 function controls(){
   if(!state){$('title').textContent='Gathering the keepers…';return}
-  const role=roleOf(config.selfId),player=role>=0,eligible=roster().some(p=>p.id===config.selfId);
-  const choosing=state.phase==='choose',building=state.phase==='build';
-  const key=JSON.stringify([state.phase,state.wave,state.amber,state.flame,state.seats,state.used,chosen,hover,role,eligible,config.connected,state.towers.map(t=>t?.level),state.kills && end()?state.kills:0]);
+  const role=roleOf(config.selfId),player=role>=0,eligible=config.connected.includes(config.selfId);
+  const waiting=state.phase==='lobby',building=state.phase==='build';
+  const key=JSON.stringify([state.phase,state.wave,state.amber,state.flame,state.keepers,state.used,chosen,hover,role,eligible,config.connected,state.towers.map(t=>t?.level),state.kills && end()?state.kills:0]);
   if(lastControlKey===key)return;lastControlKey=key;
   $('wave').textContent=state.wave+' / '+totalWaves;$('amber').textContent=state.amber;$('flame').textContent=state.flame+' / 8';
-  $('role').textContent=player?'Keeper of '+roles[role].name:eligible?'':'Spectating';
+  $('role').textContent=player?'Keeper of '+roles[role].name:waiting && eligible?'':'Spectating';
   $('actions').replaceChildren();
   siteButtons.forEach((b,i)=>{
     const t=state.towers[i],cost=t?upgradeCost(t):towerTypes[chosen].cost;
-    b.disabled=choosing||end()||!player||t?.level===3||state.amber<cost;
+    b.disabled=waiting||end()||!player||t?.level===3||state.amber<cost;
     b.setAttribute('aria-label',t?towerTypes[t.kind].name+' tower '+(i+1)+', level '+t.level+', upgrade '+cost:'Build '+towerTypes[chosen].name+' at site '+(i+1));
   });
-  if(choosing){
-    $('title').textContent=player?'Waiting for the other keepers':'Choose your keeper';
-    $('detail').textContent='Guard the lantern through five waves. Each keeper brings one gift per wave.';
-    roles.forEach((r,i)=>action(r.name,state.seats[i]?.name||r.hint,()=>intent('seat',{role:i}),{disabled:!eligible||player||!!state.seats[i],selected:i===role}));
+  if(waiting){
+    $('title').textContent='Guard the lantern';
+    $('detail').textContent='Build towers together and hold off five waves of moths.';
+    action('Start','',()=>intent('start'),{primary:true,disabled:!eligible});
   }else if(end()){
     $('title').textContent=state.phase==='won'?'Dawn finds the lantern lit.':'The last light fades.';
     $('detail').textContent=state.kills+' moths repelled · '+state.flame+' flame remaining.';
-    if(solo)action('Play again','Choose a new keeper',()=>{state=fresh();commit()},{primary:true});
+    if(solo)action('Play again','Return to the lantern',()=>{state=fresh();commit()},{primary:true});
     else $('detail').textContent+=' Choose Restart in the party to play again.';
   }else{
     $('title').textContent=building?(state.wave?'The swarm retreats':'Light the first towers'):'Wave '+state.wave+' is on the path';
@@ -294,11 +288,6 @@ function controls(){
     else if(player)action(roles[role].power,state.used[role]===state.wave?'Gift spent':roles[role].hint,()=>intent('power',{wave:state.wave}),{primary:true,disabled:state.used[role]===state.wave});
   }
 }
-function refreshSeats(){
-  if(state?.phase!=='choose'||!config.isHost)return;
-  const before=JSON.stringify(state.seats);settleSeats();
-  if(before!==JSON.stringify(state.seats)||state.phase!=='choose')commit();
-}
 if(solo){state=fresh();commit()}else{
   window.addEventListener('message',event=>{
     const m=event.data;
@@ -310,10 +299,10 @@ if(solo){state=fresh();commit()}else{
       if(changed){state=null;lastControlKey=''}
       if(m.latest && (!state||m.latest.tick>=state.tick)){state=m.latest.state;lastPaintState=performance.now()}
       if(!state && m.isHost && m.status==='playing'){state=fresh();commit()}
-      refreshSeats();controls();
+      controls();
     }else if(config && m.session===config.session){
       if(m.type==='input' && config.isHost && m.epoch===config.epoch)act(m.id,m.value);
-      if(m.type==='members'){config.connected=m.connected;refreshSeats();controls()}
+      if(m.type==='members'){config.connected=m.connected;controls()}
       if(m.type==='render' && (!state||m.state.tick>state.tick)){state=m.state;lastPaintState=performance.now();controls()}
     }
   });
