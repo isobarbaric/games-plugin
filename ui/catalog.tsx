@@ -1,14 +1,10 @@
-import { useState, useSyncExternalStore } from "react";
+import { useSyncExternalStore } from "react";
 import { CatalogStore, type CatalogSnapshot } from "./catalog-store";
 import { CatalogEmpty } from "./catalog-empty";
 import { CatalogToolbar } from "./catalog-toolbar";
 import { GameCard } from "./game-card";
-import { GameFeed } from "./game-feed";
+import { GameCarousel } from "./game-carousel";
 import { GameDetails } from "./game-details";
-enum View {
-  Browse = "browse",
-  Feed = "feed",
-}
 interface CatalogProps {
   store: CatalogStore;
 }
@@ -17,13 +13,6 @@ export function Catalog({ store }: CatalogProps) {
     store.subscribe,
     store.getSnapshot,
   );
-  const [view, setView] = useState<View>(View.Browse);
-  function browse() {
-    setView(View.Browse);
-  }
-  function feed() {
-    setView(View.Feed);
-  }
   function search(request: typeof state.request) {
     void store.list(request);
   }
@@ -43,14 +32,9 @@ export function Catalog({ store }: CatalogProps) {
   return (
     <main>
       <CatalogToolbar request={state.request} onSearch={search} />
-      <nav className="view-tabs" aria-label="Games view">
-        <button aria-pressed={view === View.Browse} onClick={browse}>
-          Browse
-        </button>
-        <button aria-pressed={view === View.Feed} onClick={feed}>
-          Feed
-        </button>
-      </nav>
+      {state.data && state.data.listings.length > 0 && !state.request.query && !state.request.owned_only && (state.request.page ?? 1) === 1 && (
+        <GameCarousel listings={state.data.listings} onOpen={open} />
+      )}
       <div className="section-heading">
         <h2>{state.request.owned_only ? "My Games" : "All Games"}</h2>
         <span className="meta">
@@ -78,20 +62,11 @@ export function Catalog({ store }: CatalogProps) {
       )}
       {state.data && (
         <>
-          {state.data.listings.length > 0 &&
-            (view === View.Browse ? (
-              <section className="games" aria-label="Game catalog">
-                {state.data.listings.map((listing) => (
-                  <GameCard key={listing.id} listing={listing} onOpen={open} />
-                ))}
-              </section>
-            ) : (
-              <section className="stream" aria-label="Game feed" tabIndex={0}>
-                {state.data.listings.map((listing) => (
-                  <GameFeed key={listing.id} listing={listing} onOpen={open} />
-                ))}
-              </section>
+          <section className="games" aria-label="Game catalog">
+            {state.data.listings.map((listing) => (
+              <GameCard key={listing.id} listing={listing} onOpen={open} />
             ))}
+          </section>
           <nav className="pagination" aria-label="Catalog pages">
             <button
               onClick={previous}
