@@ -35,8 +35,10 @@ export function GameDetails({ state, onClose, onPlay }: GameDetailsProps) {
     if (startedOutside && outside(event)) close();
   }
   const game = state.selected;
+  const unconfirmed = state.detailLoading || Boolean(state.detailError);
+  const playable = game?.status === "published" && Boolean(game.cartridge_min_players);
   function playGame() {
-    if (!game?.cartridge_min_players) return;
+    if (unconfirmed || !playable || !game?.cartridge_min_players) return;
     const party = new URL("https://sidequest-party-dev.melbourneandrew.com/");
     party.searchParams.set("game", game.id);
     party.searchParams.set("minPlayers", String(game.cartridge_min_players));
@@ -49,7 +51,7 @@ export function GameDetails({ state, onClose, onPlay }: GameDetailsProps) {
         ✕
       </button>
       <h2 id="detail-title">{state.selected?.title ?? "Game details"}</h2>
-      {state.detailLoading && <p role="status">Loading game…</p>}
+      {state.detailLoading && !game && <p role="status">Loading game…</p>}
       {state.detailError && <p role="alert">{state.detailError}</p>}
       {state.selected && (
         <>
@@ -68,9 +70,13 @@ export function GameDetails({ state, onClose, onPlay }: GameDetailsProps) {
               <span key={tag}>{tag}</span>
             ))}
           </div>
-          {game?.status === "published" && game.cartridge_min_players ? (
-            <button className="play-game" onClick={playGame}>Play Game</button>
-          ) : (
+          {(unconfirmed || playable) && (
+            <button className="play-game" onClick={playGame} disabled={unconfirmed}
+              title={unconfirmed ? "Waiting for confirmed game availability" : undefined}>
+              Play Game
+            </button>
+          )}
+          {!unconfirmed && !playable && (
             <p className="notice">{game?.status === "published" ? "No playable file attached." : "Publish this game to play it in a party."}</p>
           )}
         </>
