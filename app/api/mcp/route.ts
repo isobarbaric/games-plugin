@@ -1,4 +1,4 @@
-import { catalogService } from '../../../src/catalog-runtime';
+import { catalogService, hasCatalogDatabase } from '../../../src/catalog-runtime';
 import { createCatalogHandler } from '../../../src/mcp';
 import { authenticate, authConfigFromEnvironment } from '../../../src/auth';
 
@@ -8,8 +8,7 @@ let authConfig: ReturnType<typeof authConfigFromEnvironment> | undefined;
 
 export async function POST(request: Request): Promise<Response> {
   const resourceUrl = process.env.MCP_RESOURCE_URL;
-  const connectionString = process.env.DATABASE_URL;
-  if (!resourceUrl || !connectionString) return Response.json({ error: 'Server not configured' }, { status: 503 });
+  if (!resourceUrl || !hasCatalogDatabase()) return Response.json({ error: 'Server not configured' }, { status: 503 });
   const origin = request.headers.get('origin');
   if (origin && origin !== new URL(resourceUrl).origin) return new Response('Forbidden origin', { status: 403 });
   if (authConfig === undefined) authConfig = authConfigFromEnvironment();
