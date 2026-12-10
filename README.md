@@ -10,7 +10,9 @@ The catalog, ChatGPT plugin package, and multiplayer party server share this rep
 
 ## Games Catalog backend
 
-Six MCP tools backed by Postgres, prepared for Vercel's Node.js runtime. No Vercel project, database, identity provider, or plugin has been provisioned or connected.
+Six game-listing MCP tools backed by Postgres, with a private plugin and an interactive Browse/Feed UI. The UI uses the existing tools for search, numbered pages, and game details. Vercel hosting, a hosted database, creator sign-in, and gameplay remain unconfigured.
+
+Start with [local preview setup](docs/local-preview.md), [plugin packaging](plugin/README.md), or the [verification record](VERIFICATION.md).
 
 ## Run locally
 
@@ -36,12 +38,12 @@ The HTTP MCP endpoint is `/api/mcp`. `pnpm migrate` also works when `DATABASE_UR
 
 | Tool | Input |
 | --- | --- |
-| `list_game_listings` | Optional `query`, `owned_only` (false), `page` (1), `page_size` (20; maximum 100). |
-| `get_game_listing` | `id`. |
-| `create_game_listing` | `request_key` (UUID), `title`, `play_mode`; optional `description`, `thumbnail_url`, `tags`. |
-| `update_game_listing` | `id`, `expected_version`, `changes` containing only editable metadata. |
-| `publish_game_listing` | `id`, `expected_version`. |
-| `unpublish_game_listing` | `id`, `expected_version`. |
+| `list_games` | Optional `query`, `owned_only` (false), `page` (1), `page_size` (20; maximum 100). |
+| `get_game` | `id`. |
+| `create_game` | `request_key` (UUID), `title`, `play_mode`; optional `description`, `thumbnail_url`, `tags`. |
+| `update_game` | `id`, `expected_version`, `changes` containing only editable metadata. |
+| `publish_game` | `id`, `expected_version`. |
+| `unpublish_game` | `id`, `expected_version`. |
 
 Results use `structuredContent.data` and matching JSON text. Lists contain `listings` and `next_page`; mutations and get return one listing. Domain failures return MCP `isError` with a stable `code` and message. Unknown fields and invalid input are rejected.
 
@@ -78,7 +80,7 @@ When external setup is authorized:
 3. Configure `DATABASE_URL` and the canonical `MCP_RESOURCE_URL` in the relevant Vercel environment. Keep preview databases separate from production.
 4. Configure `AUTH_ISSUER`, `AUTH_AUDIENCE`, and `AUTH_JWKS_URL` once sign-in is chosen. The issuer must support the MCP client's OAuth requirements.
 5. Apply migrations once with the deployment database credentials, then deploy using the included `vercel.json`.
-6. Verify HTTP discovery, public reads, authenticated ownership isolation, and a full listing lifecycle before connecting the plugin.
+6. Verify HTTP discovery and public reads before connecting the plugin. Once sign-in is configured, separately verify authenticated ownership isolation and a full listing lifecycle before enabling creator workflows.
 
 Requests with an Origin header must match the canonical resource origin. Browser cross-origin access is not enabled; ChatGPT's server-to-server MCP requests do not need it. Responses are not cacheable.
 
@@ -94,13 +96,13 @@ Metadata/status writes lock the owned row and check version within a service-own
 
 See `VERIFICATION.md` for checks, coverage, and deployment limitations.
 
-## Private ChatGPT plugin
+## Private plugin
 
-Plugin source and connection instructions live in [plugin/README.md](plugin/README.md). Once the MCP endpoint is reachable, `pnpm plugin:package <https-mcp-url>` verifies tool discovery and a public read, then creates a private plugin archive. Auth is unchanged; creator actions remain protected.
+The local Codex preview uses a loopback HTTP connection; see [local setup](docs/local-preview.md). For an account-saved plugin targeting a reachable HTTPS server, `pnpm plugin:package <https-mcp-url>` verifies tool discovery and a public read, then creates a private plugin archive. Auth is unchanged; creator actions remain protected.
 
 ## Catalog pages
 
-`list_game_listings` uses one-based numbered pages. `page` defaults to `1`; `page_size` defaults to `20` and must be an integer from `1` to `100`. Page numbers must be positive integers.
+`list_games` uses one-based numbered pages. `page` defaults to `1`; `page_size` defaults to `20` and must be an integer from `1` to `100`. Page numbers must be positive integers.
 
 First request:
 
@@ -125,3 +127,32 @@ Stop when `next_page` is `null`. Empty or out-of-range pages return `{"listings"
 The repository applies visibility and search filters first, orders by `created_at DESC, id DESC`, and uses `OFFSET (page - 1) * page_size`. It fetches one extra row to determine whether another page exists. Publication changes between calls can shift results and cause repeats or skips; pages are not snapshots. Owned queries still require authentication.
 
 These parameters paginate game listings returned by our tool. MCP's own `tools/list` discovery pagination is separate and continues to use the SDK's protocol behavior.
+
+## Code layout
+
+| Module | Responsibility |
+| --- | --- |
+| `src/model.ts` | Listing shape, metadata validation, play mode and publication states. |
+| `src/listing-input.ts` | Tool request schemas and input types. |
+| `src/service.ts` | Ownership, lifecycle, validation and transaction orchestration. |
+| `src/repository.ts` | Scoped SQL queries and writes. |
+| `src/database.ts`, `src/migrations.ts` | Postgres connection/transactions and migration execution. |
+| `src/catalog-error.ts`, `src/mcp-result.ts` | Domain failures and MCP result/error serialization. |
+| `src/mcp.ts`, `app/api/mcp/route.ts` | Tool registration and HTTP request/auth wiring. |
+| `src/auth.ts` | Optional JWT verification; no sign-in or token issuance. |
+| `scripts/plugin-package.ts`, `scripts/plugin/` | Packaging CLI, connection verification, source validation and archive creation. |
+| `tests/*.test.ts`, `tests/support/` | Backend, packaging, MCP UI registration, and client race/failure tests. |
+| `ui/` | React presentation, host/preview connections, and catalog request state. |
+| `src/catalog-ui.ts`, `scripts/ui/build.ts` | MCP UI registration and self-contained HTML bundling. |
+
+## Browse UI
+
+`list_games` advertises `ui://games-catalog/browse-v4` and Games entrypoints for global navigation and conversation panels. Its default `{}` input opens public listings. The UI supports Browse and Feed layouts, public search, previous/next pages, and a details dialog. Filters reset to page 1; rapid requests cannot overwrite newer results. The UI is public-catalog-only for now; My Games and account flows are deferred. Existing backend ownership checks remain unchanged.
+
+The design follows the supplied `games-browse-feed.html` reference. Its fake host sidebar, gameplay, saved games, genre filters, and recently played history are not shipped because those capabilities do not exist in the current model. Thumbnails come from listing metadata; missing or failed images get an explicit placeholder. No demo game art or data is bundled into the production UI.
+
+Embedded UI calls tools through the MCP Apps host bridge. It respects host theme and safe-area changes. The HTML resource allows HTTPS images but no direct outbound connections; tools remain the data boundary. HTTPS image origins are intentionally unrestricted because listing thumbnails accept any HTTPS URL. The browser loads these images with no referrer; the server never fetches them.
+
+`pnpm dev`, `pnpm build`, and `pnpm test` build the HTML resource first. When editing UI files during development, rerun `pnpm ui:build` and reload the view. Next output tracing includes the generated HTML in the MCP function bundle. `/preview` serves the same UI with a direct, same-origin MCP client only when `CATALOG_PREVIEW=1`; it returns 404 otherwise. Keep that variable unset on hosted deployments. See [local preview](docs/local-preview.md).
+
+No component supplies game execution, rooms, uploads, bookmarks, or play history.

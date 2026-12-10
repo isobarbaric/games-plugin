@@ -16,5 +16,5 @@ test('plugin packaging verifies the real MCP server with read-only calls', async
     }
     return handler(request);
   });
-  expect(invokedTools).toEqual(['list_game_listings']);
+  expect(invokedTools).toEqual(['list_games']);
 });

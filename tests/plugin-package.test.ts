@@ -17,7 +17,7 @@ test('private archive contains only manifest, icons, connection and workflow', a
   expect(example.byteLength).toBeLessThanOrEqual(96 * 1024);
   expect(strFromU8(example)).toContain('sidequest/1');
   const manifest = JSON.parse(strFromU8(files['games-catalog/plugin.json']));
-  expect(manifest.extensions['com.openai'].interface.displayName).toBe('Games Catalog');
+  expect(manifest.extensions['com.openai'].interface.displayName).toBe('Games');
   const ui = manifest.extensions['com.openai'].interface;
   for (const path of [ui.logo, ui.logoDark, ui.composerIcon, ui.composerIconDark]) {
     expect(strFromU8(files['games-catalog/' + path.slice(2)])).toContain('<svg');

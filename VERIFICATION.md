@@ -1,115 +1,74 @@
-# Backend verification
+# Verification
 
-Status: **VERIFIED WITH LIMITATIONS** — local implementation checks pass. Hosted Postgres, OAuth provider integration and Vercel deployment were intentionally not connected at the user's request.
+Status: **VERIFIED WITH LIMITATIONS**. The local browser UI and real Postgres-backed MCP transport work. Rendering inside Codex’s plugin host and hosted Vercel deployment have not been verified.
 
-Environment: Node.js 24.18.0, pnpm 9.15.0, macOS. Target checkout: `/Users/krish/Documents/ChatGPT/chatgpt-plugin 2`. At implementation verification time, the repository had an unborn `main` branch and no baseline commit; all source files were new and untracked. PR preparation subsequently created an empty `main` baseline and a feature branch; no published history was rewritten.
+## Current checks
 
-Skills applied: build-backend, build-migrations, name-software-concepts, write-code-comments, and verify-implementation. The supplied catalog skills were used; no Cursor-only skills were loaded.
+Run on Node.js 24.18.0 and pnpm 9.15.0, December 10, 2026:
 
-## Evidence matrix
+| Contract | Evidence | Result |
+| --- | --- | --- |
+| Types and production bundle | `pnpm typecheck`, `pnpm build` | Passed. Build bundles self-contained UI HTML before Next and traces it into the MCP route. |
+| Backend, migrations, auth, packaging | `pnpm test` | Passed: 19 tests across 8 files, including the existing 14 backend/package tests. Database tests use PGlite. |
+| MCP UI discovery | HTTP MCP test discovers exactly six tools, verifies global entrypoint, reads HTML resource, calls list with `{}` | Passed. No additional tool or authentication bypass. |
+| Client request ordering | Tests resolve searches out of order and deliver a host result during a pending search | Passed; stale responses cannot replace the newer page. |
+| Client failure/close behavior | Tests deny owned read, recover to public read, close a pending detail request | Passed; no stale data or reopened dialog. |
+| Real local transport | Browser `/preview` connects to loopback MCP and PostgreSQL 14 | Passed with three synthetic published listings. |
+| Browse interactions | Browser inspected grid, Feed, search/empty results, ownership denial/recovery, details and Escape dismissal | Passed. Focus returned to the opening card. |
+| Responsive layout | Browser screenshots at desktop and 375 × 812 | Passed for inspected Browse layout; two columns on narrow screens. |
+| Local installation | `codex plugin add` and scoped `codex plugin list` | Version 0.1.0 installed and enabled. |
+| Whitespace | `git diff --check` | Passed. |
 
-| Contract | Enforcement | Evidence | Result |
-| --- | --- | --- | --- |
-| Six tools and validated arguments | MCP transport and Zod | Real HTTP Request/Response calls through mcp-handler; exact tools/list; valid/invalid calls | Pass |
-| Draft/private ownership isolation | Service and scoped SQL | Owner versus other owner/anonymous reads and updates; forged metadata denied | Pass |
-| Publication requirements and lifecycle | Service, database CHECK | Missing description, published edits, unpublish draft, repeated publish | Pass |
-| Required play mode, two allowed values | Schema and database CHECK | Direct SQL invalid mode rejected; MCP invalid mode rejected | Pass |
-| Search and pagination cannot leak drafts | Repository predicates | Public versus owned search; pagination without duplicates; cursor scope mismatch; literal SQL-like query | Pass |
-| Listing version guards | Transaction, row lock and conditional update | Stale edit rejected; two competing edits yield one success; no-op does not increment | Pass in embedded Postgres |
-| Retry-safe creation | Advisory lock, unique request key, transaction | Same-input retry, conflicting reuse, separate owners | Pass in embedded Postgres |
-| Atomic creation | Service-owned transaction | Failure injected between listing and request record; rollback and retry | Pass |
-| Migration integrity and recovery | Transaction, checksum ledger | Fresh apply, repeated apply, injected interruption rolls back DDL, subsequent retry succeeds | Pass |
-| Verified identity | jose JWT verification | Signature, issuer, audience, expiry, missing config and forged user header checks | Pass with locally signed test keys |
-| Build/type correctness | TypeScript and Next.js | Commands below | Pass |
-| Deterministic contracts | code-contracts general profile | All 12 TypeScript files, zero diagnostics | Pass |
-| Hosted driver, network/TLS, multi-process locks | pg, hosted Postgres, provider | No external service connected | Not run |
-| Real OAuth linking and ChatGPT user sign-in | Future identity provider | No provider provisioned | Not run |
-| Vercel deployment | Vercel platform | Configuration and local production build only | Not deployed |
-
-## Commands and results
-
-All target commands ran from the target checkout:
-
-- `pnpm test`: exit 0; 10 tests passed in one suite. Tests execute SQL against PGlite's embedded Postgres engine, not a mocked repository. Its single-process environment does not prove hosted network or cross-process lock behavior.
-- `pnpm typecheck`: exit 0.
-- `pnpm build`: exit 0; Next.js 16.5.1 generated `/api/mcp` and `/.well-known/oauth-protected-resource` as dynamic server routes.
-- `git diff --check`: exit 0; limited usefulness because this initial checkout consists of untracked files.
-
-Required deterministic lint:
+## Code contracts
 
 ```sh
 node /Users/krish/Desktop/code/software-engineering/packages/code-contracts/bin/code-contracts.js check \
   --repo '/Users/krish/Documents/ChatGPT/chatgpt-plugin 2' \
-  --all --profile general --format json
+  --changed-since main --profile general --format json
 ```
 
-Exit 0, diagnostics `[]`. `--all` establishes the initial repository baseline because there is no commit to supply to `--changed-since`; it covers exactly this task's new code.
+Tool revision: `4ec04f7853957c456198d8debafedbc057bc98c0`. Existing local tool README/Python-rule edits were left untouched. Base: `main` at `79a491d8db21b3548c75e52a00a82f637d113982`. Exit 0; 17 changed TypeScript/TSX files checked, no diagnostics. This includes untracked implementation files, not just the tracked diff.
 
-Tool checkout revision: `4ec04f7853957c456198d8debafedbc057bc98c0`. Pre-existing local changes were present in the tool README and Python rules/tests (`no_name_mangled_service_init_attributes`, and package `__init__.py` files); they were left untouched. The checked target sources are TypeScript.
+## Remaining validation
 
-Checked files:
+- Codex may need reload/new-chat discovery for the updated entrypoint. Installation and resource discovery are verified; host rendering, host theme changes, safe areas, and bridge tool callbacks are not yet observed inside Codex.
+- The standalone browser uses the same UI and a direct MCP client; it does not prove the embedded host bridge. `/preview` is opt-in with `CATALOG_PREVIEW=1` and must stay disabled on hosted deployments.
+- Vercel, hosted Postgres/TLS, provider connection limits, OAuth account linking, and authenticated end-to-end creator flows remain unconfigured. No cloud deployment or account plugin upload was performed.
+- Real browser checks used one page of three demo listings. Multi-page repository behavior is covered by backend tests; browser next-page transitions have not been exercised against a larger live catalog.
+- Placeholder artwork was inspected. Real remote thumbnail loading and failure fallback were not exercised in the browser. The resource permits HTTPS images because metadata supports arbitrary HTTPS thumbnail URLs.
+- No gameplay, bookmarks, play history, genre filtering, rooms, or upload integration is implemented. These prototype controls were intentionally omitted.
 
-- `app/.well-known/oauth-protected-resource/route.ts`
-- `app/api/mcp/route.ts`
-- `next-env.d.ts`
-- `scripts/migrate.ts`
-- `src/auth.ts`
-- `src/database.ts`
-- `src/mcp.ts`
-- `src/migrations.ts`
-- `src/model.ts`
-- `src/repository.ts`
-- `src/service.ts`
-- `tests/catalog.test.ts`
+## Reproduce
 
-## Limits and decisions
+See [local preview](docs/local-preview.md) for database/server startup and plugin refresh. Run `pnpm test`, `pnpm typecheck`, and `pnpm build` after changes. Rebuild the UI resource after UI edits; increment its URI on later shipped UI revisions so hosts do not reuse stale HTML.
 
-- Public publication means metadata discoverability. Executable hosting, runtime binding and playability checks are deferred, as is the plugin UI.
-- JWT verification and OAuth resource discovery are prepared; no identity provider or sign-in flow is created. Private operations fail closed without a verified principal.
-- The migration is the first schema, with no legacy data or mixed-version deployment. It creates new tables and indexes transactionally. No destructive downgrade is provided; shipped corrections must use a new forward migration.
-- Search is bounded in result size but uses substring scanning. The current owner/catalog indexes support scope and pagination; larger catalogs may require measured search indexing work.
-- Next.js builds and tests made no deployment, database-provider, or identity-provider calls. Package installation downloaded public dependencies. The local pnpm configuration emitted an unresolved GITHUB_TOKEN warning; public dependency installation and all checks succeeded without exposing credentials.
+## Local Games follow-up — December 10, 2026
 
-PR preparation reran the same CLI with `--changed-since main` against the new empty baseline `6665e1a` (replacing `--all`). Exit 0; the same 12 TypeScript files were checked with zero diagnostics.
+Status: **VERIFIED WITH LIMITATIONS**. Renamed the visible plugin and MCP App to Games, installed version 0.1.0, and exposed both global-sidebar and conversation-panel entrypoints. Internal plugin identity remains `games-catalog@games-catalog-preview`. The UI resource is now `ui://games-catalog/browse-v2` to avoid reusing cached HTML. No authentication work was added or removed.
 
-## TypeScript contract follow-up
+| Contract | Evidence | Result |
+| --- | --- | --- |
+| Installed name and version | `codex plugin add`; read installed manifest | Games, 0.1.0 |
+| Sidebar and conversation registration | Real HTTP `tools/list` after production-server restart | Games title; global and thread entrypoints |
+| UI resource and public data | Real HTTP `resources/read` and `list_games({})` | Self-contained HTML; three published listings |
+| Rendered browser interactions | Codex in-app browser at `/preview`: Browse, Feed, details, search and empty-result recovery | Passed. Corrected empty-state copy no longer suggests All Games clears search. |
+| Actual plugin app launch | User reported that the direct Games link opens the plugin app | User-confirmed; not an agent visual inspection |
+| Embedded bridge and sidebar visibility | Computer-use API denies control of Codex shell; current-chat MCP App inventory remains empty | Not independently verified; browser preview is not a substitute |
+| Regression checks | `pnpm test`, `pnpm typecheck`, `pnpm build`, `git diff --check` | Passed; 19 tests across 8 suites |
+| Code contracts | Same CLI, tool revision, `main` base and general profile recorded above | Passed; 19 TS/TSX files, zero diagnostics |
 
-Applied build-frontend's architecture, module-structure, and API type guidance to the complete PR. Service entrypoints now use schema-derived request types, distinguishing optional pre-default inputs from normalized repository inputs. The list response has a named `ListingPage` contract, MCP serialization preserves its concrete result type, and creation-retry records are validated and typed at the repository boundary instead of leaking untyped database values into the service. Runtime validation and public tool behavior remain unchanged.
+The local server was restarted on `127.0.0.1:4317` with the existing preview database. Codex may need a discovery refresh to expose the updated name and conversation entrypoint. Authentication and cloud hosting remain outside this pass.
 
-Rechecked `pnpm typecheck`, `pnpm test` (10 passed), `pnpm build`, and code-contracts with `--changed-since main --profile general`: all exited 0; the same 12 TypeScript files produced zero diagnostics. Hosted-service limitations above still apply.
+The user requested keeping the release at `0.1.0`; plugin, embedded App, and preview-client versions were aligned and the local installation refreshed. The Games name, entrypoints, and resource URI remain unchanged.
 
-## Game-specific tool naming
+## Public-only UI follow-up
 
-Renamed all six public MCP identifiers to the approved game-listing vocabulary in registration, HTTP tests, and README contracts. No aliases are retained: this server has not been deployed or connected to external clients, so no deployed-client migration is needed. Database names and tool input/output shapes are unchanged.
+Removed My Games and account-related UI copy. UI list calls always use public discovery; an owned-listing invocation from chat refreshes the public catalog instead. Existing backend authentication is unchanged. Browser reload confirmed public listings render without ownership controls. `pnpm typecheck`, `pnpm test` (20 tests), `pnpm build`, and code-contracts passed. Contracts used `origin/main` at `79a491d` (19 changed source files, zero diagnostics) before fetching subsequent upstream work.
 
-Verification: `pnpm test` (10 passed), `pnpm typecheck`, code-contracts (`--changed-since main --profile general`, 12 files, zero diagnostics), and `git diff --check` passed. Searching the source, tests, and repository documentation for the six previous tool identifiers returned no matches (rg exit 1).
+## Sidebar icon fix
 
-## Private plugin setup (stacked PR)
+The package logos were installed, but the MCP navigation tool had no icons. Added light/dark SVG data URIs to `list_games.icons`, using the packaged assets, and included those assets in Next output tracing. Live loopback MCP discovery confirms both icon variants. Typecheck, 20 tests, production build, and code-contracts pass. Visual confirmation inside Codex remains unavailable because computer control of Codex is blocked.
 
-Status: **VERIFIED WITH LIMITATIONS**. The plugin manifest, conversational workflow, and endpoint-verifying package command are implemented. Live installation remains pending a reachable HTTPS MCP endpoint and database; no plugin was uploaded and no external services were provisioned. Authentication and backend tool behavior are unchanged. UI surfaces are not included in this setup change.
+## Short game tool names
 
-The packaging script uses the MCP SDK client to initialize, discover exactly six game-listing tools, and perform one public catalog read before writing an archive. The archive inventory is explicitly limited to the manifest, generated MCP connection, and skill; it is reopened and compared before writing. Credentials and local dependencies cannot enter through directory recursion. Tests exercise the client against the actual HTTP MCP handler with embedded Postgres, inspect the archive, reject credential-bearing/plaintext URLs, and reject an unavailable endpoint. The test endpoint is an in-process fixture and is not an upload target.
-
-Checks from the target checkout:
-
-- `pnpm test`: exit 0, 14 tests across two suites.
-- `pnpm typecheck`: exit 0.
-- `pnpm build`: exit 0.
-- `git diff --check`: exit 0.
-- `node /Users/krish/Desktop/code/software-engineering/packages/code-contracts/bin/code-contracts.js check --repo '/Users/krish/Documents/ChatGPT/chatgpt-plugin 2' --changed-since codex/games-catalog-backend --profile general --format json`: exit 0, zero diagnostics. Checked `scripts/plugin-package.ts`, `tests/catalog.test.ts`, and `tests/plugin-package.test.ts`. Base: `db38581c504058b76b1b0afdea26043894b1a663`; tool revision and pre-existing local modifications are as recorded above.
-
-Applied Plugin Creator's existing-server and package guidance, plus the previously loaded backend, TypeScript, and implementation-verification contracts. No new UI framework, hosting provider, or identity flow was introduced.
-
-## Backend module split and numbered pages
-
-Input schemas now live in `listing-input.ts`; domain errors and MCP result/error conversion have separate modules. Tests are separated into reads, writes, authentication, migrations, and MCP suites with shared database and listing fixtures. No lifecycle or authorization rules changed.
-
-The approved pagination simplification replaces the cursor/limit contract with one-based `page` (default 1), `page_size` (default 20, maximum 100), and nullable `next_page`. Queries apply visibility and search before LIMIT/OFFSET with deterministic ordering. Publication changes between requests can shift later pages. No legacy cursor aliases remain; this server has no deployed consumers. Earlier cursor-specific verification entries above are historical and superseded by this check.
-
-`pnpm typecheck`, `pnpm test` (10 tests in five suites), `pnpm build`, and `git diff --check` passed. code-contracts with `--changed-since main --profile general` checked all 21 TypeScript files with zero diagnostics at the previously recorded tool revision. New pagination tests cover successive pages, exhaustion, out-of-range pages, invalid page/page-size values, search, and owner visibility. Hosted-service limitations remain unchanged.
-
-## Packaging split and final stack verification
-
-The packaging entrypoint is now 18 lines and only coordinates CLI input, endpoint verification, archive construction, and output. `scripts/plugin/contract.ts`, `connection.ts`, `source.ts`, and `archive.ts` own endpoint/tool requirements, MCP checks, source validation, and ZIP creation respectively. The plugin connection test has its own suite. Plugin instructions and smoke checks now use `page_size` and nullable `next_page`; README includes numbered-page examples and consistency limits.
-
-`pnpm typecheck`, `pnpm test` (14 tests across seven suites), `pnpm build`, and `git diff --check` passed. code-contracts with `--changed-since main --profile general` checked 28 TypeScript files with zero diagnostics. The source and plugin docs contain no obsolete cursor contract. Trailing blank lines found when the new backend tests were first staged were removed. This supersedes earlier file inventories; the external-service limitations remain unchanged.
+Renamed all six public tools to list_games, get_game, create_game, update_game, publish_game, and unpublish_game, including UI callers, package verification, workflow instructions, and documentation. No old aliases remain. Existing listing semantics and ownership checks are unchanged. UI resource advanced to browse-v4. Typecheck, 20 tests, build, and code-contracts pass (21 changed source files against origin/main). Live local MCP discovery exposes the six shorter names and list_games succeeds; the installed local plugin instructions were refreshed.
