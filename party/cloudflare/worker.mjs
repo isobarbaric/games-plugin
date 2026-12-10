@@ -77,8 +77,7 @@ export class PartyObject extends DurableObject {
     }
     const creating = url.pathname.startsWith("/create/");
     if (creating && this.room) return new Response("Room exists",{status:409});
-    const room = creating ? this.startRoom(id) : this.room;
-    if (!room) return new Response("Party not found",{status:404});
+    const room = this.room ?? this.startRoom(id);
     if (room.people.size >= room.maxClients) return new Response("Party full",{status:409});
     const [browser, socket] = Object.values(new WebSocketPair());
     const sessionId = crypto.randomUUID();
