@@ -8,7 +8,7 @@ import { catalogIcons, catalogUiMeta, registerCatalogUi } from './catalog-ui';
 
 export function createCatalogHandler(service: ListingService, owner: string | null, resourceUrl: string) {
   return createMcpHandler(server => {
-    registerCatalogUi(server);
+    registerCatalogUi(server, new URL(resourceUrl).origin);
     const read = { readOnlyHint: true, destructiveHint: false, idempotentHint: true, openWorldHint: false };
     const write = { readOnlyHint: false, destructiveHint: false, idempotentHint: true, openWorldHint: false };
     server.registerTool('list_games', { title: 'Sidequest', icons: catalogIcons, _meta: catalogUiMeta, description: 'Browse published listings, or all editable listings (including drafts) with owned_only. Search either using query.', inputSchema: listSchema, annotations: read },

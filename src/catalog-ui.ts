@@ -6,7 +6,7 @@ export const catalogUiMeta = {
   ui: { resourceUri: catalogUiUri },
   "openai/ui": { entrypoints: [{ type: "global" }, { type: "thread" }] },
 };
-export function registerCatalogUi(server: McpServer) {
+export function registerCatalogUi(server: McpServer, catalogOrigin: string) {
   // Existing panels can retain the resource URI from earlier tool discovery.
   const resources = [
     { name: "sidequest-ui", uri: catalogUiUri },
@@ -25,7 +25,7 @@ export function registerCatalogUi(server: McpServer) {
             mimeType: "text/html;profile=mcp-app",
             text: await readCatalogHtml(),
             _meta: {
-              ui: { csp: { frameDomains: ["https://sidequest-party-dev.melbourneandrew.com"], connectDomains: [], resourceDomains: ["https:"], redirectDomains: ["https://sidequest-party-dev.melbourneandrew.com"] } },
+              ui: { csp: { frameDomains: ["https://sidequest-party-dev.melbourneandrew.com"], connectDomains: [], resourceDomains: [catalogOrigin], redirectDomains: ["https://sidequest-party-dev.melbourneandrew.com"] } },
               "openai/ui": {
                 availableDisplayModes: ["inline", "fullscreen"],
                 preferredDisplayMode: "fullscreen",
