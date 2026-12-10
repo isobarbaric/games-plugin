@@ -69,10 +69,10 @@ export class GameAssets {
     });
   }
 
-  async next(players: number, exclude: string | null, excludeHash: string | null) {
+  async next(players: number, exclude: string | null, excludeHash: string | null, selectedId: string | null = null) {
     const {rows:[game]} = await this.db.query(`SELECT g.id,g.title,u.object_key,u.size_bytes FROM game_listings g JOIN game_uploads u ON u.game_id=g.id
       WHERE g.status='published' AND u.active AND u.role='cartridge' AND $1 BETWEEN u.min_players AND u.max_players
-      AND g.id IS DISTINCT FROM $2::uuid AND u.sha256 IS DISTINCT FROM $3 ORDER BY random() LIMIT 1`,[players,exclude,excludeHash]);
+      AND ($4::uuid IS NULL OR g.id = $4) AND g.id IS DISTINCT FROM $2::uuid AND u.sha256 IS DISTINCT FROM $3 ORDER BY random() LIMIT 1`,[players,exclude,excludeHash,selectedId]);
     if (!game) return null;
     const html = (await this.store().read(String(game.object_key),Number(game.size_bytes))).toString('utf8');
     return {id:game.id,name:game.title,html};

@@ -5,8 +5,9 @@ import { Artwork } from "./artwork";
 interface GameDetailsProps {
   state: CatalogSnapshot;
   onClose: () => void;
+  openLink: (url: string) => void;
 }
-export function GameDetails({ state, onClose }: GameDetailsProps) {
+export function GameDetails({ state, onClose, openLink }: GameDetailsProps) {
   const dialog = useRef<HTMLDialogElement | null>(null);
   function attach(element: HTMLDialogElement | null) {
     dialog.current = element;
@@ -14,6 +15,14 @@ export function GameDetails({ state, onClose }: GameDetailsProps) {
   }
   function close() {
     dialog.current?.close();
+  }
+  const game = state.selected;
+  function playGame() {
+    if (!game?.cartridge_min_players) return;
+    const party = new URL("https://sidequest-party-dev.melbourneandrew.com/");
+    party.searchParams.set("game", game.id);
+    party.searchParams.set("minPlayers", String(game.cartridge_min_players));
+    openLink(party.href);
   }
   return (
     <dialog ref={attach} onClose={onClose} aria-labelledby="detail-title">
@@ -41,7 +50,11 @@ export function GameDetails({ state, onClose }: GameDetailsProps) {
               <span key={tag}>{tag}</span>
             ))}
           </div>
-          <p className="notice">Gameplay isn’t connected yet.</p>
+          {game?.status === "published" && game.cartridge_min_players ? (
+            <button className="play-game" onClick={playGame}>Play Game</button>
+          ) : (
+            <p className="notice">{game?.status === "published" ? "No playable file attached." : "Publish this game to play it in a party."}</p>
+          )}
         </>
       )}
     </dialog>

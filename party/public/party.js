@@ -360,6 +360,13 @@ async function connect() {
     room = code
       ? await openInvite(client, code, options)
       : await client.create("party", options);
+    let launchGame = !code && url.searchParams.get("game");
+    const minPlayers = Number(url.searchParams.get("minPlayers")) || 1;
+    function launchWhenReady() {
+      if (!launchGame || session?.game || players.length < minPlayers) return;
+      room.send("next_game", {session: null, game: launchGame});
+      launchGame = null;
+    }
     connected = true;
     history.replaceState(null, "", "/party/" + room.roomId);
     $("message").disabled = false;
@@ -368,6 +375,10 @@ async function connect() {
       players = m.people;
       m.chat.forEach(chat);
       setSession(m);
+      if (launchGame && players.length < minPlayers) {
+        chat({system: true, body: "Invite another player to start this game."});
+      }
+      launchWhenReady();
     });
     room.onMessage("session", setSession);
     room.onMessage("authority", (m) => {
@@ -383,6 +394,7 @@ async function connect() {
       session.epoch = m.epoch;
       renderMembers();
       renderStatus();
+      launchWhenReady();
       sendGame("members", { connected: players.map((p) => p.id) });
     });
     room.onMessage("input", (m) => {
