@@ -29,3 +29,15 @@ test('HTTP MCP discovers exactly six tools and validates tool calls', async () =
   const invalid = await rpc('mcp-owner', 'tools/call', { name: 'create_game_listing', arguments: { ...draft(), play_mode: 'unknown' } });
   expect(invalid.result?.isError || invalid.error).toBeTruthy();
 });
+
+test('catalog advertises a global UI and serves a self-contained MCP app', async () => {
+  const tools = await rpc(null, 'tools/list', {});
+  const list = tools.result.tools.find((tool: { name: string }) => tool.name === 'list_game_listings');
+  expect(list._meta['openai/ui'].entrypoints).toEqual([{ type: 'global' }]);
+  const resource = await rpc(null, 'resources/read', { uri: list._meta.ui.resourceUri });
+  expect(resource.result.contents[0].mimeType).toBe('text/html;profile=mcp-app');
+  expect(resource.result.contents[0].text).toContain('<title>Games</title>');
+  expect(resource.result.contents[0]._meta.ui.csp.connectDomains).toEqual([]);
+  const emptyInput = await rpc(null, 'tools/call', { name: 'list_game_listings', arguments: {} });
+  expect(emptyInput.result.isError).not.toBe(true);
+});

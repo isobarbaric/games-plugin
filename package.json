@@ -8,15 +8,17 @@
     "node": ">=24"
   },
   "scripts": {
-    "dev": "next dev",
-    "build": "next build",
+    "dev": "pnpm ui:build && next dev",
+    "build": "pnpm ui:build && next build",
     "start": "next start",
     "typecheck": "tsc --noEmit",
-    "test": "vitest run",
+    "test": "pnpm ui:build && vitest run",
     "migrate": "tsx scripts/migrate.ts",
-    "plugin:package": "tsx scripts/plugin-package.ts"
+    "plugin:package": "tsx scripts/plugin-package.ts",
+    "ui:build": "tsx scripts/ui/build.ts"
   },
   "dependencies": {
+    "@modelcontextprotocol/ext-apps": "2.0.4",
     "@modelcontextprotocol/server": "2.5.0",
     "jose": "6.3.1",
     "mcp-handler": "2.5.0",
@@ -32,6 +34,8 @@
     "@types/node": "^24",
     "@types/pg": "^8",
     "@types/react": "^19",
+    "@types/react-dom": "^19.3.0",
+    "esbuild": "^0.28.2",
     "fflate": "^0.8.4",
     "tsx": "^4",
     "typescript": "7.0.2",
