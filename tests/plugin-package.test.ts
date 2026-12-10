@@ -8,7 +8,9 @@ test('private archive contains only manifest, icons, connection and both skill b
   const archive = await buildPluginArchive(new URL('https://catalog.example/api/mcp'));
   const files = unzipSync(archive);
   expect(Object.keys(files).sort()).toEqual([
-    'sidequest/assets/sidequest-dark.svg', 'sidequest/assets/sidequest.svg',
+    'sidequest/assets/sidequest-dark.svg',
+    'sidequest/assets/sidequest-outline-black.svg', 'sidequest/assets/sidequest-outline-white.svg',
+    'sidequest/assets/sidequest.svg',
     'sidequest/mcp.json', 'sidequest/plugin.json',
     'sidequest/skills/create-game/SKILL.md', 'sidequest/skills/create-game/agents/openai.yaml',
     'sidequest/skills/create-game/assets/blackout.html',
