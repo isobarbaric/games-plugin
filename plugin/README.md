@@ -12,7 +12,7 @@ pnpm plugin:package https://YOUR_DEPLOYED_HOST/api/mcp
 
 The command performs MCP initialization, discovers exactly the six expected tools, and verifies one anonymous `list_game_listings` call before producing `dist/plugins/games-catalog.zip`. It never calls a mutation or supplies an owner identity. A discovery-only server with a broken database fails this check.
 
-`mcp.json` is generated with the supplied, verified URL. No fake deployment address or credentials are checked into the source package. The ZIP contains exactly the plugin manifest, MCP connection, and workflow skill. The archive is reopened and its entries checked before writing.
+`mcp.json` is generated with the supplied, verified URL. No fake deployment address or credentials are checked into the source package. The ZIP contains the plugin manifest, light and dark icons, MCP connection, listing workflow and the create-game skill with its playable Blackout example. The archive is reopened and its entries checked before writing.
 
 The private plugin can then be saved with Plugin Creator and installed through the host's supported flow. Saving a package does not deploy the endpoint or authenticate its users. Verify discovery and a public read again in ChatGPT after connecting. This source directory alone is not a connected plugin, and no account plugin has been created yet.
 
@@ -23,6 +23,10 @@ Public catalog search and game details can work without authentication. The serv
 Publication refers only to catalog metadata. Game execution, game rooms, prototype uploads and multiplayer integration are not available. Plugin UI surfaces and optional branding are separate follow-up work.
 
 This package is for private development, not a public directory submission. Public listing assets, policy URLs and review materials have not been prepared.
+
+## Create a game
+
+Ask the installed plugin to create a playable HTML game. Its [create-game skill](games-catalog/skills/create-game/SKILL.md) includes [Blackout](games-catalog/skills/create-game/assets/blackout.html), a puzzle that opens offline or uploads to a [Sidequest party](../party/README.md) for shared play.
 
 ## Packaging code
 
