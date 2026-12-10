@@ -59,7 +59,7 @@ export class PartyObject extends DurableObject {
         return {clear:() => clearTimeout(timer)};
       },
     };
-    if (this.env.CATALOG_ORIGIN) room.loadNext = (count, game) => fetchNextGame(this.env.CATALOG_ORIGIN, count, game);
+    if (this.env.CATALOG_ORIGIN) room.loadNext = (count, game, selectedId) => fetchNextGame(this.env.CATALOG_ORIGIN, count, game, selectedId);
     room.onCreate();
     this.room = room;
     return room;

@@ -25,7 +25,7 @@ export function registerCatalogUi(server: McpServer) {
             mimeType: "text/html;profile=mcp-app",
             text: await readCatalogHtml(),
             _meta: {
-              ui: { csp: { connectDomains: [], resourceDomains: ["https:"] } },
+              ui: { csp: { connectDomains: [], resourceDomains: ["https:"], redirectDomains: ["https://sidequest-party-dev.melbourneandrew.com"] } },
               "openai/ui": {
                 availableDisplayModes: ["inline", "fullscreen"],
                 preferredDisplayMode: "fullscreen",

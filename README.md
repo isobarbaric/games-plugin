@@ -154,13 +154,13 @@ These parameters paginate game listings returned by our tool. MCP's own `tools/l
 
 `list_games` advertises `ui://sidequest/browse` and Sidequest entrypoints for global navigation and conversation panels. Its default `{}` input opens public listings. The catalog includes an Explore carousel, public search, Editable listings, pagination and game details. Editable listings includes all shared drafts on Sidequest Dev.
 
-The design follows the supplied `games-browse-feed.html` reference. Its fake host sidebar, gameplay, saved games, genre filters, and recently played history are not shipped because those capabilities do not exist in the current model. Thumbnails come from listing metadata; missing or failed images get an explicit placeholder. No demo game art or data is bundled into the production UI.
+The design follows the supplied `games-browse-feed.html` reference. Its fake host sidebar, saved games, genre filters, and recently played history are not shipped because those capabilities do not exist in the current model. Thumbnails come from listing metadata; missing or failed images get an explicit placeholder. No demo game art or data is bundled into the production UI.
 
 Embedded UI calls tools through the MCP Apps host bridge. It respects host theme and safe-area changes. The HTML resource allows HTTPS images but no direct outbound connections; tools remain the data boundary. HTTPS image origins are intentionally unrestricted because listing thumbnails accept any HTTPS URL. The browser loads these images with no referrer; the server never fetches them.
 
 `pnpm dev`, `pnpm build`, and `pnpm test` build the HTML resource first. When editing UI files during development, rerun `pnpm ui:build` and reload the view. Next output tracing includes the generated HTML in the MCP function bundle. `/preview` serves the same UI with a direct, same-origin MCP client only when `CATALOG_PREVIEW=1`; it returns 404 otherwise. Keep that variable unset on hosted deployments. See [local preview](docs/local-preview.md).
 
-No component supplies game execution, rooms, uploads, bookmarks, or play history.
+Choose **Play Game** in the details of a published listing with an attached HTML cartridge. The hosted party opens a fresh room and requests that exact listing from the catalog. For two-player games, invite another player to start.
 
 ## Game file uploads and party selection
 

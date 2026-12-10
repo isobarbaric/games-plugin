@@ -14,7 +14,7 @@ const sdk = fileURLToPath(
 const inviteId = new AsyncLocalStorage();
 class Party extends withParty(Room) {
   loadNext = process.env.CATALOG_ORIGIN
-    ? (count, game) => fetchNextGame(process.env.CATALOG_ORIGIN, count, game)
+    ? (count, game, selectedId) => fetchNextGame(process.env.CATALOG_ORIGIN, count, game, selectedId)
     : undefined;
 
   get publicRoomId() { return inviteId.getStore(); }

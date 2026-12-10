@@ -29,6 +29,10 @@ test('confirmed HTML is private until published and selected by lobby size and c
   expect(await finish()).toEqual(await finish());
   expect(await assets.next(2,null,null)).toBeNull();
   await service.publish({id:game.id,expected_version:2},'owner');
+  expect((await service.get(game.id,null)).cartridge_min_players).toBe(2);
+  expect(await assets.next(2,null,null,game.id)).toMatchObject({id:game.id,html:html.toString()});
+  expect(await assets.next(2,null,null,'00000000-0000-4000-8000-000000000000')).toBeNull();
+  expect(await assets.next(1,null,null,game.id)).toBeNull();
   objects.set(upload.url,Buffer.from('staging overwrite'));
   for (const count of [2,3]) expect(await assets.next(count,null,null)).toMatchObject({id:game.id,html:html.toString()});
   for (const count of [1,4]) expect(await assets.next(count,null,null)).toBeNull();
