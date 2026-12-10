@@ -6,7 +6,11 @@
   "workers_dev": false,
   "preview_urls": false,
   "routes": [{"pattern":"games-dev.melbourneandrew.com","custom_domain":true}],
-  "vars": {"MCP_RESOURCE_URL":"https://games-dev.melbourneandrew.com/api/mcp"},
+  "vars": {
+    "MCP_RESOURCE_URL": "https://games-dev.melbourneandrew.com/api/mcp",
+    "CF_ACCESS_TEAM_DOMAIN": "https://black-meadow-61da.cloudflareaccess.com",
+    "CF_ACCESS_AUD": "41c731d30e7fcdf840ee7461b640d7f0f135a11211ad0d79a4b361b3abab4d51"
+  },
   "alias": {"#catalog-files":"./cloudflare/files.mjs"},
   "rules": [{"type":"Text","globs":["**/*.svg","**/*.html"],"fallthrough":true}],
   "hyperdrive": [{"binding":"HYPERDRIVE","id":"591017fbc89a4372bd9a56b239e298e4"}],
