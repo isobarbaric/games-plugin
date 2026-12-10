@@ -144,3 +144,69 @@ test(
     ]);
   },
 );
+
+test(
+  "HTTP uploads start shared sessions without adding a player",
+  { timeout: 15000 },
+  async (t) => {
+    const url = await startServer(t);
+    const a = await player(url);
+    const b = await player(url, a.room.roomId);
+    const endpoint =
+      url.replace("ws:", "http:") +
+      "/api/parties/" +
+      a.room.roomId.toLowerCase() +
+      "/games";
+    const post = (body, type = "text/html", path = endpoint) =>
+      fetch(path, { method: "POST", headers: { "Content-Type": type }, body });
+    const first = await post("<h1>Round one</h1>");
+    assert.equal(first.status, 201);
+    const receipt = await first.json();
+    const s = await a.take("session");
+    assert.deepEqual(s, await b.take("session"));
+    assert.equal(s.participants.length, 2);
+    assert.equal(s.host, a.room.sessionId);
+    assert.equal(s.game.html, "<h1>Round one</h1>");
+    assert.deepEqual(receipt, {
+      partyId: a.room.roomId,
+      sessionId: s.session,
+      version: s.game.version,
+    });
+
+    const replacement = {
+      expectedSession: s.session,
+      html: "<output>Next round</output>",
+      rules: { target: 7 },
+      name: "Counter",
+    };
+    assert.equal(
+      (await post(JSON.stringify(replacement), "application/json")).status,
+      201,
+    );
+    const next = await a.take("session");
+    assert.equal(next.host, s.host);
+    assert.deepEqual(next.game.rules, replacement.rules);
+    assert.equal(next.game.name, "Counter");
+    assert.equal(
+      (await post(JSON.stringify(replacement), "application/json")).status,
+      409,
+    );
+    assert.equal((await post("  ")).status, 400);
+    assert.equal((await post("x".repeat(96 * 1024 + 1))).status, 413);
+    assert.equal((await post("{", "application/json")).status, 400);
+    assert.equal((await post("hello", "text/plain")).status, 415);
+    assert.equal(
+      (
+        await post(
+          "test",
+          "text/html",
+          endpoint.replace(a.room.roomId.toLowerCase(), "missing"),
+        )
+      ).status,
+      404,
+    );
+    const late = await player(url, a.room.roomId);
+    assert.equal((await late.take("welcome")).session, next.session);
+    await Promise.all([a.room.leave(), b.room.leave(), late.room.leave()]);
+  },
+);

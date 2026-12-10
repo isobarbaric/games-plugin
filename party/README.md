@@ -14,6 +14,21 @@ The party starts with a black screen, member cursors and chat. An invite link gr
 
 Plain HTML opens on everyone's shared screen. Animated and interactive multiplayer games implement the bridge below to keep their changing state in sync. Optional JSON is exposed as `configure.rules` for the cartridge to interpret. A future AI author can produce the same HTML and JSON pair through this versioned session model.
 
+## Upload a game over HTTP
+
+Open a party and copy its ID from `/party/<id>`. From the `party/` directory:
+
+```sh
+PARTY_ID=YOUR_PARTY_ID
+curl --fail-with-body -X POST "http://localhost:4317/api/parties/$PARTY_ID/games" \
+  -H 'Content-Type: text/html' \
+  --data-binary @public/games/snake/1/snake.html
+```
+
+The call requires no sign-in or player connection from the caller. At least one browser must be in the room to host the game. A successful upload returns HTTP 201 with `partyId`, `sessionId`, and `version`. It immediately starts a fresh round for everyone. The current host continues, or the first connected player hosts the first round.
+
+For a title or rules, POST `application/json` with `html`, optional `name`, and optional `rules`. Include `expectedSession` with the previous response's `sessionId` to reject a stale replacement, or set it to `null` to require an empty lobby. Omitting it publishes to the current session. The limits are 96 KiB of HTML and 16 KiB of encoded rules.
+
 ## Cartridge bridge
 
 Cartridges run in a scripts-only sandboxed iframe. The shell and cartridge exchange `postMessage` objects with `bridge: "sidequest/1"` and a `type`. Inside an embedded cartridge, send to `parent` using the parent origin from `document.referrer`. Accept messages from that parent window and origin. At top level, the Snake cartridge runs its own solo loop.

@@ -2,7 +2,7 @@ import express from "express";
 import { networkInterfaces } from "node:os";
 import { createHash, randomBytes, randomUUID } from "node:crypto";
 import { fileURLToPath } from "node:url";
-import { Room, Server } from "@colyseus/core";
+import { matchMaker, Room, Server } from "@colyseus/core";
 import { WebSocketTransport } from "@colyseus/ws-transport";
 
 const publicDir = fileURLToPath(new URL("./public/", import.meta.url));
@@ -75,39 +75,8 @@ class Party extends Room {
         this.lastHostPulse = Date.now();
     });
     this.onMessage("cartridge", (client, choice) => {
-      const fail = (msg) => client.send("notice", msg);
-      if (choice?.expectedSession !== this.session)
-        return fail("The session changed. Choose the file again.");
-      if (
-        typeof choice.html !== "string" ||
-        !choice.html.trim() ||
-        Buffer.byteLength(choice.html) > 96 * 1024
-      )
-        return fail("Choose an HTML file of up to 96 KiB.");
-      const rules = choice.rules ?? null;
-      const encodedRules = JSON.stringify(rules);
-      if (Buffer.byteLength(encodedRules) > 16 * 1024)
-        return fail("Rules must fit within 16 KiB.");
-      const hash = createHash("sha256")
-        .update(JSON.stringify([choice.html, rules]))
-        .digest("hex");
-      this.game = {
-        id: hash,
-        version: hash.slice(0, 12),
-        url: "cartridge:" + hash,
-        html: choice.html,
-        rules,
-        name: cleanText(choice.name, 48) || "Uploaded game",
-      };
-      this.host = client.sessionId;
-      this.epoch++;
-      for (const p of this.people.values()) p.ready = false;
-      this.startSession();
-      this.addMessage({
-        system: true,
-        body:
-          this.people.get(client.sessionId).name + " shared " + this.game.name,
-      });
+      const result = this.publishGame(choice, client.sessionId);
+      if (result.error) client.send("notice", result.error);
     });
     this.onMessage("start", (client, gameId) => {
       if (
@@ -155,6 +124,54 @@ class Party extends Room {
         status: this.status,
       });
     });
+  }
+
+  publishGame(choice, uploaderId) {
+    if (choice?.expectedSession !== this.session)
+      return {
+        status: 409,
+        error: "The session changed. Choose the file again.",
+      };
+    if (typeof choice.html !== "string" || !choice.html.trim())
+      return { status: 400, error: "Supply a nonempty HTML document." };
+    if (Buffer.byteLength(choice.html) > 96 * 1024)
+      return { status: 413, error: "HTML must fit within 96 KiB." };
+    const rules = choice.rules ?? null;
+    if (Buffer.byteLength(JSON.stringify(rules)) > 16 * 1024)
+      return { status: 413, error: "Rules must fit within 16 KiB." };
+    const host = uploaderId ?? this.host ?? this.people.keys().next().value;
+    if (!this.people.has(host))
+      return {
+        status: 409,
+        error: "Open the party in a browser before uploading.",
+      };
+
+    const hash = createHash("sha256")
+      .update(JSON.stringify([choice.html, rules]))
+      .digest("hex");
+    this.game = {
+      id: hash,
+      version: hash.slice(0, 12),
+      url: "cartridge:" + hash,
+      html: choice.html,
+      rules,
+      name: cleanText(choice.name, 48) || "Uploaded game",
+    };
+    this.host = host;
+    this.epoch++;
+    for (const p of this.people.values()) p.ready = false;
+    this.startSession();
+    const author = uploaderId ? this.people.get(uploaderId).name : "API";
+    this.addMessage({
+      system: true,
+      body: author + " shared " + this.game.name,
+    });
+    return {
+      status: 201,
+      partyId: this.roomId,
+      sessionId: this.session,
+      version: this.game.version,
+    };
   }
 
   startSession() {
@@ -244,6 +261,53 @@ const server = new Server({
   transport,
   greet: false,
   express(app) {
+    const uploadPath = "/api/parties/:partyId/games";
+    app.post(
+      uploadPath,
+      express.text({ type: "text/html", limit: "96kb" }),
+      express.json({ limit: "700kb" }),
+      (req, res) => {
+        const party = matchMaker.getLocalRoomById(
+          req.params.partyId.toUpperCase(),
+        );
+        if (!(party instanceof Party))
+          return res.status(404).json({ error: "Party not found." });
+
+        let choice;
+        if (req.is("text/html")) choice = { html: req.body };
+        else if (req.is("application/json")) choice = req.body;
+        else
+          return res
+            .status(415)
+            .json({ error: "Use text/html or application/json." });
+        if (!choice || Array.isArray(choice) || typeof choice !== "object")
+          return res
+            .status(400)
+            .json({
+              error: "Supply an HTML document or a JSON object with html.",
+            });
+
+        // External publishers can guard a replacement with the previous session ID.
+        const result = party.publishGame({
+          expectedSession: party.session,
+          ...choice,
+        });
+        const { status, ...body } = result;
+        res.status(status).json(body);
+      },
+      (err, _req, res, next) => {
+        if (err.status >= 400 && err.status < 500)
+          return res
+            .status(err.status)
+            .json({
+              error:
+                err.status === 413
+                  ? "Upload too large."
+                  : "Invalid request body.",
+            });
+        next(err);
+      },
+    );
     app.get(/^\/party\/[a-f0-9]{8}\/?$/i, (_req, res) => {
       res.sendFile("index.html", { root: publicDir });
     });
