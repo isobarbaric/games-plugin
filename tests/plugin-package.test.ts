@@ -4,14 +4,19 @@ import { buildPluginArchive } from '../scripts/plugin/archive';
 import { validateEndpoint } from '../scripts/plugin/contract';
 import { verifyCatalog } from '../scripts/plugin/connection';
 
-test('private archive contains only manifest, connection and workflow', async () => {
+test('private archive contains only manifest, icons, connection and workflow', async () => {
   const archive = await buildPluginArchive(new URL('https://catalog.example/api/mcp'));
   const files = unzipSync(archive);
   expect(Object.keys(files).sort()).toEqual([
+    'games-catalog/assets/games-dark.svg', 'games-catalog/assets/games.svg',
     'games-catalog/mcp.json', 'games-catalog/plugin.json', 'games-catalog/skills/manage-game-listings/SKILL.md',
   ]);
   const manifest = JSON.parse(strFromU8(files['games-catalog/plugin.json']));
   expect(manifest.extensions['com.openai'].interface.displayName).toBe('Games Catalog');
+  const ui = manifest.extensions['com.openai'].interface;
+  for (const path of [ui.logo, ui.logoDark, ui.composerIcon, ui.composerIconDark]) {
+    expect(strFromU8(files['games-catalog/' + path.slice(2)])).toContain('<svg');
+  }
   const connection = JSON.parse(strFromU8(files['games-catalog/mcp.json']));
   expect(connection.mcpServers['games-catalog']).toEqual({ type: 'streamable-http', url: 'https://catalog.example/api/mcp' });
 });
