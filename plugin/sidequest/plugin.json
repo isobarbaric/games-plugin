@@ -9,8 +9,8 @@
       "interface": {
         "logo": "./assets/sidequest.svg",
         "logoDark": "./assets/sidequest-dark.svg",
-        "composerIcon": "./assets/sidequest.svg",
-        "composerIconDark": "./assets/sidequest-dark.svg",
+        "composerIcon": "./assets/sidequest-outline-black.svg",
+        "composerIconDark": "./assets/sidequest-outline-white.svg",
         "displayName": "Sidequest",
         "shortDescription": "Create and play games",
         "longDescription": "Create a self-contained HTML game, browse the Sidequest catalog, or start a shared round in a Sidequest party. Anyone can edit shared listings, attach game files, and publish or unpublish games on Sidequest Dev.",

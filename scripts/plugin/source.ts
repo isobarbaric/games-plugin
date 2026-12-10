@@ -12,7 +12,7 @@ const manifestSchema = z.object({
     displayName: z.string().min(1).max(30), shortDescription: z.string().min(1).max(30),
     longDescription: z.string().min(1).max(4000), category: z.literal('Entertainment'),
     logo: z.literal('./assets/sidequest.svg'), logoDark: z.literal('./assets/sidequest-dark.svg'),
-    composerIcon: z.literal('./assets/sidequest.svg'), composerIconDark: z.literal('./assets/sidequest-dark.svg'),
+    composerIcon: z.literal('./assets/sidequest-outline-black.svg'), composerIconDark: z.literal('./assets/sidequest-outline-white.svg'),
     capabilities: z.array(z.string()), defaultPrompt: z.array(z.string().min(1).max(128)).max(3),
   }).strict() }).strict() }).strict(),
 }).strict();
@@ -35,7 +35,9 @@ export async function readPluginSource() {
   }
   const lightIcon = await readFile(new URL(manifest.extensions['com.openai'].interface.logo, sourceRoot));
   const darkIcon = await readFile(new URL(manifest.extensions['com.openai'].interface.logoDark, sourceRoot));
+  const composerIcon = await readFile(new URL(manifest.extensions['com.openai'].interface.composerIcon, sourceRoot));
+  const composerIconDark = await readFile(new URL(manifest.extensions['com.openai'].interface.composerIconDark, sourceRoot));
   const createInterface = await readFile(new URL('skills/create-game/agents/openai.yaml', sourceRoot));
   const playInterface = await readFile(new URL('skills/play-games/agents/openai.yaml', sourceRoot));
-  return { manifest, playGames, createInterface, playInterface, lightIcon, darkIcon, createGame, exampleGame };
+  return { manifest, playGames, createInterface, playInterface, lightIcon, darkIcon, composerIcon, composerIconDark, createGame, exampleGame };
 }
