@@ -3,14 +3,14 @@ import { z } from 'zod';
 import type { ListingService } from './service';
 import { createSchema, updateSchema, transitionSchema, listSchema } from './listing-input';
 import { toolResult } from './mcp-result';
-import { catalogUiMeta, registerCatalogUi } from './catalog-ui';
+import { catalogIcons, catalogUiMeta, registerCatalogUi } from './catalog-ui';
 
 export function createCatalogHandler(service: ListingService, owner: string | null, resourceUrl: string) {
   return createMcpHandler(server => {
     registerCatalogUi(server);
     const read = { readOnlyHint: true, destructiveHint: false, idempotentHint: true, openWorldHint: false };
     const write = { readOnlyHint: false, destructiveHint: false, idempotentHint: true, openWorldHint: false };
-    server.registerTool('list_game_listings', { title: 'Games', _meta: catalogUiMeta, description: 'Browse published listings, or your own listings with owned_only. Search either using query.', inputSchema: listSchema, annotations: read },
+    server.registerTool('list_game_listings', { title: 'Games', icons: catalogIcons, _meta: catalogUiMeta, description: 'Browse published listings, or your own listings with owned_only. Search either using query.', inputSchema: listSchema, annotations: read },
       input => toolResult(() => service.list(input, owner), resourceUrl));
     server.registerTool('get_game_listing', { description: 'Read a published listing or one you own.', inputSchema: z.object({ id: z.uuid() }).strict(), annotations: read },
       input => toolResult(() => service.get(input.id, owner), resourceUrl));

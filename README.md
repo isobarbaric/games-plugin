@@ -1,4 +1,14 @@
-# Games
+# Games plugin
+
+The catalog, ChatGPT plugin package, and multiplayer party server share this repository. Each has its own entry point.
+
+| Component | Location | Purpose |
+| --- | --- | --- |
+| Games Catalog | Repository root | Next.js MCP backend and Postgres migrations, configured for Vercel deployment from the root. |
+| ChatGPT plugin | [plugin/](plugin/README.md) | Plugin manifest, skill, and packaging instructions for the catalog. |
+| Party server | [party/](party/README.md) | Standalone Node and Cloudflare runtime for shared HTML games, chat, and cursors. |
+
+## Games Catalog backend
 
 Six game-listing MCP tools backed by Postgres, with a private plugin and an interactive Browse/Feed UI. The UI uses the existing tools for search, numbered pages, and game details. Vercel hosting, a hosted database, creator sign-in, and gameplay remain unconfigured.
 

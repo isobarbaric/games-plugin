@@ -34,6 +34,8 @@ test('catalog advertises sidebar and conversation entrypoints and serves a self-
   const tools = await rpc(null, 'tools/list', {});
   const list = tools.result.tools.find((tool: { name: string }) => tool.name === 'list_game_listings');
   expect(list.title).toBe('Games');
+  expect(list.icons.map((icon: { theme: string }) => icon.theme)).toEqual(['light', 'dark']);
+  expect(list.icons[0].src).toMatch(/^data:image\/svg\+xml;base64,/);
   expect(list._meta['openai/ui'].entrypoints).toEqual([{ type: 'global' }, { type: 'thread' }]);
   const resource = await rpc(null, 'resources/read', { uri: list._meta.ui.resourceUri });
   expect(resource.result.contents[0].mimeType).toBe('text/html;profile=mcp-app');

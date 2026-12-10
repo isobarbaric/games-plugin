@@ -64,3 +64,7 @@ The user requested keeping the release at `0.1.0`; plugin, embedded App, and pre
 ## Public-only UI follow-up
 
 Removed My Games and account-related UI copy. UI list calls always use public discovery; an owned-listing invocation from chat refreshes the public catalog instead. Existing backend authentication is unchanged. Browser reload confirmed public listings render without ownership controls. `pnpm typecheck`, `pnpm test` (20 tests), `pnpm build`, and code-contracts passed. Contracts used `origin/main` at `79a491d` (19 changed source files, zero diagnostics) before fetching subsequent upstream work.
+
+## Sidebar icon fix
+
+The package logos were installed, but the MCP navigation tool had no icons. Added light/dark SVG data URIs to `list_game_listings.icons`, using the packaged assets, and included those assets in Next output tracing. Live loopback MCP discovery confirms both icon variants. Typecheck, 20 tests, production build, and code-contracts pass. Visual confirmation inside Codex remains unavailable because computer control of Codex is blocked.

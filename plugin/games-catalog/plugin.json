@@ -7,6 +7,10 @@
   "extensions": {
     "com.openai": {
       "interface": {
+        "logo": "./assets/games.svg",
+        "logoDark": "./assets/games-dark.svg",
+        "composerIcon": "./assets/games.svg",
+        "composerIconDark": "./assets/games-dark.svg",
         "displayName": "Games",
         "shortDescription": "Discover and list games",
         "longDescription": "Browse games in a grid or scrolling feed, search listings, and view game details. When creator authentication is configured, manage your own listings through chat. Listing publication does not deploy game code. Gameplay and rooms are not available yet.",
