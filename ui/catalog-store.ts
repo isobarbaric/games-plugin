@@ -113,11 +113,14 @@ export class CatalogStore {
   }
   async openDetails(id: string) {
     const request = ++this.detailId;
-    this.update({ selected: null, detailLoading: true, detailError: null });
+    const cached = this.snapshot.data?.listings.find(game => game.id === id)
+      ?? this.snapshot.exploreListings?.find(game => game.id === id) ?? null;
+    this.update({ selected: cached, detailLoading: true, detailError: null });
     try {
       const selected = listingSchema.parse(
         readToolData(await this.call("get_game", { id })),
       );
+      if (selected.id !== id) throw new Error("Unexpected game details");
       if (request === this.detailId)
         this.update({ selected, detailLoading: false });
     } catch {
