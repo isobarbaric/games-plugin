@@ -1,7 +1,7 @@
 import { readFile } from "node:fs/promises";
 import { join } from "node:path";
 import type { McpServer } from "@modelcontextprotocol/server";
-export const catalogUiUri = "ui://games-catalog/browse-v2";
+export const catalogUiUri = "ui://games-catalog/browse-v3";
 export const catalogUiMeta = {
   ui: { resourceUri: catalogUiUri },
   "openai/ui": { entrypoints: [{ type: "global" }, { type: "thread" }] },

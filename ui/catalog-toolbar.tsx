@@ -14,12 +14,6 @@ export function CatalogToolbar({ request, onSearch }: CatalogToolbarProps) {
       page: 1,
     });
   }
-  function all() {
-    onSearch({ ...request, owned_only: false, page: 1 });
-  }
-  function owned() {
-    onSearch({ ...request, owned_only: true, page: 1 });
-  }
   return (
     <>
       <div className="top">
@@ -39,14 +33,7 @@ export function CatalogToolbar({ request, onSearch }: CatalogToolbarProps) {
           </button>
         </form>
       </div>
-      <div className="filters" aria-label="Listing ownership">
-        <button aria-pressed={!request.owned_only} onClick={all}>
-          All Games
-        </button>
-        <button aria-pressed={!!request.owned_only} onClick={owned}>
-          My Games
-        </button>
-      </div>
+
     </>
   );
 }

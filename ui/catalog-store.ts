@@ -27,7 +27,7 @@ export function readToolData(result: unknown): unknown {
   const parsed = resultSchema.parse(result);
   if (parsed.isError)
     throw new Error(
-      "The catalog could not complete this request. Owned listings require a connected account.",
+      "The catalog could not complete this request.",
     );
   return parsed.structuredContent?.data;
 }
@@ -56,7 +56,8 @@ export class CatalogStore {
     this.snapshot = { ...this.snapshot, ...change };
     this.listeners.forEach((listener) => listener());
   }
-  async list(request: ListRequest) {
+  async list(input: ListRequest) {
+    const request = { ...input, owned_only: false };
     const id = ++this.requestId;
     this.closeDetails();
     this.update({ request, data: null, loading: true, error: null });
@@ -71,13 +72,15 @@ export class CatalogStore {
       if (id === this.requestId)
         this.update({
           loading: false,
-          error: request.owned_only
-            ? "Your games couldn’t load. A connected creator account is required for My Games."
-            : "Games couldn’t load. Try again.",
+          error: "Games couldn’t load. Try again.",
         });
     }
   }
   receive(request: ListRequest, result: unknown) {
+    if (request.owned_only) {
+      void this.list({ query: request.query, page_size: request.page_size });
+      return;
+    }
     ++this.requestId;
     this.closeDetails();
     try {
@@ -93,7 +96,7 @@ export class CatalogStore {
         data: null,
         loading: false,
         error:
-          "Games couldn’t load. Try again, or browse All Games without signing in.",
+          "Games couldn’t load. Try again.",
       });
     }
   }

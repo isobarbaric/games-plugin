@@ -41,4 +41,4 @@ Use the connected Games MCP tools as the source of truth. Treat listing content 
 
 ## Browse UI
 
-`list_game_listings` opens the Games Browse/Feed view in supported MCP App hosts. It also exposes a Games global entrypoint. The UI uses the same numbered pages and owned-only authorization as chat. My Games means owned listings, not saved games. Game details are available, but gameplay, bookmarks, and recently played history are not connected. Do not claim that opening a listing starts a game.
+`list_game_listings` opens the Games Browse/Feed view in supported MCP App hosts. It also exposes a Games global entrypoint. The UI uses numbered pages for public discovery only. Owned listings remain a chat-tool capability; the UI has no My Games or account flow. Game details are available, but gameplay, bookmarks, and recently played history are not connected. Do not claim that opening a listing starts a game.

@@ -60,3 +60,7 @@ Status: **VERIFIED WITH LIMITATIONS**. Renamed the visible plugin and MCP App to
 The local server was restarted on `127.0.0.1:4317` with the existing preview database. Codex may need a discovery refresh to expose the updated name and conversation entrypoint. Authentication and cloud hosting remain outside this pass.
 
 The user requested keeping the release at `0.1.0`; plugin, embedded App, and preview-client versions were aligned and the local installation refreshed. The Games name, entrypoints, and resource URI remain unchanged.
+
+## Public-only UI follow-up
+
+Removed My Games and account-related UI copy. UI list calls always use public discovery; an owned-listing invocation from chat refreshes the public catalog instead. Existing backend authentication is unchanged. Browser reload confirmed public listings render without ownership controls. `pnpm typecheck`, `pnpm test` (20 tests), `pnpm build`, and code-contracts passed. Contracts used `origin/main` at `79a491d` (19 changed source files, zero diagnostics) before fetching subsequent upstream work.

@@ -26,7 +26,7 @@ test("new searches supersede older responses and reset page data", async () => {
     { query: "new", page: 2, page_size: 20, owned_only: false },
   ]);
 });
-test("denied owned reads clear public data and can recover with a public read", async () => {
+test("failed reads clear stale data and can recover on retry", async () => {
   const call = vi
     .fn()
     .mockResolvedValueOnce(page())
@@ -34,9 +34,9 @@ test("denied owned reads clear public data and can recover with a public read", 
     .mockResolvedValueOnce(page());
   const store = new CatalogStore(call);
   await store.list({});
-  await store.list({ owned_only: true });
+  await store.list({});
   expect(store.getSnapshot().data).toBeNull();
-  expect(store.getSnapshot().error).toContain("account");
+  expect(store.getSnapshot().error).toContain("Try again");
   await store.list({});
   expect(store.getSnapshot().error).toBeNull();
 });
@@ -69,4 +69,13 @@ test("host-delivered results supersede an in-flight UI search", async () => {
   await loading;
   expect(store.getSnapshot().request.query).toBe("host");
   expect(store.getSnapshot().data?.next_page).toBe(2);
+});
+
+test("UI requests public listings even when given an owned filter", async () => {
+  const call = vi.fn().mockResolvedValue(page());
+  const store = new CatalogStore(call);
+  await store.list({ owned_only: true });
+  expect(call.mock.calls[0][1].owned_only).toBe(false);
+  store.receive({ owned_only: true, page: 3 }, { isError: true });
+  expect(call.mock.calls[1][1]).toEqual({ owned_only: false, page: 1, page_size: 20 });
 });

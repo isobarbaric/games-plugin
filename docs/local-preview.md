@@ -35,7 +35,7 @@ pnpm build
 pnpm exec next start --hostname 127.0.0.1 --port 4317
 ```
 
-This cluster uses local trust authentication and binds only loopback. Do not expose it or reuse its settings for deployment. The preview browser client is anonymous; My Games and writes remain protected.
+This cluster uses local trust authentication and binds only loopback. Do not expose it or reuse its settings for deployment. The preview browser client is anonymous; the UI only browses public listings. Existing private tools still require authentication.
 
 ## Refresh the installed plugin
 

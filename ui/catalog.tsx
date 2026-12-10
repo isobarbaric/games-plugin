@@ -51,7 +51,7 @@ export function Catalog({ store }: CatalogProps) {
         </button>
       </nav>
       <div className="section-heading">
-        <h2>{state.request.owned_only ? "My Games" : "Browse Games"}</h2>
+        <h2>Browse Games</h2>
         <span className="meta">
           {state.data?.listings.length ?? 0} on this page
         </span>
