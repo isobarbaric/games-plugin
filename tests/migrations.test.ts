@@ -29,4 +29,3 @@ test('an interrupted initial migration rolls back and can be retried', async () 
     expect((await isolatedDatabase.query('SELECT * FROM schema_migrations')).rows).toHaveLength(1);
   } finally { await isolated.close(); }
 });
-

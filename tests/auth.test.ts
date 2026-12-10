@@ -28,4 +28,3 @@ test('expired and differently signed tokens are rejected', async () => {
     .setAudience(config.audience).setIssuedAt(1).setExpirationTime(2).sign(privateKey);
   await expect(authenticate(new Request('https://catalog.example', { headers: { Authorization: `Bearer ${alreadyExpired}` } }), config)).rejects.toThrow();
 });
-

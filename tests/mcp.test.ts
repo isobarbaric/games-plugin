@@ -29,4 +29,3 @@ test('HTTP MCP discovers exactly six tools and validates tool calls', async () =
   const invalid = await rpc('mcp-owner', 'tools/call', { name: 'create_game_listing', arguments: { ...draft(), play_mode: 'unknown' } });
   expect(invalid.result?.isError || invalid.error).toBeTruthy();
 });
-
