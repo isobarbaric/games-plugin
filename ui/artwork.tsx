@@ -1,30 +1,37 @@
 import { useState } from "react";
+import forest from "./covers/forest.png?inline";
+import track from "./covers/track.png?inline";
+import night from "./covers/night.png?inline";
+
+import letterpress from "./covers/letterpress.png?inline";
+import cloudstep from "./covers/cloudstep.png?inline";
+import regatta from "./covers/regatta.png?inline";
+
+const covers = [forest, track, night, letterpress, cloudstep, regatta];
+
+function coverFor(title: string) {
+  let hash = 0;
+  for (const character of title) {
+    hash = (Math.imul(hash, 31) + character.charCodeAt(0)) >>> 0;
+  }
+  return covers[hash % covers.length];
+}
+
 interface ArtworkProps {
   url: string | null;
   title: string;
 }
+
 export function Artwork({ url, title }: ArtworkProps) {
-  const [failed, setFailed] = useState<boolean>(false);
-  function handleError() {
-    setFailed(true);
-  }
-  if (url && !failed)
-    return (
-      <img
-        className="art"
-        src={url}
-        alt=""
-        onError={handleError}
-        referrerPolicy="no-referrer"
-      />
-    );
+  const [failedUrl, setFailedUrl] = useState<string | null>(null);
+  const useThumbnail = Boolean(url && url !== failedUrl);
   return (
-    <div className="art placeholder" aria-label={`No artwork for ${title}`}>
-      <svg viewBox="0 0 120 80" aria-hidden="true">
-        <path d="M32 20h56l16 42-10 7-22-17H48L26 69l-10-7z" />
-        <path d="M39 29v18m-9-9h18m29-5h1m10 10h1" />
-      </svg>
-      <span>Artwork coming soon</span>
-    </div>
+    <img
+      className={useThumbnail ? "art" : "art pixel-cover"}
+      src={useThumbnail && url ? url : coverFor(title)}
+      alt=""
+      onError={useThumbnail ? () => setFailedUrl(url) : undefined}
+      referrerPolicy="no-referrer"
+    />
   );
 }

@@ -71,11 +71,16 @@ test("host-delivered results supersede an in-flight UI search", async () => {
   expect(store.getSnapshot().data?.next_page).toBe(2);
 });
 
-test("UI requests public listings even when given an owned filter", async () => {
-  const call = vi.fn().mockResolvedValue(page());
+test("owner filtering survives sign-in and ordinary errors keep retry available", async () => {
+  const signIn = 'https://games.example/creator/sign-in';
+  const call = vi.fn().mockResolvedValueOnce({isError:true,_meta:{'games/sign-in':signIn}}).mockResolvedValueOnce(page());
   const store = new CatalogStore(call);
-  await store.list({ owned_only: true });
-  expect(call.mock.calls[0][1].owned_only).toBe(false);
-  store.receive({ owned_only: true, page: 3 }, { isError: true });
-  expect(call.mock.calls[1][1]).toEqual({ owned_only: false, page: 1, page_size: 20 });
+  await store.list({owned_only:true});
+  expect(store.getSnapshot().signInUrl).toBe(signIn);
+  await store.list({owned_only:true});
+  expect(call.mock.calls[1][1].owned_only).toBe(true);
+  expect(store.getSnapshot().signInUrl).toBeNull();
+  store.receive({owned_only:true},{isError:true});
+  expect(store.getSnapshot().signInUrl).toBeNull();
+  expect(store.getSnapshot().error).toContain("Try again");
 });

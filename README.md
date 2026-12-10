@@ -10,7 +10,7 @@ The catalog, ChatGPT plugin package, and multiplayer party server share this rep
 
 ## Games Catalog backend
 
-Six game-listing MCP tools backed by Postgres, with a private plugin and an interactive Browse/Feed UI. The UI uses the existing tools for search, numbered pages, and game details. Vercel hosting, a hosted database, creator sign-in, and gameplay remain unconfigured.
+Eight catalog and upload tools backed by Postgres, with a private plugin and a carousel for discovery. The UI uses the existing tools for search, numbered pages, and game details. Vercel hosting, a hosted database, creator sign-in, and gameplay remain unconfigured.
 
 Start with [local preview setup](docs/local-preview.md), [plugin packaging](plugin/README.md), or the [verification record](VERIFICATION.md).
 
@@ -147,7 +147,7 @@ These parameters paginate game listings returned by our tool. MCP's own `tools/l
 
 ## Browse UI
 
-`list_games` advertises `ui://games-catalog/browse-v4` and Games entrypoints for global navigation and conversation panels. Its default `{}` input opens public listings. The UI supports Browse and Feed layouts, public search, previous/next pages, and a details dialog. Filters reset to page 1; rapid requests cannot overwrite newer results. The UI is public-catalog-only for now; My Games and account flows are deferred. Existing backend ownership checks remain unchanged.
+`list_games` advertises `ui://games-catalog/browse-v5` and Games entrypoints for global navigation and conversation panels. Its default `{}` input opens public listings. The catalog includes an Explore carousel, public search, My Games, pagination and game details. My Games uses the connected creator identity or offers Cloudflare Access sign-in.
 
 The design follows the supplied `games-browse-feed.html` reference. Its fake host sidebar, gameplay, saved games, genre filters, and recently played history are not shipped because those capabilities do not exist in the current model. Thumbnails come from listing metadata; missing or failed images get an explicit placeholder. No demo game art or data is bundled into the production UI.
 
@@ -164,3 +164,9 @@ Run the catalog migrations, then configure a private Cloudflare R2 bucket using 
 A signed-in creator calls prepare_game_upload with game_id, sha256 (hex), and an asset. Both roles require content_type and size_bytes. Cartridges also require min_players and max_players. PUT the original bytes to the returned URL using the supplied headers within 15 minutes. Call complete_game_upload with game_id, upload_id and expected_version. Each completion returns the new listing version. Upload and attach each asset before publishing a new listing. Existing published listings remain browsable without a cartridge.
 
 The party server uses the public catalog selection endpoint to retrieve a published, compatible cartridge as JSON. HTML executes only in the party's existing sandboxed frame. The thumbnail endpoint serves the active image of a published listing. See party/README.md for room configuration.
+
+### Creator sign-in with Cloudflare Access
+
+On the catalog's proxied HTTPS hostname, create a self-hosted Access application covering `/creator/*`. Choose the identity providers and Allow policy for your creators. Set `CF_ACCESS_TEAM_DOMAIN` to the team origin (for example `https://your-team.cloudflareaccess.com`, without a trailing slash) and `CF_ACCESS_AUD` to the application's audience tag. If the protected hostname differs from the public MCP hostname, set `CREATOR_PORTAL_ORIGIN` to its HTTPS origin. Both hostnames must serve the same catalog and database.
+
+Choose **My Games → Sign in with Cloudflare Access**. Access returns you to the protected catalog with My Games selected. Browser requests use the signed application assertion on the protected route. The embedded app opens the creator catalog in a separate browser context. Existing OAuth clients continue to use the public MCP endpoint. Ownership uses the verified issuer and subject, so changing identity providers requires explicit account linking to transfer existing listings.

@@ -1,6 +1,6 @@
 # Games plugin
 
-This is the private plugin's source package, built on the existing Games HTTP MCP server. It includes a manifest and a conversational workflow for the eight game-listing tools. The server supplies the Browse/Feed MCP App, exposed from the Games entrypoint and catalog tool results. Packaging does not deploy the server, create a database, or implement sign-in.
+This is the private plugin's source package, built on the existing Games HTTP MCP server. It includes a manifest and a conversational workflow for the eight game-listing tools. The server supplies the Games carousel MCP App, exposed from the Games entrypoint and catalog tool results. Packaging does not deploy the server, create a database, or implement sign-in.
 
 ## Local Codex preview
 
