@@ -148,7 +148,7 @@ These parameters paginate game listings returned by our tool. MCP's own `tools/l
 
 ## Browse UI
 
-`list_games` advertises `ui://sidequest/browse-v6` and Sidequest entrypoints for global navigation and conversation panels. Its default `{}` input opens public listings. The catalog includes an Explore carousel, public search, My Games, pagination and game details. My Games uses the connected creator identity or offers Cloudflare Access sign-in.
+`list_games` advertises `ui://sidequest/browse` and Sidequest entrypoints for global navigation and conversation panels. Its default `{}` input opens public listings. The catalog includes an Explore carousel, public search, My Games, pagination and game details. My Games uses the connected creator identity or offers Cloudflare Access sign-in.
 
 The design follows the supplied `games-browse-feed.html` reference. Its fake host sidebar, gameplay, saved games, genre filters, and recently played history are not shipped because those capabilities do not exist in the current model. Thumbnails come from listing metadata; missing or failed images get an explicit placeholder. No demo game art or data is bundled into the production UI.
 

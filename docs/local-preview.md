@@ -48,7 +48,7 @@ codex plugin add sidequest@sidequest-preview --json
 codex plugin list --marketplace sidequest-preview --json
 ```
 
-Open Sidequest from Codex’s plugin navigation, or ask Sidequest to find a game. Codex may need a reload or a new chat to discover updated tools and entrypoints. Server/UI code is served by the running checkout; after changes rebuild/restart it. Version the UI resource URI when shipping changes to avoid stale host resource caches.
+Open Sidequest from Codex’s plugin navigation, or ask Sidequest to find a game. Codex may need a reload or a new chat to discover updated tools and entrypoints. Server/UI code is served by the running checkout; after changes rebuild/restart it. Keep the directory URI stable at `ui://sidequest/browse` across UI changes.
 
 The sidebar app is named **Sidequest**. Its `list_games` tool declares both global and thread entrypoints: it can open from the main sidebar or beside a conversation. Use [Open Sidequest in Codex](codex://plugins/sidequest@sidequest-preview/app/list_games?path=%2F) to target that app directly. The `/preview` URL opens a standalone browser preview; it does not add or open the sidebar plugin. The entrypoint and deep-link formats are documented in the [MCP Extensions specification](https://github.com/openai/mcp-extensions/blob/main/docs/spec.md#mcp-app-entrypoints).
 

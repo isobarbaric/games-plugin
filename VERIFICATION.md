@@ -40,7 +40,7 @@ Tool revision: `4ec04f7853957c456198d8debafedbc057bc98c0`. Existing local tool R
 
 ## Reproduce
 
-See [local preview](docs/local-preview.md) for database/server startup and plugin refresh. Run `pnpm test`, `pnpm typecheck`, and `pnpm build` after changes. Rebuild the UI resource after UI edits; increment its URI on later shipped UI revisions so hosts do not reuse stale HTML.
+See [local preview](docs/local-preview.md) for database/server startup and plugin refresh. Run `pnpm test`, `pnpm typecheck`, and `pnpm build` after changes. Rebuild the UI resource after edits and verify the updated directory at `ui://sidequest/browse`.
 
 ## Local plugin follow-up — December 10, 2026
 
