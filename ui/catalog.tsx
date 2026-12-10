@@ -1,4 +1,4 @@
-import { useSyncExternalStore } from "react";
+import { useState, useSyncExternalStore } from "react";
 import { CatalogStore, type CatalogSnapshot } from "./catalog-store";
 import { CatalogEmpty } from "./catalog-empty";
 import { CatalogFilters, CatalogToolbar } from "./catalog-toolbar";
@@ -13,6 +13,25 @@ export function Catalog({ store }: CatalogProps) {
     store.subscribe,
     store.getSnapshot,
   );
+  const [partyUrl, setPartyUrl] = useState<string | null>(null);
+  function play(url: string) {
+    if (window.parent === window) {
+      store.openLink(url);
+      return;
+    }
+    store.closeDetails();
+    setPartyUrl(url);
+  }
+  if (partyUrl) {
+    return (
+      <main className="party-view">
+        <nav aria-label="Game navigation">
+          <button onClick={() => setPartyUrl(null)}>← Back to games</button>
+        </nav>
+        <iframe title="Sidequest Party" src={partyUrl} allow="clipboard-write" />
+      </main>
+    );
+  }
   function search(request: typeof state.request) {
     void store.list(request);
   }
@@ -82,7 +101,7 @@ export function Catalog({ store }: CatalogProps) {
         </>
       )}
       {(state.selected || state.detailLoading || state.detailError) && (
-        <GameDetails openLink={store.openLink} state={state} onClose={store.closeDetails} />
+        <GameDetails onPlay={play} state={state} onClose={store.closeDetails} />
       )}
     </main>
   );
