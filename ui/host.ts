@@ -13,7 +13,7 @@ function applyContext(context: Partial<McpUiHostContext>) {
 }
 export async function connectHost(render: (store: CatalogStore) => void) {
   const app = new App(
-    { name: "Games Catalog", version: "0.2.0" },
+    { name: "Games", version: "0.1.0" },
     { availableDisplayModes: ["inline", "fullscreen"] },
   );
   const store = new CatalogStore((name, args) =>

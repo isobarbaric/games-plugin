@@ -1,13 +1,13 @@
 {
   "$schema": "https://agent-plugins.org/schemas/1.0.0/plugin.schema.json",
   "name": "games-catalog",
-  "version": "0.2.0",
-  "description": "Discover games and manage their marketplace listings through the Games Catalog MCP server.",
+  "version": "0.1.0",
+  "description": "Discover games and manage their marketplace listings.",
   "repository": "https://github.com/isobarbaric/games-plugin",
   "extensions": {
     "com.openai": {
       "interface": {
-        "displayName": "Games Catalog",
+        "displayName": "Games",
         "shortDescription": "Discover and list games",
         "longDescription": "Browse games in a grid or scrolling feed, search listings, and view game details. When creator authentication is configured, manage your own listings through chat. Listing publication does not deploy game code. Gameplay and rooms are not available yet.",
         "category": "Entertainment",

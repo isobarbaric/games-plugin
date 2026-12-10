@@ -75,7 +75,7 @@ export function Catalog({ store }: CatalogProps) {
       {state.data?.listings.length === 0 && (
         <div className="empty">
           <h3>No games found</h3>
-          <p>Try a different search or browse All Games.</p>
+          <p>Try a different search, or clear the search field and submit again.</p>
         </div>
       )}
       {state.data && (

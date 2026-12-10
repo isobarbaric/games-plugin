@@ -11,7 +11,7 @@ test('private archive contains only manifest, connection and workflow', async ()
     'games-catalog/mcp.json', 'games-catalog/plugin.json', 'games-catalog/skills/manage-game-listings/SKILL.md',
   ]);
   const manifest = JSON.parse(strFromU8(files['games-catalog/plugin.json']));
-  expect(manifest.extensions['com.openai'].interface.displayName).toBe('Games Catalog');
+  expect(manifest.extensions['com.openai'].interface.displayName).toBe('Games');
   const connection = JSON.parse(strFromU8(files['games-catalog/mcp.json']));
   expect(connection.mcpServers['games-catalog']).toEqual({ type: 'streamable-http', url: 'https://catalog.example/api/mcp' });
 });

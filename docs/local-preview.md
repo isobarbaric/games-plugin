@@ -48,7 +48,11 @@ codex plugin add games-catalog@games-catalog-preview --json
 codex plugin list --marketplace games-catalog-preview --json
 ```
 
-Open Games from Codex’s plugin navigation, or ask Games Catalog to find a game. Codex may need a reload or a new chat to discover updated tools and entrypoints. Server/UI code is served by the running checkout; after changes rebuild/restart it. Version the UI resource URI when shipping changes to avoid stale host resource caches.
+Open Games from Codex’s plugin navigation, or ask Games to find a game. Codex may need a reload or a new chat to discover updated tools and entrypoints. Server/UI code is served by the running checkout; after changes rebuild/restart it. Version the UI resource URI when shipping changes to avoid stale host resource caches.
+
+The sidebar app is named **Games**. Its `list_game_listings` tool declares both global and thread entrypoints: it can open from the main sidebar or beside a conversation. Use [Open Games in Codex](codex://plugins/games-catalog@games-catalog-preview/app/list_game_listings?path=%2F) to target that app directly. The `/preview` URL opens a standalone browser preview; it does not add or open the sidebar plugin. The entrypoint and deep-link formats are documented in the [MCP Extensions specification](https://github.com/openai/mcp-extensions/blob/main/docs/spec.md#mcp-app-entrypoints).
+
+If the entry is missing, first confirm the plugin is enabled with the scoped `codex plugin list` command above, then confirm the local server is running. If both are healthy, reload Codex to refresh discovery. Do not treat a successful browser preview as verification of the sidebar app: open the actual Games entry and test search and details there.
 
 A fresh machine needs a Postgres cluster/database and a local marketplace registered with `codex plugin marketplace add <path> --json`. See `codex plugin --help` for the installed host’s flow. The cloud packaging command intentionally requires HTTPS; the local HTTP connection is not a deployable archive.
 
