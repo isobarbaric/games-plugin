@@ -1,0 +1,9 @@
+{
+  "$schema": "https://agent-plugins.org/schemas/1.0.0/mcp.schema.json",
+  "mcpServers": {
+    "sidequest": {
+      "type": "streamable-http",
+      "url": "https://sidequest-dev.melbourneandrew.com/api/mcp"
+    }
+  }
+}

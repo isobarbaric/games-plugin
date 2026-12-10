@@ -1,5 +1,6 @@
 import { catalogService, hasCatalogDatabase } from '../../../src/catalog-runtime';
 import { createCatalogHandler } from '../../../src/mcp';
+import { sharedCatalogOwner } from '../../../src/repository';
 import { authenticate, authConfigFromEnvironment } from '../../../src/auth';
 
 export const runtime = 'nodejs';
@@ -11,9 +12,13 @@ export async function POST(request: Request): Promise<Response> {
   if (!resourceUrl || !hasCatalogDatabase()) return Response.json({ error: 'Server not configured' }, { status: 503 });
   const origin = request.headers.get('origin');
   if (origin && origin !== new URL(resourceUrl).origin) return new Response('Forbidden origin', { status: 403 });
-  if (authConfig === undefined) authConfig = authConfigFromEnvironment();
-  let owner: string | null;
-  try { owner = await authenticate(request, authConfig); }
+  let owner: string | null = sharedCatalogOwner;
+  try {
+    if (process.env.CATALOG_EDITING !== 'open') {
+      if (authConfig === undefined) authConfig = authConfigFromEnvironment();
+      owner = await authenticate(request, authConfig);
+    }
+  }
   catch {
     return Response.json({ error: 'Invalid authentication' }, { status: 401,
       headers: { 'WWW-Authenticate': `Bearer resource_metadata="${new URL('/.well-known/oauth-protected-resource', resourceUrl)}"` } });

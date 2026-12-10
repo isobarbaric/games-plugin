@@ -11,7 +11,7 @@ The catalog, ChatGPT plugin package, and multiplayer party server share this rep
 
 ## Sidequest Catalog backend
 
-Eight catalog and upload tools backed by Postgres, with a private plugin and a carousel for discovery. The UI uses the existing tools for search, numbered pages, and game details. The development catalog runs on Cloudflare Workers with Hyperdrive, R2 and Cloudflare Access for creator sign-in.
+Eight catalog and upload tools backed by Postgres, with a private plugin and a carousel for discovery. The UI uses the existing tools for search, numbered pages, and game details. The development catalog runs on Cloudflare Workers with Hyperdrive, R2 and open editing.
 
 Start with [local preview setup](docs/local-preview.md), [plugin packaging](plugin/README.md), or the [verification record](VERIFICATION.md).
 
@@ -62,7 +62,11 @@ Listings contain `id`, `owner_id`, `title`, `description`, `thumbnail_url`, `tag
 - Actual metadata/status changes increment `version`. Conflicting writes fail; an already-satisfied request returns the current row without incrementing. Version refers to listing metadata, never game code.
 - Creation retries use a durable owner-scoped request key. Reusing it with different normalized input conflicts; matching retries return the existing listing's current state.
 
-## Ownership and authentication
+## Catalog access
+
+Sidequest Dev enables `CATALOG_EDITING=open` on `/api/mcp`. Anyone can edit any listing, including previously created games. In this mode `owned_only: true` lists the shared editable catalog, including drafts and unpublished games. Upload tickets, version checks and publication validation still apply.
+
+### Deployments using authenticated ownership
 
 Anonymous callers may read published listings. Owned reads and all writes require an authenticated principal. Incoming tool arguments, custom user headers, and `openai/subject` metadata never establish ownership.
 
@@ -99,7 +103,7 @@ See `VERIFICATION.md` for checks, coverage, and deployment limitations.
 
 ## Private plugin
 
-The local Codex preview uses a loopback HTTP connection; see [local setup](docs/local-preview.md). For an account-saved plugin targeting a reachable HTTPS server, `pnpm plugin:package <https-mcp-url>` verifies tool discovery and a public read, then creates a private plugin archive. Auth is unchanged; creator actions remain protected.
+The local Codex preview uses a loopback HTTP connection; see [local setup](docs/local-preview.md). For an account-saved plugin targeting a reachable HTTPS server, `pnpm plugin:package <https-mcp-url>` verifies tool discovery and a public read, then creates a private plugin archive.
 
 ## Catalog pages
 
@@ -148,7 +152,7 @@ These parameters paginate game listings returned by our tool. MCP's own `tools/l
 
 ## Browse UI
 
-`list_games` advertises `ui://sidequest/browse-v6` and Sidequest entrypoints for global navigation and conversation panels. Its default `{}` input opens public listings. The catalog includes an Explore carousel, public search, My Games, pagination and game details. My Games uses the connected creator identity or offers Cloudflare Access sign-in.
+`list_games` advertises `ui://sidequest/browse` and Sidequest entrypoints for global navigation and conversation panels. Its default `{}` input opens public listings. The catalog includes an Explore carousel, public search, Editable listings, pagination and game details. Editable listings includes all shared drafts on Sidequest Dev.
 
 The design follows the supplied `games-browse-feed.html` reference. Its fake host sidebar, gameplay, saved games, genre filters, and recently played history are not shipped because those capabilities do not exist in the current model. Thumbnails come from listing metadata; missing or failed images get an explicit placeholder. No demo game art or data is bundled into the production UI.
 
@@ -170,7 +174,7 @@ The party server uses the public catalog selection endpoint to retrieve a publis
 
 On the catalog's proxied HTTPS hostname, create a self-hosted Access application covering `/creator/*`. Choose the identity providers and Allow policy for your creators. Set `CF_ACCESS_TEAM_DOMAIN` to the team origin (for example `https://your-team.cloudflareaccess.com`, without a trailing slash) and `CF_ACCESS_AUD` to the application's audience tag. If the protected hostname differs from the public MCP hostname, set `CREATOR_PORTAL_ORIGIN` to its HTTPS origin. Both hostnames must serve the same catalog and database.
 
-Choose **My Games → Continue with Google**. Access returns you to the protected catalog with My Games selected. Browser requests use the signed application assertion on the protected route. The embedded app opens the creator catalog in a separate browser context. Existing OAuth clients continue to use the public MCP endpoint. Ownership uses the verified issuer and subject, so changing identity providers requires explicit account linking to transfer existing listings.
+On deployments using authenticated ownership, choose **Editable listings → Continue with Google**. Access returns you to the protected catalog with Editable listings selected. Browser requests use the signed application assertion on the protected route. The embedded app opens the creator catalog in a separate browser context. Existing OAuth clients continue to use the public MCP endpoint. Ownership uses the verified issuer and subject, so changing identity providers requires explicit account linking to transfer existing listings.
 
 ### Cloudflare development deployment
 

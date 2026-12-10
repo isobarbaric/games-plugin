@@ -3,6 +3,9 @@ import type { ListInput } from './listing-input';
 import type { Connection } from './database';
 import { listingSchema, type Listing, type Metadata, ListingStatus } from './model';
 
+// Authenticated owner IDs are encoded issuer/subject pairs. This ID is reserved for open catalogs.
+export const sharedCatalogOwner = "sidequest-shared";
+
 function decode(row: Record<string, unknown>): Listing {
   return listingSchema.parse({ ...row,
     created_at: (row.created_at instanceof Date ? row.created_at : new Date(String(row.created_at))).toISOString(),
@@ -18,15 +21,15 @@ export class ListingRepository {
   constructor(private readonly connection: Connection) {}
   async find(id: string, owner: string | null, owned = false, lock = false): Promise<Listing | null> {
     const visibility = owned ? 'owner_id = $2' : "(owner_id = $2 OR status = 'published')";
-    const result = await this.connection.query(`SELECT * FROM game_listings WHERE id = $1 AND ${visibility}${lock ? ' FOR UPDATE' : ''}`, [id, owner]);
+    const result = await this.connection.query(`SELECT * FROM game_listings WHERE id = $1 AND (${visibility} OR $3::boolean)${lock ? ' FOR UPDATE' : ''}`, [id, owner, owner === sharedCatalogOwner]);
     return result.rows[0] ? decode(result.rows[0]) : null;
   }
   async list(input: ListInput, owner: string | null): Promise<Listing[]> {
     const result = await this.connection.query(`SELECT * FROM game_listings
-      WHERE ($1::boolean AND owner_id = $2 OR NOT $1::boolean AND status = 'published')
+      WHERE ($1::boolean AND (owner_id = $2 OR $6::boolean) OR NOT $1::boolean AND status = 'published')
       AND ($3::text = '' OR strpos(lower(title || ' ' || coalesce(description, '')), lower($3)) > 0)
       ORDER BY created_at DESC, id DESC LIMIT $4 OFFSET $5`,
-      [input.owned_only, owner, input.query ?? '', input.page_size + 1, (input.page - 1) * input.page_size]);
+      [input.owned_only, owner, input.query ?? '', input.page_size + 1, (input.page - 1) * input.page_size, owner === sharedCatalogOwner]);
     return result.rows.map(decode);
   }
   async insert(id: string, owner: string, data: Metadata): Promise<Listing> {

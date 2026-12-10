@@ -37,9 +37,9 @@ pnpm exec next start --hostname 127.0.0.1 --port 4317
 
 This cluster uses local trust authentication and binds only loopback. Do not expose it or reuse its settings for deployment. The preview browser client is anonymous; the UI only browses public listings. Existing private tools still require authentication.
 
-## Refresh the installed plugin
+## Opt in to a local plugin connection
 
-Copy the source manifest and skill into the existing marketplace’s `plugins/sidequest` directory. Preserve its generated `mcp.json`, which points to the loopback endpoint. Bump the source manifest version for a package update; never edit Codex’s plugin cache directly.
+For local UI development only, copy the source package to a separate preview marketplace and set its `mcp.json` server URL to `http://127.0.0.1:4317/api/mcp`. Keep this override in your own preview marketplace. For a shared installation, use the ZIP from `pnpm plugin:package`, including its hosted `mcp.json`. Bump the source manifest version for a package update; never edit Codex’s plugin cache directly.
 
 ```sh
 cp plugin/sidequest/plugin.json "$HOME/.codex/local-marketplaces/sidequest-preview/plugins/sidequest/plugin.json"
@@ -48,7 +48,7 @@ codex plugin add sidequest@sidequest-preview --json
 codex plugin list --marketplace sidequest-preview --json
 ```
 
-Open Sidequest from Codex’s plugin navigation, or ask Sidequest to find a game. Codex may need a reload or a new chat to discover updated tools and entrypoints. Server/UI code is served by the running checkout; after changes rebuild/restart it. Version the UI resource URI when shipping changes to avoid stale host resource caches.
+Open Sidequest from Codex’s plugin navigation, or ask Sidequest to find a game. Codex may need a reload or a new chat to discover updated tools and entrypoints. Server/UI code is served by the running checkout; after changes rebuild/restart it. Keep the directory URI stable at `ui://sidequest/browse` across UI changes.
 
 The sidebar app is named **Sidequest**. Its `list_games` tool declares both global and thread entrypoints: it can open from the main sidebar or beside a conversation. Use [Open Sidequest in Codex](codex://plugins/sidequest@sidequest-preview/app/list_games?path=%2F) to target that app directly. The `/preview` URL opens a standalone browser preview; it does not add or open the sidebar plugin. The entrypoint and deep-link formats are documented in the [MCP Extensions specification](https://github.com/openai/mcp-extensions/blob/main/docs/spec.md#mcp-app-entrypoints).
 
