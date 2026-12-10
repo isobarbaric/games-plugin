@@ -1,8 +1,8 @@
 {
   "$schema": "https://agent-plugins.org/schemas/1.0.0/plugin.schema.json",
   "name": "games-catalog",
-  "version": "0.1.0",
-  "description": "Discover games and manage their marketplace listings.",
+  "version": "0.2.0",
+  "description": "Build HTML games, discover catalog listings and play together in Sidequest.",
   "repository": "https://github.com/isobarbaric/games-plugin",
   "extensions": {
     "com.openai": {
@@ -12,14 +12,14 @@
         "composerIcon": "./assets/games.svg",
         "composerIconDark": "./assets/games-dark.svg",
         "displayName": "Games",
-        "shortDescription": "Discover and list games",
-        "longDescription": "Browse games in a grid or scrolling feed, search listings, and view game details. When creator authentication is configured, manage your own listings through chat. Listing publication does not deploy game code. Gameplay and rooms are not available yet.",
+        "shortDescription": "Create and play games",
+        "longDescription": "Create a self-contained HTML game, browse the Games catalog, or start a shared round in a Sidequest party. Creators can attach game files and publish their listings through an authenticated connection.",
         "category": "Entertainment",
         "capabilities": [],
         "defaultPrompt": [
+          "Create a game for my friends.",
           "Find a game in the catalog.",
-          "Show my game listings.",
-          "Help me prepare a game listing."
+          "Start a Sidequest party."
         ]
       }
     }

@@ -43,7 +43,7 @@ Copy the source manifest and skill into the existing marketplace’s `plugins/ga
 
 ```sh
 cp plugin/games-catalog/plugin.json "$HOME/.codex/local-marketplaces/games-catalog-preview/plugins/games-catalog/plugin.json"
-cp plugin/games-catalog/skills/manage-game-listings/SKILL.md "$HOME/.codex/local-marketplaces/games-catalog-preview/plugins/games-catalog/skills/manage-game-listings/SKILL.md"
+rsync -aL --delete plugin/games-catalog/skills/ "$HOME/.codex/local-marketplaces/games-catalog-preview/plugins/games-catalog/skills/"
 codex plugin add games-catalog@games-catalog-preview --json
 codex plugin list --marketplace games-catalog-preview --json
 ```

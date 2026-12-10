@@ -27,13 +27,15 @@ async function readSkill(name: string) {
 
 export async function readPluginSource() {
   const manifest = manifestSchema.parse(JSON.parse(await readFile(new URL('plugin.json', sourceRoot), 'utf8')));
-  const skill = await readSkill('manage-game-listings');
+  const playGames = await readSkill('play-games');
   const createGame = await readSkill('create-game');
   const exampleGame = await readFile(new URL('skills/create-game/assets/blackout.html', sourceRoot));
   for (const name of expectedTools) {
-    if (!skill.includes('`' + name + '`')) throw new Error(`Skill is missing ${name}.`);
+    if (![createGame, playGames].some(skill => skill.includes('`' + name + '`'))) throw new Error(`Skill is missing ${name}.`);
   }
   const lightIcon = await readFile(new URL(manifest.extensions['com.openai'].interface.logo, sourceRoot));
   const darkIcon = await readFile(new URL(manifest.extensions['com.openai'].interface.logoDark, sourceRoot));
-  return { manifest, skill, lightIcon, darkIcon, createGame, exampleGame };
+  const createInterface = await readFile(new URL('skills/create-game/agents/openai.yaml', sourceRoot));
+  const playInterface = await readFile(new URL('skills/play-games/agents/openai.yaml', sourceRoot));
+  return { manifest, playGames, createInterface, playInterface, lightIcon, darkIcon, createGame, exampleGame };
 }

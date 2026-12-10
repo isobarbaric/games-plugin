@@ -1,11 +1,17 @@
 ---
 name: create-game
-description: Build a playable, self-contained HTML game for offline play or a Sidequest party. Use for requests to create a game or adapt one for shared play.
+description: Build or adapt a playable HTML game for offline or Sidequest play. Use also to draft, edit, attach files to, publish, or unpublish a Games catalog listing.
 ---
+
+# Create Game
+
+For a listing-only request, skip game construction and start at **Manage a listing**.
 
 Deliver the requested game as one playable HTML file. Inline its JavaScript, CSS and artwork so it opens offline and in a scripts-only sandbox. Keep the encoded file within 96 KiB. A catalog listing is metadata; creating or publishing one is a separate action.
 
 [Blackout](assets/blackout.html) is a working co-op puzzle and bridge example. For a new game, keep the bridge behavior that applies and replace the mechanics, controls, and presentation. Give the player a clear objective, controls, feedback, and a way to play another round.
+
+Fit the board, score, prompts and touch controls inside a uniformly scaled 3:2 landscape stage. Test at phone and desktop sizes. For multiplayer, let participants choose a side, role or seat before play. Have the host arbitrate competing claims and release disconnected seats during selection. Checkpoint assignments and phase, hold gameplay until required seats fill, and reopen selection on restart.
 
 ## Shared play
 
@@ -16,10 +22,18 @@ Deliver the requested game as one playable HTML file. Inline its JavaScript, CSS
 
 ## Deliver or launch
 
-Give the user the HTML file. If they ask to launch in a named room, use the room URL they supply and keep a browser connected there. Upload HTML → Choose HTML file starts a session. For the API, POST the raw HTML bytes as `text/html` to `/api/parties/<party-id>/games` on that party's origin. For an empty-room-only upload or a known replacement, send JSON with `html`, optional `name` and `rules`, and `expectedSession` set to null or the observed session ID. Upload replaces play for everyone in that room. A 201 returns partyId, sessionId and version. On a stale-session conflict, recheck the destination before replacing anything.
+Give the user the playable HTML and its controls. For a requested room launch, follow [Play Games](../play-games/SKILL.md#start-a-round).
 
-## Attach files to a catalog game
+## Manage a listing
 
-Use `create_game` for a draft, or `get_game` for the intended existing game. For each local file compute its exact byte length and SHA-256 hex digest. Call `prepare_game_upload` with game_id, sha256 and an asset object. Use role thumbnail with image/png, image/jpeg or image/webp up to 4 MiB. Use role cartridge with text/html up to 96 KiB and inclusive min_players and max_players in 1–4. Use solo listing mode only for one-player-only games.
+Use the authenticated creator connection for writes. If sign-in is unavailable, offer the proposed listing text in chat and identify it as unsaved.
 
-PUT the original file as the HTTP body to the returned URL, using the returned headers. After success call `complete_game_upload` with game_id, upload_id and expected_version. Carry its returned version into the next attachment. On a lost completion reply retry the same upload ID. On version conflict reread and reconcile before replacing. Publish when requested; eligible published games become available in the party sidebar.
+- Call `create_game` for a private draft using the intended title and an explicit `play_mode` of `solo` or `multiplayer`. Reuse one UUID `request_key` and identical input if the reply is lost. Describe the objective and controls. Tags and an HTTPS thumbnail URL are optional.
+- For existing work, find the intended listing with `list_games` and `owned_only: true`, then read it with `get_game`. Call `update_game` with only the requested fields in `changes`. Null clears the description or thumbnail URL. Edits to a published listing go live immediately.
+- Use `publish_game` when asked to make the listing public. It requires a nonblank description. Use `unpublish_game` to withdraw a published listing while retaining its data. Use the latest observed listing version as `expected_version` for edits and transitions. On conflict, reread and reconcile the intended change. Report the status the server confirms.
+
+## Attach files
+
+For each file call `prepare_game_upload` with `game_id`, the lowercase SHA-256 hex digest of the original bytes, and an asset with `role`, `content_type` and exact `size_bytes`. A thumbnail accepts PNG, JPEG or WebP up to 4 MiB. A cartridge accepts UTF-8 HTML as `text/html` up to 96 KiB and requires inclusive `min_players` and `max_players` from 1 to 4. The attachment sets the listing mode to solo when the maximum is 1 and multiplayer otherwise.
+
+PUT the original bytes to the returned URL with its headers. After success call `complete_game_upload` with `game_id`, `upload_id` and `expected_version`. Carry the returned version into the next attachment. Retry an uncertain completion with the same upload ID. Reconcile version conflicts before replacing an asset. A published listing with an active cartridge can be selected by **Play next** for a matching room size.
