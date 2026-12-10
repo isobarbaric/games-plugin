@@ -275,15 +275,6 @@ $("gameFile").onchange = async (e) => {
     note(error.message);
   }
 };
-$("demo").onclick = async () => {
-  try {
-    const response = await fetch("/games/snake/1/snake.html");
-    if (!response.ok) throw Error("Could not load the Snake example.");
-    await share(await response.text(), "Neon Snake", null);
-  } catch (error) {
-    note(error.message);
-  }
-};
 function startRound(expectedSession, { name, html, rules }) {
   room.send("cartridge", { expectedSession, name, html, rules });
 }

@@ -1,0 +1,12 @@
+# Party game catalog
+
+Open a game's HTML file in your browser to play locally. For multiplayer, have everyone join the same party, then choose **Upload HTML** and select the file.
+
+| Game (HTML) | Players | How to play |
+| --- | --- | --- |
+| [Blackout](blackout/1/blackout.html) | 1–4, solo or co-op | Switch off all nine lights. Each tile flips itself and its horizontal and vertical neighbors. |
+| [Checkers](checkers/1/checkers.html) | 2, with party spectators or local pass-and-play | Choose Red or Ivory. Red moves first. Jump opposing pieces to capture them. |
+| [Neon Snake](snake/1/snake.html) | 1–4, solo or competitive | Steer with arrows, WASD, or swipes. Eat food to grow and avoid collisions. |
+| [Pine Ridge GP](racing/1/racing.html) | 1–4, solo or competitive | Hold Gas to start. Steer with arrows, WASD, or the on-screen controls and finish three laps. |
+
+Each entry links to a versioned file under `games/<slug>/<version>/`. To add a game, follow the [game authoring guide](../.agents/skills/build-party-game/SKILL.md) and add a row here. To start a game from a script, use the [party upload API](../party/README.md#upload-a-game-over-http).

@@ -8,13 +8,13 @@ From the repository’s `party/` directory, with Node.js 22 or newer, run `npm c
 
 The party starts with a black screen, member cursors and chat. An invite link grants access without an account. **Any member** can choose **Upload HTML**, optionally attach a JSON rules/data file, and choose one self-contained HTML game. The upload starts a session immediately, pins the game and rules by content hash, and makes the uploader the initial simulation host. Uploading another HTML file replaces the session while preserving the party URL, members, and chat. Any member can select **Restart** during or after play to host a fresh round of the same game with the same rules. The party URL, roster, and chat carry over. Concurrent uploads or restarts from an outdated session are rejected.
 
-**Try Snake:** choose **Upload HTML → Try Neon Snake**, or select [snake.html](public/games/snake/1/snake.html). Each player steers with arrow keys, WASD, or a swipe. A guest joining mid-round spectates until the next round. Try closing the host tab with three players in the round: the remaining two continue. In a two-player match the remaining player wins when the other leaves.
+**Try Snake:** choose **Upload HTML** and select [snake.html](../games/snake/1/snake.html). Each player steers with arrow keys, WASD, or a swipe. A guest joining mid-round spectates until the next round. Try closing the host tab with three players in the round: the remaining two continue. In a two-player match the remaining player wins when the other leaves.
 
 **Offline solo:** double-click the same Snake HTML, then choose **Start solo round**. All game code, styles, and artwork live in this file.
 
-For **Checkers**, have both players join before uploading [checkers.html](public/games/checkers/1/checkers.html). Two members choose **Red** and **Ivory** on the shared board. Red moves first once both sides are claimed. Other members can watch. Later arrivals can choose sides after a party restart. Open the same file directly for two-player pass-and-play.
+For **Checkers**, have both players join before uploading [checkers.html](../games/checkers/1/checkers.html). Two members choose **Red** and **Ivory** on the shared board. Red moves first once both sides are claimed. Other members can watch. Later arrivals can choose sides after a party restart. Open the same file directly for two-player pass-and-play.
 
-For **Pine Ridge GP**, upload [racing.html](public/games/racing/1/racing.html) once the drivers have joined. Hold Gas to start. The first driver to complete three laps wins.
+For **Pine Ridge GP**, upload [racing.html](../games/racing/1/racing.html) once the drivers have joined. Hold Gas to start. The first driver to complete three laps wins.
 
 Plain HTML opens on everyone's shared screen. Animated and interactive multiplayer games implement the bridge below to keep their changing state in sync. Optional JSON is exposed as `configure.rules` for the cartridge to interpret. A future AI author can produce the same HTML and JSON pair through this versioned session model.
 
@@ -26,7 +26,7 @@ Open a party and copy its ID from `/party/<id>`. From the `party/` directory:
 PARTY_ID=YOUR_PARTY_ID
 curl --fail-with-body -X POST "http://localhost:4317/api/parties/$PARTY_ID/games" \
   -H 'Content-Type: text/html' \
-  --data-binary @public/games/snake/1/snake.html
+  --data-binary @../games/snake/1/snake.html
 ```
 
 The call requires no sign-in or player connection from the caller. At least one browser must be in the room to host the game. A successful upload returns HTTP 201 with `partyId`, `sessionId`, and `version`. It immediately starts a fresh round for everyone. The current host continues, or the first connected player hosts the first round.
@@ -60,7 +60,7 @@ Run `npm test` for the relay integration checks. The server keeps the uploaded H
 
 ## Cloudflare deployment
 
-Open [Sidequest Party](https://sidequest-party.isobarbaric-games.workers.dev/) to create a room, then share its party URL. The hosted app serves the same game files and HTTP upload endpoint as the local server. Each party has its own Durable Object for WebSockets and in-memory room state. Rooms expire 30 seconds after the last connection closes. An instance reset can end a room.
+Open [Sidequest Party](https://sidequest-party.isobarbaric-games.workers.dev/) to create a room, then share its party URL. Download a game from the [repository catalog](../games/README.md), then use the file picker or the HTTP upload endpoint to start it in a party. Each party has its own Durable Object for WebSockets and in-memory room state. Rooms expire 30 seconds after the last connection closes. An instance reset can end a room.
 
 To deploy this checkout to the configured Cloudflare Worker, run `npm ci`, `npx cf auth login`, and `npm run deploy` in the `party` directory.
 

@@ -30,7 +30,7 @@ This package is for private development, not a public directory submission. Publ
 
 ## Create a game
 
-Ask the installed plugin to create a playable HTML game. Its [create-game skill](games-catalog/skills/create-game/SKILL.md) includes [Blackout](games-catalog/skills/create-game/assets/blackout.html), a puzzle that opens offline or uploads to a [Sidequest party](../party/README.md) for shared play.
+Ask the installed plugin to create a playable HTML game. Its [create-game skill](games-catalog/skills/create-game/SKILL.md) includes [Blackout](../games/blackout/1/blackout.html), a puzzle that opens offline or uploads to a [Sidequest party](../party/README.md) for shared play.
 
 ## Packaging code
 

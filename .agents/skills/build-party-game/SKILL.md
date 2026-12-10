@@ -5,7 +5,7 @@ description: Design, build, and playtest a self-contained 3:2 HTML game for the 
 
 # Build a party game
 
-Deliver a playable round in a single offline-capable HTML file, including its CSS, JavaScript, and art. Keep the file at or below 96 KiB (98,304 bytes). Bundled games follow `party/public/games/<slug>/<version>/<slug>.html`.
+Deliver a playable round in a single offline-capable HTML file, including its CSS, JavaScript, and art. Keep the file at or below 96 KiB (98,304 bytes). Bundled games follow `games/<slug>/<version>/<slug>.html`. Add each game to the [game catalog](../../../games/README.md) with its play modes and objective.
 
 ## Find the decision that makes the game worth replaying
 
@@ -36,7 +36,7 @@ To map a pointer into the game world, subtract the rendered canvas rectangle’s
 
 ## Share one round across browsers
 
-For the message shapes and host migration contract, use the [party bridge reference](../../../party/README.md#cartridge-bridge). For a small working handshake, read the [Blackout cartridge](../../../plugin/games-catalog/skills/create-game/assets/blackout.html).
+For the message shapes and host migration contract, use the [party bridge reference](../../../party/README.md#cartridge-bridge). For a small working handshake, read the [Blackout cartridge](../../../games/blackout/1/blackout.html).
 
 - A player sends intent, such as a destination square or a steering direction. The host uses the relay's player ID to check whether that action is legal. A stale click must not take two turns. In a real-time game, clear held controls on release or focus loss.
 - Let the host own the rules, timers, randomness, score, and result. Checkpoint enough state for a new host to continue the same round. Each browser renders the accepted state and adds its own selection or “you” marker. Give spectators a readable view of the action.

@@ -4,6 +4,7 @@ The catalog, ChatGPT plugin package, and multiplayer party server share this rep
 
 | Component | Location | Purpose |
 | --- | --- | --- |
+| Playable games | [games/](games/README.md) | Self-contained HTML games to open locally or upload to a party. |
 | Games Catalog | Repository root | Next.js MCP backend and Postgres migrations, configured for Vercel deployment from the root. |
 | ChatGPT plugin | [plugin/](plugin/README.md) | Plugin manifest, skill, and packaging instructions for the catalog. |
 | Party server | [party/](party/README.md) | Standalone Node and Cloudflare runtime for shared HTML games, chat, and cursors. |

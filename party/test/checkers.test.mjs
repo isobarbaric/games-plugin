@@ -3,7 +3,7 @@ import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
 import { runInNewContext } from "node:vm";
 
-const html = readFileSync(new URL("../public/games/checkers/1/checkers.html", import.meta.url), "utf8");
+const html = readFileSync(new URL("../../games/checkers/1/checkers.html", import.meta.url), "utf8");
 const rules = html.match(/<script id="rules">([\s\S]+?)<\/script>/)[1];
 const { initialState, legalMoves, applyMove, chooseSide } = runInNewContext(rules + "\n;({initialState, legalMoves, applyMove, chooseSide})");
 const move = (s,from,to) => applyMove(s,{from,to,tick:s.tick});
