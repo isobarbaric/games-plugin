@@ -50,7 +50,7 @@ Status: **VERIFIED WITH LIMITATIONS**. Renamed the visible plugin and MCP App to
 | --- | --- | --- |
 | Installed name and version | `codex plugin add`; read installed manifest | Games, 0.1.0 |
 | Sidebar and conversation registration | Real HTTP `tools/list` after production-server restart | Games title; global and thread entrypoints |
-| UI resource and public data | Real HTTP `resources/read` and `list_game_listings({})` | Self-contained HTML; three published listings |
+| UI resource and public data | Real HTTP `resources/read` and `list_games({})` | Self-contained HTML; three published listings |
 | Rendered browser interactions | Codex in-app browser at `/preview`: Browse, Feed, details, search and empty-result recovery | Passed. Corrected empty-state copy no longer suggests All Games clears search. |
 | Actual plugin app launch | User reported that the direct Games link opens the plugin app | User-confirmed; not an agent visual inspection |
 | Embedded bridge and sidebar visibility | Computer-use API denies control of Codex shell; current-chat MCP App inventory remains empty | Not independently verified; browser preview is not a substitute |
@@ -67,4 +67,8 @@ Removed My Games and account-related UI copy. UI list calls always use public di
 
 ## Sidebar icon fix
 
-The package logos were installed, but the MCP navigation tool had no icons. Added light/dark SVG data URIs to `list_game_listings.icons`, using the packaged assets, and included those assets in Next output tracing. Live loopback MCP discovery confirms both icon variants. Typecheck, 20 tests, production build, and code-contracts pass. Visual confirmation inside Codex remains unavailable because computer control of Codex is blocked.
+The package logos were installed, but the MCP navigation tool had no icons. Added light/dark SVG data URIs to `list_games.icons`, using the packaged assets, and included those assets in Next output tracing. Live loopback MCP discovery confirms both icon variants. Typecheck, 20 tests, production build, and code-contracts pass. Visual confirmation inside Codex remains unavailable because computer control of Codex is blocked.
+
+## Short game tool names
+
+Renamed all six public tools to list_games, get_game, create_game, update_game, publish_game, and unpublish_game, including UI callers, package verification, workflow instructions, and documentation. No old aliases remain. Existing listing semantics and ownership checks are unchanged. UI resource advanced to browse-v4. Typecheck, 20 tests, build, and code-contracts pass (21 changed source files against origin/main). Live local MCP discovery exposes the six shorter names and list_games succeeds; the installed local plugin instructions were refreshed.

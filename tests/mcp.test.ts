@@ -19,20 +19,20 @@ async function rpc(owner: string | null, method: string, params: object) {
 test('HTTP MCP discovers exactly six tools and validates tool calls', async () => {
   const tools = await rpc(null, 'tools/list', {});
   expect(tools.result.tools.map((tool: { name: string }) => tool.name).sort()).toEqual([
-    'create_game_listing', 'get_game_listing', 'list_game_listings', 'publish_game_listing', 'unpublish_game_listing', 'update_game_listing',
+    'create_game', 'get_game', 'list_games', 'publish_game', 'unpublish_game', 'update_game',
   ]);
-  const denied = await rpc(null, 'tools/call', { name: 'create_game_listing', arguments: draft(), _meta: { 'openai/subject': 'forged' } });
+  const denied = await rpc(null, 'tools/call', { name: 'create_game', arguments: draft(), _meta: { 'openai/subject': 'forged' } });
   expect(denied.result.isError).toBe(true);
   expect(denied.result._meta['mcp/www_authenticate']).toHaveLength(1);
-  const created = await rpc('mcp-owner', 'tools/call', { name: 'create_game_listing', arguments: draft() });
+  const created = await rpc('mcp-owner', 'tools/call', { name: 'create_game', arguments: draft() });
   expect(created.result.structuredContent.data.owner_id).toBe('mcp-owner');
-  const invalid = await rpc('mcp-owner', 'tools/call', { name: 'create_game_listing', arguments: { ...draft(), play_mode: 'unknown' } });
+  const invalid = await rpc('mcp-owner', 'tools/call', { name: 'create_game', arguments: { ...draft(), play_mode: 'unknown' } });
   expect(invalid.result?.isError || invalid.error).toBeTruthy();
 });
 
 test('catalog advertises sidebar and conversation entrypoints and serves a self-contained MCP app', async () => {
   const tools = await rpc(null, 'tools/list', {});
-  const list = tools.result.tools.find((tool: { name: string }) => tool.name === 'list_game_listings');
+  const list = tools.result.tools.find((tool: { name: string }) => tool.name === 'list_games');
   expect(list.title).toBe('Games');
   expect(list.icons.map((icon: { theme: string }) => icon.theme)).toEqual(['light', 'dark']);
   expect(list.icons[0].src).toMatch(/^data:image\/svg\+xml;base64,/);
@@ -41,6 +41,6 @@ test('catalog advertises sidebar and conversation entrypoints and serves a self-
   expect(resource.result.contents[0].mimeType).toBe('text/html;profile=mcp-app');
   expect(resource.result.contents[0].text).toContain('<title>Games</title>');
   expect(resource.result.contents[0]._meta.ui.csp.connectDomains).toEqual([]);
-  const emptyInput = await rpc(null, 'tools/call', { name: 'list_game_listings', arguments: {} });
+  const emptyInput = await rpc(null, 'tools/call', { name: 'list_games', arguments: {} });
   expect(emptyInput.result.isError).not.toBe(true);
 });

@@ -64,7 +64,7 @@ export class CatalogStore {
     try {
       const data = pageSchema.parse(
         readToolData(
-          await this.call("list_game_listings", listSchema.parse(request)),
+          await this.call("list_games", listSchema.parse(request)),
         ),
       );
       if (id === this.requestId) this.update({ data, loading: false });
@@ -105,7 +105,7 @@ export class CatalogStore {
     this.update({ selected: null, detailLoading: true, detailError: null });
     try {
       const selected = listingSchema.parse(
-        readToolData(await this.call("get_game_listing", { id })),
+        readToolData(await this.call("get_game", { id })),
       );
       if (request === this.detailId)
         this.update({ selected, detailLoading: false });

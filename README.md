@@ -38,12 +38,12 @@ The HTTP MCP endpoint is `/api/mcp`. `pnpm migrate` also works when `DATABASE_UR
 
 | Tool | Input |
 | --- | --- |
-| `list_game_listings` | Optional `query`, `owned_only` (false), `page` (1), `page_size` (20; maximum 100). |
-| `get_game_listing` | `id`. |
-| `create_game_listing` | `request_key` (UUID), `title`, `play_mode`; optional `description`, `thumbnail_url`, `tags`. |
-| `update_game_listing` | `id`, `expected_version`, `changes` containing only editable metadata. |
-| `publish_game_listing` | `id`, `expected_version`. |
-| `unpublish_game_listing` | `id`, `expected_version`. |
+| `list_games` | Optional `query`, `owned_only` (false), `page` (1), `page_size` (20; maximum 100). |
+| `get_game` | `id`. |
+| `create_game` | `request_key` (UUID), `title`, `play_mode`; optional `description`, `thumbnail_url`, `tags`. |
+| `update_game` | `id`, `expected_version`, `changes` containing only editable metadata. |
+| `publish_game` | `id`, `expected_version`. |
+| `unpublish_game` | `id`, `expected_version`. |
 
 Results use `structuredContent.data` and matching JSON text. Lists contain `listings` and `next_page`; mutations and get return one listing. Domain failures return MCP `isError` with a stable `code` and message. Unknown fields and invalid input are rejected.
 
@@ -102,7 +102,7 @@ The local Codex preview uses a loopback HTTP connection; see [local setup](docs/
 
 ## Catalog pages
 
-`list_game_listings` uses one-based numbered pages. `page` defaults to `1`; `page_size` defaults to `20` and must be an integer from `1` to `100`. Page numbers must be positive integers.
+`list_games` uses one-based numbered pages. `page` defaults to `1`; `page_size` defaults to `20` and must be an integer from `1` to `100`. Page numbers must be positive integers.
 
 First request:
 
@@ -147,7 +147,7 @@ These parameters paginate game listings returned by our tool. MCP's own `tools/l
 
 ## Browse UI
 
-`list_game_listings` advertises `ui://games-catalog/browse-v3` and Games entrypoints for global navigation and conversation panels. Its default `{}` input opens public listings. The UI supports Browse and Feed layouts, public search, previous/next pages, and a details dialog. Filters reset to page 1; rapid requests cannot overwrite newer results. The UI is public-catalog-only for now; My Games and account flows are deferred. Existing backend ownership checks remain unchanged.
+`list_games` advertises `ui://games-catalog/browse-v4` and Games entrypoints for global navigation and conversation panels. Its default `{}` input opens public listings. The UI supports Browse and Feed layouts, public search, previous/next pages, and a details dialog. Filters reset to page 1; rapid requests cannot overwrite newer results. The UI is public-catalog-only for now; My Games and account flows are deferred. Existing backend ownership checks remain unchanged.
 
 The design follows the supplied `games-browse-feed.html` reference. Its fake host sidebar, gameplay, saved games, genre filters, and recently played history are not shipped because those capabilities do not exist in the current model. Thumbnails come from listing metadata; missing or failed images get an explicit placeholder. No demo game art or data is bundled into the production UI.
 

@@ -22,7 +22,7 @@ test("new searches supersede older responses and reset page data", async () => {
   expect(store.getSnapshot().request.query).toBe("new");
   expect(store.getSnapshot().data?.next_page).toBe(3);
   expect(call.mock.calls[1]).toEqual([
-    "list_game_listings",
+    "list_games",
     { query: "new", page: 2, page_size: 20, owned_only: false },
   ]);
 });
