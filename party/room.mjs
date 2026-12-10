@@ -146,7 +146,8 @@ export const withParty = Base => class Party extends Base {
       }
       const result = this.publishGame({ expectedSession, name: game.name, html: game.html }, client.sessionId, game.id);
       if (result.error) client.send("notice", result.error);
-    } catch {
+    } catch (error) {
+      console.error("Catalog game load failed", error.message);
       if (this.people.has(client.sessionId)) client.send("notice", "Could not load the next game. Try again.");
     } finally {
       this.loadingNext = false;

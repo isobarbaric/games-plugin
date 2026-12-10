@@ -7,6 +7,7 @@
   "preview_urls": false,
   "routes": [{ "pattern": "sidequest-party-dev.melbourneandrew.com", "custom_domain": true }],
   "vars": { "CATALOG_ORIGIN": "https://sidequest-dev.melbourneandrew.com" },
+  "services": [{ "binding": "CATALOG", "service": "sidequest-catalog-dev" }],
   "assets": {
     "directory": "./public",
     "binding": "ASSETS",
