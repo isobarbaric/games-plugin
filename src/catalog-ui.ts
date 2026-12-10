@@ -1,7 +1,7 @@
 import type { McpServer } from "@modelcontextprotocol/server";
 import { catalogIcons, readCatalogHtml } from "#catalog-files";
 export { catalogIcons, readCatalogHtml };
-export const catalogUiUri = "ui://sidequest/browse-v6";
+export const catalogUiUri = "ui://sidequest/browse";
 export const catalogUiMeta = {
   ui: { resourceUri: catalogUiUri },
   "openai/ui": { entrypoints: [{ type: "global" }, { type: "thread" }] },
@@ -10,6 +10,7 @@ export function registerCatalogUi(server: McpServer) {
   // Existing panels can retain the resource URI from earlier tool discovery.
   const resources = [
     { name: "sidequest-ui", uri: catalogUiUri },
+    { name: "sidequest-ui-v6", uri: "ui://sidequest/browse-v6" },
     { name: "sidequest-ui-v5", uri: "ui://sidequest/browse-v5" },
   ];
   for (const { name, uri } of resources) {
