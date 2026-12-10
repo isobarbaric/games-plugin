@@ -7,6 +7,8 @@ function storage() {
   const entries = new Map<string, string>();
   return {
     entries,
+    get length() { return entries.size; },
+    key: (index: number) => [...entries.keys()][index] ?? null,
     getItem: (key: string) => entries.get(key) ?? null,
     setItem: (key: string, value: string) => { entries.set(key, value); },
   };
@@ -77,6 +79,7 @@ test("unavailable or full local storage never prevents launching", () => {
   const launch = vi.fn();
   playGame(game, launch, new PlayHistory(() => { throw new Error("Storage blocked"); }));
   playGame(game, launch, new PlayHistory(() => ({
+    length: 0, key: () => null,
     getItem: () => null,
     setItem: () => { throw new Error("Quota exceeded"); },
   })));

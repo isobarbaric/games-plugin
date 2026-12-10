@@ -9,6 +9,8 @@ export type PlayedGame = z.infer<typeof entrySchema>;
 const prefix = "sidequest:play-history:v1:";
 
 interface HistoryStorage {
+  readonly length: number;
+  key(index: number): string | null;
   getItem(key: string): string | null;
   setItem(key: string, value: string): void;
 }
@@ -25,6 +27,23 @@ export class PlayHistory {
     } catch {
       return null;
     }
+  }
+
+  list(): PlayedGame[] {
+    const entries: PlayedGame[] = [];
+    try {
+      const storage = this.storage();
+      for (let index = 0; index < storage.length; index++) {
+        const key = storage.key(index);
+        if (!key?.startsWith(prefix)) continue;
+        const entry = this.get(key.slice(prefix.length));
+        if (entry) entries.push(entry);
+      }
+    } catch {
+      return [];
+    }
+    return entries.sort((a, b) => b.last_played_at.localeCompare(a.last_played_at)
+      || a.game_id.localeCompare(b.game_id));
   }
 
   record(gameId: string, now = new Date()): boolean {
