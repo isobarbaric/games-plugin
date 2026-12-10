@@ -83,3 +83,7 @@ Metadata/status writes lock the owned row and check version within a service-own
 ## Verification
 
 See `VERIFICATION.md` for checks, coverage, and deployment limitations.
+
+## Private ChatGPT plugin
+
+Plugin source and connection instructions live in [plugin/README.md](plugin/README.md). Once the MCP endpoint is reachable, `pnpm plugin:package <https-mcp-url>` verifies tool discovery and a public read, then creates a private plugin archive. Auth is unchanged; creator actions remain protected.

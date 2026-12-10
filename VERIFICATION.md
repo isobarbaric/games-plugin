@@ -83,3 +83,19 @@ Rechecked `pnpm typecheck`, `pnpm test` (10 passed), `pnpm build`, and code-cont
 Renamed all six public MCP identifiers to the approved game-listing vocabulary in registration, HTTP tests, and README contracts. No aliases are retained: this server has not been deployed or connected to external clients, so no deployed-client migration is needed. Database names and tool input/output shapes are unchanged.
 
 Verification: `pnpm test` (10 passed), `pnpm typecheck`, code-contracts (`--changed-since main --profile general`, 12 files, zero diagnostics), and `git diff --check` passed. Searching the source, tests, and repository documentation for the six previous tool identifiers returned no matches (rg exit 1).
+
+## Private plugin setup (stacked PR)
+
+Status: **VERIFIED WITH LIMITATIONS**. The plugin manifest, conversational workflow, and endpoint-verifying package command are implemented. Live installation remains pending a reachable HTTPS MCP endpoint and database; no plugin was uploaded and no external services were provisioned. Authentication and backend tool behavior are unchanged. UI surfaces are not included in this setup change.
+
+The packaging script uses the MCP SDK client to initialize, discover exactly six game-listing tools, and perform one public catalog read before writing an archive. The archive inventory is explicitly limited to the manifest, generated MCP connection, and skill; it is reopened and compared before writing. Credentials and local dependencies cannot enter through directory recursion. Tests exercise the client against the actual HTTP MCP handler with embedded Postgres, inspect the archive, reject credential-bearing/plaintext URLs, and reject an unavailable endpoint. The test endpoint is an in-process fixture and is not an upload target.
+
+Checks from the target checkout:
+
+- `pnpm test`: exit 0, 14 tests across two suites.
+- `pnpm typecheck`: exit 0.
+- `pnpm build`: exit 0.
+- `git diff --check`: exit 0.
+- `node /Users/krish/Desktop/code/software-engineering/packages/code-contracts/bin/code-contracts.js check --repo '/Users/krish/Documents/ChatGPT/chatgpt-plugin 2' --changed-since codex/games-catalog-backend --profile general --format json`: exit 0, zero diagnostics. Checked `scripts/plugin-package.ts`, `tests/catalog.test.ts`, and `tests/plugin-package.test.ts`. Base: `db38581c504058b76b1b0afdea26043894b1a663`; tool revision and pre-existing local modifications are as recorded above.
+
+Applied Plugin Creator's existing-server and package guidance, plus the previously loaded backend, TypeScript, and implementation-verification contracts. No new UI framework, hosting provider, or identity flow was introduced.
