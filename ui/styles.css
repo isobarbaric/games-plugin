@@ -201,6 +201,7 @@ button[aria-pressed="true"] {
 .carousel-copy h3 { font-size: clamp(24px,4vw,36px); line-height: 1.1; margin: 0; letter-spacing: -.04em; }
 .carousel-copy p { margin-top: 8px; font-size: 14px; }
 .carousel-copy button, .play-game { margin-top: 15px; padding: 7px 16px; border-radius: 18px; font-weight: 600; background: #fff4db; color: #17302a; }
+.play-game { margin-top: 8px; }
 .carousel-copy button:hover:enabled, .play-game:hover:enabled { background: white; }
 .skeleton-grid {
   display: grid;
