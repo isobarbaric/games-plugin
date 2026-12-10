@@ -1,7 +1,7 @@
 import { useSyncExternalStore } from "react";
 import { CatalogStore, type CatalogSnapshot } from "./catalog-store";
 import { CatalogEmpty } from "./catalog-empty";
-import { CatalogToolbar } from "./catalog-toolbar";
+import { CatalogFilters, CatalogToolbar } from "./catalog-toolbar";
 import { GameCard } from "./game-card";
 import { GameCarousel } from "./game-carousel";
 import { GameDetails } from "./game-details";
@@ -35,12 +35,8 @@ export function Catalog({ store }: CatalogProps) {
       {state.data && state.data.listings.length > 0 && !state.request.query && !state.request.owned_only && (state.request.page ?? 1) === 1 && (
         <GameCarousel listings={state.data.listings} onOpen={open} />
       )}
-      <div className="section-heading">
-        <h2>{state.request.owned_only ? "My Games" : "All Games"}</h2>
-        <span className="meta">
-          {state.data?.listings.length ?? 0} on this page
-        </span>
-      </div>
+      <h2 className="section-heading">Browse games</h2>
+      <CatalogFilters request={state.request} onSearch={search} />
       {state.loading && (
         <div role="status" className="loading">
           <span>Loading games…</span>

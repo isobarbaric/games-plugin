@@ -95,17 +95,12 @@ main {
   font-size: 14px;
   border-radius: 24px;
 }
-.top form button {
-  border-radius: 50%;
-  min-width: 36px;
-  min-height: 36px;
-}
 .filters {
   display: flex;
   gap: 5px;
 }
 .filters {
-  margin: 18px 0 8px;
+  margin: 10px 0 18px;
 }
 .filters button {
   border-radius: 24px;
@@ -118,11 +113,7 @@ button[aria-pressed="true"] {
   color: var(--ink);
 }
 .section-heading {
-  display: flex;
-  justify-content: space-between;
-  align-items: center;
-  gap: 12px;
-  margin-bottom: 18px;
+  margin-top: 24px;
 }
 .meta {
   color: var(--muted);
@@ -279,9 +270,6 @@ dialog p {
   }
   .games {
     gap: 24px 14px;
-  }
-  .section-heading .meta {
-    font-size: 12px;
   }
 }
 @media (prefers-reduced-motion: reduce) {
