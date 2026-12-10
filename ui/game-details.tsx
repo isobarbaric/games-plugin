@@ -1,4 +1,4 @@
-import { useRef } from "react";
+import { useRef, type MouseEvent, type PointerEvent } from "react";
 import type { CatalogSnapshot } from "./catalog-store";
 import { PlayMode } from "../src/model";
 import { Artwork } from "./artwork";
@@ -9,12 +9,30 @@ interface GameDetailsProps {
 }
 export function GameDetails({ state, onClose, onPlay }: GameDetailsProps) {
   const dialog = useRef<HTMLDialogElement | null>(null);
+  const backdropPress = useRef<boolean>(false);
   function attach(element: HTMLDialogElement | null) {
     dialog.current = element;
     if (element && !element.open) element.showModal();
   }
   function close() {
     dialog.current?.close();
+  }
+  function outside(event: MouseEvent<HTMLDialogElement> | PointerEvent<HTMLDialogElement>) {
+    if (event.target !== event.currentTarget) return false;
+    const bounds = event.currentTarget.getBoundingClientRect();
+    return event.clientX < bounds.left || event.clientX > bounds.right
+      || event.clientY < bounds.top || event.clientY > bounds.bottom;
+  }
+  function startPress(event: PointerEvent<HTMLDialogElement>) {
+    backdropPress.current = event.isPrimary && event.button === 0 && outside(event);
+  }
+  function cancelPress() {
+    backdropPress.current = false;
+  }
+  function dismissBackdrop(event: MouseEvent<HTMLDialogElement>) {
+    const startedOutside = backdropPress.current;
+    backdropPress.current = false;
+    if (startedOutside && outside(event)) close();
   }
   const game = state.selected;
   function playGame() {
@@ -25,7 +43,8 @@ export function GameDetails({ state, onClose, onPlay }: GameDetailsProps) {
     onPlay(party.href);
   }
   return (
-    <dialog ref={attach} onClose={onClose} aria-labelledby="detail-title">
+    <dialog ref={attach} onClose={onClose} aria-labelledby="detail-title"
+      onPointerDown={startPress} onPointerCancel={cancelPress} onClick={dismissBackdrop}>
       <button className="close" onClick={close} aria-label="Close game details">
         ✕
       </button>
