@@ -1,0 +1,378 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="theme-color" content="#ffe05b">
+<title>Quiz Pop!</title>
+<style>
+*{box-sizing:border-box}
+:root{--ink:#211b25;--paper:#fff9e8;--pink:#ff839b;--blue:#9fcdff;--mint:#98dfc1;--orange:#ffb468}
+body{margin:0;height:100dvh;display:grid;place-items:center;background:#28232d;color:var(--ink);font-family:"Arial",sans-serif}
+#stage{container-type:inline-size;position:relative;isolation:isolate;width:min(100vw,150dvh);aspect-ratio:3/2;overflow:hidden;background:#ffe05b}
+#stage::before{content:"";position:absolute;inset:0;z-index:-1;opacity:.30;background-image:radial-gradient(#ba7f26 1px,transparent 1px);background-size:0.7cqw 0.7cqw;mask-image:linear-gradient(135deg,#000,transparent 45%,#000)}
+header,footer{position:absolute;left:4.6%;right:4.6%;display:flex;align-items:center;justify-content:space-between;gap:2cqw}
+header{top:3.5%;height:9%;border-bottom:.35cqw solid var(--ink);padding-bottom:1.2cqw}
+.brand{display:flex;align-items:center;gap:.95cqw;font:bold italic 3.6cqw/1 "Arial Black",Arial,sans-serif;letter-spacing:-.25cqw}
+.logo{width:3cqw;height:3.3cqw;background:var(--ink);clip-path:polygon(44% 0,100% 0,63% 40%,94% 40%,14% 100%,37% 55%,4% 55%)}
+#meta,.eyebrow,.chip,.scoreline,footer,button small{font:bold 1.8cqw/1.1 "Courier New",monospace;letter-spacing:.035em}
+#meta{border:.23cqw solid var(--ink);background:var(--paper);border-radius:3cqw;padding:.55cqw 1.15cqw;white-space:nowrap}
+section{position:absolute;inset:15.5% 4.6% 11.4%}
+[hidden]{display:none!important}
+h1,h2,p{margin:0}
+h1,h2{font-family:"Arial Black",Arial,sans-serif;font-weight:950;letter-spacing:-.06em}
+.hero-title{font-size:9.8cqw;line-height:.86;position:relative;z-index:1}
+.hero-title em{color:#9e1e48;font-style:italic}
+.intro{font-size:2.45cqw;font-weight:650;line-height:1.22;width:55%;margin-top:1.7cqw}
+.eyebrow{text-transform:uppercase;margin-bottom:1.35cqw}
+#lobby .eyebrow,#result .eyebrow{display:inline-block;border-bottom:.3cqw solid currentColor;padding-bottom:.35cqw}
+footer{bottom:2.8%;height:5%;border-top:.25cqw solid var(--ink);padding-top:.9cqw;font-size:1.7cqw}
+#status{flex:1}
+.dots{display:flex;gap:.6cqw}
+.dots i{display:block;width:1.15cqw;height:1.15cqw;border:.18cqw solid var(--ink);border-radius:50%}
+.dots i.done{background:var(--ink)}
+#seats,#answers{position:absolute;bottom:0;width:100%;display:grid;gap:1.2cqw}
+#seats{grid-template-columns:repeat(4,1fr)}
+button{touch-action:manipulation;color:var(--ink);font-family:inherit;cursor:pointer;border:.32cqw solid var(--ink);background:var(--paper);box-shadow:.45cqw .55cqw 0 var(--ink);border-radius:1.25cqw}
+button:enabled:hover{filter:brightness(1.045);transform:translateY(-.18cqw)}
+button:enabled:active{transform:translate(.28cqw,.32cqw);box-shadow:.12cqw .18cqw var(--ink)}
+button:focus-visible{outline:.45cqw solid #3e3194;outline-offset:.33cqw}
+button:disabled{color:var(--ink);cursor:default;opacity:1}
+.seat{height:10.8cqw;display:grid;grid-template-columns:auto 1fr;grid-template-rows:1fr auto;align-content:center;align-items:end;column-gap:.8cqw;padding:1.3cqw;text-align:left}
+.seat b{font-size:2.65cqw;letter-spacing:-.04em}
+.seat small{grid-column:1/-1;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;width:100%;font-size:1.65cqw;padding-top:.6cqw}
+.seat .shape{font-size:3.2cqw;line-height:1}
+.art{position:absolute;right:1%;top:0;width:40%;height:72%;pointer-events:none}
+.blast{position:absolute;inset:0;background:var(--ink);transform:rotate(-8deg);clip-path:polygon(50% 0,58% 20%,76% 4%,75% 24%,98% 17%,86% 36%,100% 44%,87% 54%,100% 69%,78% 69%,84% 91%,64% 81%,58% 100%,47% 84%,29% 98%,30% 78%,8% 87%,18% 66%,0 61%,15% 48%,1% 35%,23% 30%,13% 10%,37% 21%)}
+.blast::after{content:"";position:absolute;inset:.95cqw;background:#ff95a7;clip-path:inherit}
+.mic{position:absolute;left:32%;top:5%;width:35%;height:72%;transform:rotate(19deg);filter:drop-shadow(.65cqw .7cqw 0 var(--ink))}
+.handle{position:absolute;left:36%;top:57%;width:30%;height:56%;border:.42cqw solid var(--ink);border-radius:0 0 1.2cqw 1.2cqw;background:linear-gradient(90deg,#71a7d9 0 30%,#acd7fc 30% 74%,#fffae7 74%)}
+.grip{position:absolute;inset:0 0 22%;border:.46cqw solid var(--ink);border-radius:48% 48% 40% 40%;background:repeating-linear-gradient(to bottom,transparent 0 1.25cqw,var(--ink) 1.25cqw 1.85cqw),linear-gradient(90deg,#a1b7d5 0 22%,#fff9e6 22% 76%,#c5d0d8 76%);overflow:hidden}
+.grip::after{content:"";position:absolute;inset:0 42%;background:#fff8e0;border-inline:.28cqw solid var(--ink)}
+.spark{position:absolute;font:900 5cqw/1 Georgia,serif}
+.spark.one{left:0;top:3%;transform:rotate(14deg)}.spark.two{right:0;bottom:2%;font-size:4cqw}
+#play{display:grid;grid-template-rows:1fr 18.4cqw;gap:1.7cqw}
+.card{background:var(--paper);border:.35cqw solid var(--ink);box-shadow:.55cqw .6cqw 0 var(--ink);border-radius:1.4cqw;display:flex;flex-direction:column;justify-content:center;padding:2.3cqw 3cqw;position:relative;min-height:0}
+.cardtop{display:flex;justify-content:space-between;align-items:center;margin-bottom:1.2cqw}
+.chip{background:var(--blue);border:.22cqw solid var(--ink);padding:.45cqw .85cqw;transform:rotate(-2deg);text-transform:uppercase}
+#clock{font:bold 2.3cqw/1 "Courier New",monospace;font-variant-numeric:tabular-nums}
+#prompt{font-size:4.75cqw;line-height:1.02;text-wrap:balance}
+#fact{font-size:2.1cqw;line-height:1.15;margin-top:1cqw}
+#answers{position:static;grid-template-columns:repeat(2,minmax(0,1fr));grid-template-rows:repeat(2,1fr)}
+.answer{display:flex;align-items:center;gap:1.2cqw;text-align:left;font-weight:bold;font-size:2.8cqw;line-height:1.04;padding:.9cqw 1.4cqw}
+.answer span:first-child{flex:none;display:grid;place-items:center;border:.24cqw solid var(--ink);background:var(--paper);width:3.9cqw;height:3.9cqw;border-radius:50%;font:bold 2.2cqw/1 "Courier New",monospace}
+.answer[data-pick=true]{outline:.45cqw solid var(--ink);outline-offset:-1cqw}
+.answer[data-result=miss]{background:#efe5d3!important}
+.answer[data-result=right]{background:var(--mint)!important}
+#result{display:flex;flex-direction:column;gap:1.5cqw}
+#result h2{font-size:6cqw;line-height:1.02;text-wrap:balance;overflow-wrap:anywhere}
+#result .eyebrow{align-self:flex-start;margin:0}
+#ranks{display:grid;gap:.8cqw}
+.scoreline{display:flex;align-items:center;gap:1.5cqw;background:var(--paper);border:.24cqw solid var(--ink);border-radius:.7cqw;padding:.75cqw 1.4cqw;font-size:2.2cqw}
+.scoreline b{flex:1;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+#again{align-self:flex-start;font-weight:bold;font-size:2.25cqw;padding:1cqw 2cqw;background:var(--pink)}
+#advance{font-size:1.65cqw;font-weight:bold;padding:.4cqw .9cqw;box-shadow:.2cqw .2cqw var(--ink)}
+.pop{animation:pop .22s ease-out}
+@keyframes pop{from{transform:translateY(1.2cqw) rotate(-1deg);opacity:.65}to{transform:none;opacity:1}}
+@media(prefers-reduced-motion:reduce){.pop{animation:none}}
+@media(max-width:500px){footer,#meta,.eyebrow,.chip,.seat small,#advance{font-size:2.35cqw}.intro{font-size:2.8cqw}.answer{font-size:3.2cqw}.seat b{font-size:3cqw}#fact{font-size:2.6cqw}}
+</style>
+</head>
+<body><main id="stage">
+<header><div class="brand"><span class="logo"></span>Quiz Pop!</div><div id="meta">Trivia night</div></header>
+<section id="lobby" aria-labelledby="lobby-title">
+<div class="eyebrow">Contestant lineup</div>
+<h1 class="hero-title" id="lobby-title">Pick your<br><em>buzzer.</em></h1>
+<p class="intro">Six questions. Four answers each.<br>Score a point for every correct pick.</p>
+<div class="art" aria-hidden="true"><div class="blast"></div><div class="mic"><div class="handle"></div><div class="grip"></div></div><i class="spark one">✦</i><i class="spark two">✧</i></div>
+<div id="seats" aria-label="Buzzers"></div></section>
+<section id="play" hidden aria-labelledby="prompt"><div class="card"><div class="cardtop"><span id="category" class="chip"></span><span id="clock"></span></div>
+<h2 id="prompt"></h2><p id="fact" hidden></p></div><div id="answers" role="group" aria-label="Answer choices"></div></section>
+<section id="result" hidden><div class="eyebrow">Final scores</div><h2 id="headline"></h2><div id="ranks"></div><button id="again">Play again ↗</button></section>
+<footer><span id="status" role="status">Connecting to the party…</span><button id="advance" hidden>Next →</button><span class="dots" aria-hidden="true"></span></footer>
+</main>
+<script>
+"use strict";
+// Each row puts the correct answer first. The host shuffles all four choices.
+const bank = {
+  "Wild life": [
+    ["Which mammal lays eggs?", "Platypus", "Manatee", "Pangolin", "Armadillo", "A platypus hatches from an egg and then drinks its mother's milk."],
+    ["How many hearts does an octopus have?", "Three", "One", "Two", "Four", "Two pump blood to the gills. The third sends it around the body."],
+    ["Which animal tastes with its feet?", "Butterfly", "Barn owl", "Gecko", "Sea otter", "Taste receptors on a butterfly's feet help it identify plants."],
+    ["A narwhal's tusk is actually a long what?", "Tooth", "Horn", "Whisker", "Claw", "The tusk grows from an upper tooth and spirals as it lengthens."]
+  ],
+  "Space": [
+    ["Which planet takes longer to spin once than to orbit the Sun?", "Venus", "Mercury", "Neptune", "Mars", "Venus takes about 243 Earth days to spin once and 225 to orbit the Sun."],
+    ["On which planet would you find Olympus Mons?", "Mars", "Venus", "Mercury", "Saturn", "Olympus Mons is a giant shield volcano on Mars."],
+    ["Which planet has a giant storm called the Great Red Spot?", "Jupiter", "Saturn", "Uranus", "Neptune", "The Great Red Spot swirls in Jupiter's southern hemisphere."],
+    ["What kind of star is at the center of the Crab Nebula?", "Neutron star", "Red giant", "White dwarf", "Brown dwarf", "The Crab Pulsar is a spinning neutron star left behind by a supernova."]
+  ],
+  "Food": [
+    ["Which of these spices comes from a flower bud?", "Cloves", "Cinnamon", "Ginger", "Nutmeg", "Cloves are dried flower buds. Cinnamon comes from bark."],
+    ["Which nut gives traditional pesto its creamy texture?", "Pine nut", "Pistachio", "Hazelnut", "Cashew", "In Genoese pesto, pine nuts are crushed with basil, garlic, cheese and olive oil."],
+    ["Which ingredient gives hummus its main body?", "Chickpeas", "Lentils", "Pine nuts", "Potatoes", "Traditional hummus blends chickpeas with tahini, lemon and garlic."],
+    ["Which of these is a berry in botanical terms?", "Banana", "Strawberry", "Raspberry", "Blackberry", "A banana grows from a single ovary. Raspberries are clusters of tiny fruits."]
+  ],
+  "On the map": [
+    ["Which city straddles Europe and Asia?", "Istanbul", "Cairo", "Lisbon", "Athens", "The Bosporus divides Istanbul's European and Asian shores."],
+    ["Which ocean surrounds the North Pole?", "Arctic", "Atlantic", "Pacific", "Southern", "The North Pole sits on sea ice over the Arctic Ocean."],
+    ["Which country is entirely surrounded by South Africa?", "Lesotho", "Botswana", "Eswatini", "Namibia", "Lesotho is a mountainous kingdom enclosed by South Africa."],
+    ["Which mountain range runs along western South America?", "Andes", "Alps", "Atlas", "Himalayas", "The Andes follow the Pacific side of South America through seven countries."]
+  ],
+  "Arts & play": [
+    ["Which chess piece can jump over other pieces?", "Knight", "Bishop", "Queen", "Rook", "A knight leaps in an L shape, even when other pieces block its path."],
+    ["Which artist painted The Starry Night in 1889?", "Vincent van Gogh", "Claude Monet", "Henri Matisse", "Edvard Munch", "Van Gogh painted the swirling night sky while staying in Saint-Rémy."],
+    ["Which instrument changes pitch with a long slide?", "Slide trombone", "French horn", "Bassoon", "Tuba", "Extending the slide lengthens the air column and lowers the pitch."],
+    ["How many squares are on a standard chessboard?", "64", "48", "72", "81", "Eight rows of eight squares make 64 playing squares."]
+  ],
+  "Science": [
+    ["Which element has the chemical symbol W?", "Tungsten", "Tin", "Zinc", "Titanium", "W comes from wolfram, another name for tungsten."],
+    ["Which color of visible light has the shortest wavelength?", "Violet", "Red", "Green", "Yellow", "The visible spectrum runs from long red waves to short violet waves."],
+    ["What causes the fizz in sparkling water?", "Carbon dioxide", "Oxygen", "Nitrogen", "Helium", "Dissolved carbon dioxide forms bubbles as pressure drops."],
+    ["Which of these metals is liquid at 20 °C?", "Mercury", "Silver", "Copper", "Aluminum", "Mercury freezes at about −39 °C, well below room temperature."]
+  ]
+};
+const buzzers = [
+  {name:"Bolt", symbol:"ϟ", color:"var(--pink)"},
+  {name:"Orbit", symbol:"◎", color:"var(--blue)"},
+  {name:"Star", symbol:"★", color:"var(--orange)"},
+  {name:"Clover", symbol:"♣", color:"var(--mint)"}
+];
+const $ = id => document.getElementById(id);
+const solo = parent === window;
+const bridge = "sidequest/1";
+let origin = document.referrer ? new URL(document.referrer).origin : null;
+let config = solo ? {selfId:"solo",isHost:true,participants:[{id:"solo",name:"You"}],connected:["solo"]} : null;
+let state = null;
+let baseline = 0;
+let painted = "";
+const questionMs = 20000, revealMs = 6500;
+
+function shuffle(values) {
+  const copy = values.slice();
+  for (let i = copy.length - 1; i > 0; i--) {
+    const j = Math.floor(Math.random() * (i + 1));
+    [copy[i], copy[j]] = [copy[j], copy[i]];
+  }
+  return copy;
+}
+function fresh() {
+  const deck = shuffle(Object.keys(bank)).map(category => ({
+    category, index: Math.floor(Math.random() * bank[category].length), order:shuffle([0,1,2,3])
+  }));
+  return {tick:0,phase:"lobby",deck,round:0,seats:[null,null,null,null],picks:{},remaining:0};
+}
+function post(type, fields = {}) {
+  parent.postMessage({bridge,type,session:config?.session,...fields},origin ?? "*");
+}
+function connected(id) { return config.connected.includes(id); }
+function participant(id) { return config.participants.find(p => p.id === id); }
+function active() { return state.seats.filter(s => s && connected(s.id)); }
+function timed() { return state?.phase === "ask" || state?.phase === "reveal"; }
+function remaining() { return Math.max(0,state.remaining - (performance.now() - baseline)); }
+function commit() {
+  state.tick++;
+  baseline = performance.now();
+  draw();
+  if (!solo) post("checkpoint",{epoch:config.epoch,tick:state.tick,state,finished:state.phase === "result"});
+}
+function beginQuestion() {
+  state.phase = "ask";
+  state.picks = {};
+  state.remaining = questionMs;
+}
+function reveal() {
+  state.phase = "reveal";
+  state.remaining = revealMs;
+  for (const seat of state.seats) {
+    if (seat && state.picks[seat.id] === 0) seat.score++;
+  }
+}
+function advance() {
+  if (state.round + 1 === state.deck.length) {
+    state.phase = "result";
+    state.remaining = 0;
+  } else {
+    state.round++;
+    beginQuestion();
+  }
+}
+function reconcile() {
+  if (state.phase === "lobby") {
+    state.seats = state.seats.map(s => s && connected(s.id) ? s : null);
+    const needed = config.participants.filter(p => connected(p.id)).length;
+    if (needed && active().length === needed) beginQuestion();
+  } else if (state.phase === "ask" && active().every(s => Object.hasOwn(state.picks,s.id))) reveal();
+}
+function input(id, value) {
+  if (!value || !state || !participant(id) || !connected(id)) return;
+  const seat = state.seats.find(s => s?.id === id);
+  if (value.type === "seat" && state.phase === "lobby" && !seat) {
+    const n = value.index;
+    if (!Number.isInteger(n) || n < 0 || n >= buzzers.length || state.seats[n]) return;
+    state.seats[n] = {id,name:participant(id).name,score:0};
+    reconcile();
+  } else if (value.type === "pick" && state.phase === "ask" && seat && value.round === state.round) {
+    if (!Number.isInteger(value.index) || value.index < 0 || value.index > 3 || Object.hasOwn(state.picks,id)) return;
+    state.remaining = remaining();
+    if (state.remaining > 0) state.picks[id] = value.index;
+    if (state.remaining === 0) reveal();
+    else reconcile();
+  } else if (solo && value.type === "next" && state.phase === "reveal") advance();
+  else return;
+  commit();
+}
+function send(value) {
+  if (solo) input(config.selfId,value);
+  else post("input",{value});
+}
+function elem(tag, content, cls) {
+  const node = document.createElement(tag);
+  if (content !== undefined) node.textContent = content;
+  if (cls) node.className = cls;
+  return node;
+}
+function localIndex() { return state.seats.findIndex(s => s?.id === config.selfId); }
+function nameAt(seat,i) { return solo ? buzzers[i].name : seat.name; }
+function drawLobby() {
+  const mine = localIndex();
+  const eligible = participant(config.selfId);
+  $("meta").textContent = solo ? "Solo trivia" : "Party trivia";
+  $("status").textContent = !eligible ? "Spectating · Join on restart." : mine >= 0 ? "Buzzer ready · Waiting for the other players…" : "Choose an open buzzer to play.";
+  $("seats").replaceChildren(...buzzers.map((b,i) => {
+    const seat = state.seats[i], btn = elem("button",undefined,"seat");
+    btn.style.background = b.color;
+    btn.append(elem("span",b.symbol,"shape"),elem("b",b.name),elem("small",seat ? (i === mine ? "✓ You" : seat.name) : "Choose ↗"));
+    btn.disabled = !!seat || mine >= 0 || !eligible;
+    btn.onclick = () => send({type:"seat",index:i});
+    return btn;
+  }));
+}
+function drawPlay() {
+  const q = state.deck[state.round], row = bank[q.category][q.index], mine = localIndex();
+  const seat = state.seats[mine], pick = state.picks[config.selfId], shown = state.phase === "reveal";
+  $("meta").textContent = "Question " + (state.round + 1) + " / " + state.deck.length;
+  $("category").textContent = q.category;
+  $("prompt").textContent = row[0];
+  $("fact").hidden = !shown;
+  $("fact").textContent = shown ? row[5] : "";
+  $("advance").hidden = !solo || !shown;
+  $("advance").textContent = state.round === state.deck.length - 1 ? "Scores →" : "Next →";
+  const key = state.round + ":" + mine;
+  if (painted !== key) {
+    painted = key;
+    const card = $("play").firstElementChild;
+    card.classList.remove("pop");
+    void card.offsetWidth;
+    card.classList.add("pop");
+    // Rotate the layout by seat so another player's party cursor cannot give away a pick.
+    $("answers").replaceChildren(...q.order.map((_,i) => {
+      const index = q.order[(i + Math.max(0,mine)) % 4];
+      const btn = elem("button",undefined,"answer");
+      btn.dataset.index = index;
+      btn.style.background = buzzers[i].color;
+      btn.append(elem("span","ABCD"[i]),elem("span",row[index+1]));
+      btn.onclick = () => send({type:"pick",index,round:state.round});
+      return btn;
+    }));
+  }
+  Array.from($("answers").children).forEach((btn,i) => {
+    const index = Number(btn.dataset.index);
+    btn.disabled = shown || !seat || pick !== undefined;
+    btn.dataset.pick = index === pick;
+    btn.dataset.result = shown ? (index === 0 ? "right" : "miss") : "";
+    btn.firstChild.textContent = shown && index === 0 ? "✓" : index === pick ? (shown ? "×" : "●") : "ABCD"[i];
+  });
+  const score = seat ? " · " + seat.score + (seat.score === 1 ? " pt" : " pts") : "";
+  const verdict = !seat ? "Spectating" : pick === undefined ? "Time’s up" : pick === 0 ? "Correct! +1" : "Missed this one";
+  $("status").textContent = (shown ? verdict : !seat ? "Spectating" : pick === undefined ? "Choose your answer" : "Answer locked") + score;
+}
+function drawResult() {
+  $("meta").textContent = "6 / 6 complete";
+  const ranked = state.seats.map((seat,i) => seat && {...seat,i}).filter(Boolean).sort((a,b) => b.score-a.score);
+  const best = ranked[0].score, winners = ranked.filter(s => s.score === best);
+  $("headline").textContent = ranked.length === 1 ? best + " out of 6!" : winners.length > 1 ? "A tie for first!" : nameAt(winners[0],winners[0].i) + " wins!";
+  $("ranks").replaceChildren(...ranked.map(s => {
+    const row = elem("div",undefined,"scoreline");
+    row.style.background = buzzers[s.i].color;
+    row.append(elem("span",buzzers[s.i].symbol),elem("b",nameAt(s,s.i) + (!solo && s.id === config.selfId ? " (you)" : "")),elem("span",s.score + " / 6"));
+    return row;
+  }));
+  $("again").hidden = !solo;
+  $("status").textContent = solo ? "Round complete" : "Choose Restart in the party to play again.";
+}
+function clock() {
+  if (timed()) {
+    const seconds = Math.ceil(remaining()/1000);
+    $("clock").textContent = state.phase === "ask" ? seconds + "s" : (state.round === 5 ? "Scores" : "Next") + " in " + seconds + "s";
+  }
+}
+function draw() {
+  if (!state) return;
+  $("lobby").hidden = state.phase !== "lobby";
+  $("play").hidden = !timed();
+  $("result").hidden = state.phase !== "result";
+  $("advance").hidden = true;
+  if (state.phase === "lobby") drawLobby();
+  else if (timed()) drawPlay();
+  else drawResult();
+  document.querySelectorAll(".dots i").forEach((dot,i) => dot.classList.toggle("done",state.phase === "result" || (state.phase !== "lobby" && i <= state.round)));
+  if (!solo) post("summary",{score:Object.fromEntries(state.seats.filter(Boolean).map(s => [s.id,s.score]))});
+  clock();
+}
+function membersChanged() {
+  if (!state) return;
+  if (config.isHost && (state.phase === "lobby" || state.phase === "ask")) {
+    if (timed()) state.remaining = remaining();
+    reconcile();
+    commit();
+  } else draw();
+}
+function accept(frame) {
+  if (!frame || (state && frame.tick <= state.tick)) return;
+  state = frame;
+  baseline = performance.now();
+  draw();
+}
+document.querySelector(".dots").append(...Array.from({length:6},() => elem("i")));
+$("advance").onclick = () => send({type:"next"});
+$("again").onclick = () => { painted = ""; state = fresh(); commit(); };
+if (solo) { state = fresh(); commit(); }
+else {
+  addEventListener("message",e => {
+    const m = e.data;
+    if (e.source !== parent || (origin && e.origin !== origin) || m?.bridge !== bridge) return;
+    if (m.type === "configure") {
+      origin = e.origin;
+      const changed = !config || config.epoch !== m.epoch || config.session !== m.session;
+      config = m;
+      if (changed) { state = null; painted = ""; }
+      accept(m.latest?.state);
+      if (m.isHost && m.status === "playing") {
+        if (!state) { state = fresh(); commit(); }
+        else if (changed) membersChanged();
+      }
+    } else if (config && m.session === config.session) {
+      if (m.type === "render") accept(m.state);
+      if (m.type === "input" && config.isHost && m.epoch === config.epoch) input(m.id,m.value);
+      if (m.type === "members") { config.connected = m.connected; membersChanged(); }
+    }
+  });
+  post("ready");
+}
+setInterval(() => {
+  if (!timed()) return;
+  if (config.isHost) {
+    const left = remaining();
+    if (!left) {
+      if (state.phase === "ask") reveal();
+      else advance();
+      commit();
+    } else if (!solo && state.remaining - left >= 1000) {
+      state.remaining = left;
+      commit();
+    }
+  }
+  clock();
+},100);
+</script></body></html>
