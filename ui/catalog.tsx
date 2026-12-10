@@ -51,7 +51,7 @@ export function Catalog({ store }: CatalogProps) {
         <div role={state.signInUrl ? "status" : "alert"} className="empty">
           <p>{state.error}</p>
           {state.signInUrl ? (
-            <button onClick={() => store.openSignIn(state.signInUrl!)}>Sign in with Cloudflare Access</button>
+            <button onClick={() => store.openSignIn(state.signInUrl!)}>Continue with Google</button>
           ) : <button onClick={retry}>Try again</button>}
         </div>
       )}
@@ -65,6 +65,7 @@ export function Catalog({ store }: CatalogProps) {
               <GameCard key={listing.id} listing={listing} onOpen={open} />
             ))}
           </section>
+          {((state.request.page ?? 1) > 1 || state.data.next_page !== null) && (
           <nav className="pagination" aria-label="Catalog pages">
             <button
               onClick={previous}
@@ -77,6 +78,7 @@ export function Catalog({ store }: CatalogProps) {
               Next →
             </button>
           </nav>
+          )}
         </>
       )}
       {(state.selected || state.detailLoading || state.detailError) && (
