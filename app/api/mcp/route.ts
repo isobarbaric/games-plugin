@@ -1,11 +1,9 @@
-import { createDatabase } from '../../../src/database';
-import { ListingService } from '../../../src/service';
+import { catalogService } from '../../../src/catalog-runtime';
 import { createCatalogHandler } from '../../../src/mcp';
 import { authenticate, authConfigFromEnvironment } from '../../../src/auth';
 
 export const runtime = 'nodejs';
 export const maxDuration = 30;
-let service: ListingService | undefined;
 let authConfig: ReturnType<typeof authConfigFromEnvironment> | undefined;
 
 export async function POST(request: Request): Promise<Response> {
@@ -21,8 +19,7 @@ export async function POST(request: Request): Promise<Response> {
     return Response.json({ error: 'Invalid authentication' }, { status: 401,
       headers: { 'WWW-Authenticate': `Bearer resource_metadata="${new URL('/.well-known/oauth-protected-resource', resourceUrl)}"` } });
   }
-  if (!service) service = new ListingService(createDatabase(connectionString));
-  const response = await createCatalogHandler(service, owner, resourceUrl)(request);
+  const response = await createCatalogHandler(catalogService(), owner, resourceUrl)(request);
   response.headers.set('Cache-Control', 'no-store');
   return response;
 }

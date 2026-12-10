@@ -17,3 +17,9 @@ Deliver the requested game as one playable HTML file. Inline its JavaScript, CSS
 ## Deliver or launch
 
 Give the user the HTML file. If they ask to launch in a named room, use the room URL they supply and keep a browser connected there. Upload HTML → Choose HTML file starts a session. For the API, POST the raw HTML bytes as `text/html` to `/api/parties/<party-id>/games` on that party's origin. For an empty-room-only upload or a known replacement, send JSON with `html`, optional `name` and `rules`, and `expectedSession` set to null or the observed session ID. Upload replaces play for everyone in that room. A 201 returns partyId, sessionId and version. On a stale-session conflict, recheck the destination before replacing anything.
+
+## Attach files to a catalog game
+
+Use `create_game` for a draft, or `get_game` for the intended existing game. For each local file compute its exact byte length and SHA-256 hex digest. Call `prepare_game_upload` with game_id, sha256 and an asset object. Use role thumbnail with image/png, image/jpeg or image/webp up to 4 MiB. Use role cartridge with text/html up to 96 KiB and inclusive min_players and max_players in 1–4. Use solo listing mode only for one-player-only games.
+
+PUT the original file as the HTTP body to the returned URL, using the returned headers. After success call `complete_game_upload` with game_id, upload_id and expected_version. Carry its returned version into the next attachment. On a lost completion reply retry the same upload ID. On version conflict reread and reconcile before replacing. Publish when requested; eligible published games become available in the party sidebar.

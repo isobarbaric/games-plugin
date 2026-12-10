@@ -1,5 +1,6 @@
 import { createHash, randomUUID } from 'node:crypto';
 import { z } from 'zod';
+import { GameAssets } from './game-assets';
 import type { Database } from './database';
 import { ListingRepository } from './repository';
 import { CatalogError, ErrorCode } from './catalog-error';
@@ -23,7 +24,8 @@ function validatePublished(listing: { status: ListingStatus; description: string
   }
 }
 export class ListingService {
-  constructor(private readonly database: Database) {}
+  readonly assets: GameAssets;
+  constructor(private readonly database: Database) { this.assets = new GameAssets(database); }
   async list(raw: ListRequest, owner: string | null): Promise<ListingPage> {
     const input = listSchema.parse(raw);
     if (input.owned_only) requireOwner(owner);
@@ -88,6 +90,12 @@ export class ListingService {
       // note: retries may observe their already-applied result without advancing the version
       if (unchanged) return current;
       if (current.version !== version) throw new CatalogError(ErrorCode.Conflict, 'Listing changed; read it again before editing.');
+      if (next.play_mode !== current.play_mode) {
+        const { rows } = await connection.query("SELECT id FROM game_uploads WHERE game_id=$1 AND role='cartridge' AND active", [id]);
+        if (rows.length) throw new CatalogError(ErrorCode.Validation, 'Upload a cartridge with the new player range to change the play mode.');
+      }
+      if (next.thumbnail_url !== current.thumbnail_url)
+        await connection.query("UPDATE game_uploads SET active=false WHERE game_id=$1 AND role='thumbnail' AND active", [id]);
       const saved = await repository.save(current, currentMetadata(next), next.status);
       if (!saved) throw new CatalogError(ErrorCode.Conflict, 'Listing changed; retry after reading.');
       return saved;

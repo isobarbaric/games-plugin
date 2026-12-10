@@ -63,3 +63,7 @@ Run `npm test` for the relay integration checks. The server keeps the uploaded H
 Open [Sidequest Party](https://sidequest-party.isobarbaric-games.workers.dev/) to create a room, then share its party URL. The hosted app serves the same game files and HTTP upload endpoint as the local server. Each party has its own Durable Object for WebSockets and in-memory room state. Rooms expire 30 seconds after the last connection closes. An instance reset can end a room.
 
 To deploy this checkout to the configured Cloudflare Worker, run `npm ci`, `npx cf auth login`, and `npm run deploy` in the `party` directory.
+
+## Play next from the catalog
+
+Set CATALOG_ORIGIN on the Node party process or as a Worker environment binding (for example, a Worker secret) to the HTTPS origin of the deployed catalog. The room reads GET /api/games/next with its live roster size and current cartridge identity. Catalog credentials and R2 keys belong on the catalog service. A successful selection starts a new round using the same isolated iframe and checkpoint protocol as manual uploads.

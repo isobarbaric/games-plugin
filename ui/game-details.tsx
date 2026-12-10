@@ -30,7 +30,7 @@ export function GameDetails({ state, onClose }: GameDetailsProps) {
             title={state.selected.title}
           />
           <p className="meta">
-            {state.selected.play_mode === PlayMode.Solo ? "Solo" : "2 players"}{" "}
+            {state.selected.play_mode === PlayMode.Solo ? "Solo" : "Multiplayer"}{" "}
             · {state.selected.status}
           </p>
           <p className="description">

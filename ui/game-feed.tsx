@@ -18,7 +18,7 @@ export function GameFeed({ listing, onOpen }: GameFeedProps) {
       />
       <section>
         <span>
-          {listing.play_mode === PlayMode.Solo ? "Solo" : "2 players"}
+          {listing.play_mode === PlayMode.Solo ? "Solo" : "Multiplayer"}
         </span>
         <h2>{listing.title}</h2>
         <p>{listing.description}</p>

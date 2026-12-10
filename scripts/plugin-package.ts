@@ -13,6 +13,6 @@ async function main(): Promise<void> {
   const output = resolve('dist/plugins/games-catalog.zip');
   await mkdir(resolve('dist/plugins'), { recursive: true });
   await writeFile(output, archive);
-  console.log(`Verified six tools and a public catalog read. Private plugin archive: ${output}`);
+  console.log(`Verified eight tools and a public catalog read. Private plugin archive: ${output}`);
 }
 await main();
