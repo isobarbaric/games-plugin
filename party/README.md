@@ -4,9 +4,9 @@ A self-hosted party for up to four browsers. The room shares chat, board-relativ
 
 ## Play
 
-From the repository’s `party/` directory, with Node.js 22 or newer, run `npm ci` and `npm start`, then open **http://localhost:4317**. The first browser creates a party. Use **Invite friends** to copy the room link. Other tabs can use the address from the browser bar. Devices on the same Wi-Fi can use the LAN invite when the host firewall permits port 4317.
+From the repository’s `party/` directory, with Node.js 22 or newer, run `npm ci` and `npm start`, then open **http://localhost:4317**. Opening the root creates a party at `/party/<id>`. Opening that path directly joins the room. Use **Invite** to copy the room link. Other tabs can use the address from the browser bar. Devices on the same Wi-Fi can use the LAN invite when the host firewall permits port 4317.
 
-The party starts with a black screen, member cursors and chat. An invite link grants access without an account. **Any member** can choose **Upload HTML**, optionally attach a JSON rules/data file, and choose one self-contained HTML game. The upload starts a session immediately, pins the game and rules by content hash, and makes the uploader the initial simulation host. **Change game** replaces the session while preserving the party URL, members, and chat. Concurrent uploads from an outdated session are rejected.
+The party starts with a black screen, member cursors and chat. An invite link grants access without an account. **Any member** can choose **Upload HTML**, optionally attach a JSON rules/data file, and choose one self-contained HTML game. The upload starts a session immediately, pins the game and rules by content hash, and makes the uploader the initial simulation host. Uploading another HTML file replaces the session while preserving the party URL, members, and chat. Concurrent uploads from an outdated session are rejected.
 
 **Try Snake:** choose **Upload HTML → Try Neon Snake**, or select [snake.html](public/games/snake/1/snake.html). Each player steers with arrow keys, WASD, or a swipe. A guest joining mid-round spectates until the next round. Try closing the host tab with three players in the round: the remaining two continue. In a two-player match the remaining player wins when the other leaves.
 
@@ -35,6 +35,6 @@ A checkpoint must include everything needed on the next tick, including any rand
 
 ## Deployment and checks
 
-The static assets and Colyseus WebSocket server share one Node process. Use `PORT` and `HOST` to change the default `0.0.0.0:4317` listener. For internet play, put the process behind an HTTPS reverse proxy with WebSocket upgrades and share its public room URL. Rooms, chat, uploaded HTML (up to 96 KiB), and checkpoints live in memory. They expire when the last member leaves or the server restarts.
+The static assets and Colyseus WebSocket server share one Node process. Use `PORT` and `HOST` to change the default `0.0.0.0:4317` listener. For internet play, put the process behind an HTTPS reverse proxy with WebSocket upgrades and share its public room URL. Rooms, chat, uploaded HTML (up to 96 KiB), and checkpoints live in memory. An empty room expires after a 30-second refresh window. Restarting the server clears its rooms.
 
 Run `npm test` for the relay integration checks. The server keeps the uploaded HTML and optional rules together for the duration of the session.

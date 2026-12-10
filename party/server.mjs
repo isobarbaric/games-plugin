@@ -124,14 +124,12 @@ class Party extends Room {
         !this.participants.some((p) => p.id === client.sessionId)
       )
         return;
-      this.clients
-        .getById(this.host)
-        ?.send("input", {
-          session: this.session,
-          epoch: this.epoch,
-          id: client.sessionId,
-          value: msg.value,
-        });
+      this.clients.getById(this.host)?.send("input", {
+        session: this.session,
+        epoch: this.epoch,
+        id: client.sessionId,
+        value: msg.value,
+      });
     });
     this.onMessage("checkpoint", (client, msg) => {
       if (
@@ -195,6 +193,8 @@ class Party extends Room {
     this.broadcast("message", entry);
   }
   onJoin(client, options) {
+    this.emptyTimer?.clear();
+    this.autoDispose = false;
     const slot = colors.findIndex(
       (color) => ![...this.people.values()].some((p) => p.color === color),
     );
@@ -226,6 +226,12 @@ class Party extends Room {
   onLeave(client) {
     const member = this.people.get(client.sessionId);
     this.people.delete(client.sessionId);
+    if (!this.people.size) {
+      // Keep a lone participant's deep link usable across a page refresh.
+      this.emptyTimer = this.clock.setTimeout(() => {
+        this.autoDispose = true;
+      }, 30_000);
+    }
     if (this.host === client.sessionId) this.chooseHost();
     this.roster();
     if (member)
@@ -238,6 +244,9 @@ const server = new Server({
   transport,
   greet: false,
   express(app) {
+    app.get(/^\/party\/[a-f0-9]{8}\/?$/i, (_req, res) => {
+      res.sendFile("index.html", { root: publicDir });
+    });
     app.get("/vendor/colyseus.js", (_req, res) => res.sendFile(sdk));
     app.get("/network", (_req, res) => {
       const interfaces = networkInterfaces();

@@ -94,47 +94,14 @@ function setSession(data) {
     gameFrame.replaceWith(fresh);
     gameFrame = fresh;
   } else if (data.game) configure();
-  $("gameName").textContent = data.game?.name || "Party screen";
-  $("version").hidden = !data.game;
-  $("version").textContent = data.game ? data.game.version : "";
-  const snake = data.game?.name.includes("Neon Snake");
-  $("guideTitle").textContent = snake ? "Controls" : "Playing together";
-  $("controls").textContent = snake
-    ? "Arrow keys or WASD to steer"
-    : "Anyone in the party can share a game.";
-  document.querySelector(".keys").hidden = !snake;
   $("machine").dataset.session = data.session || "";
   renderMembers();
   renderStatus();
 }
 function renderStatus() {
   const host = room?.sessionId === session?.host;
-  const playing = session?.status === "playing";
-  const ended = session?.status === "finished";
-  $("cartridges").hidden = !session?.game;
-  $("cartridges").disabled = !connected;
-  $("start").disabled = !connected || (!!session?.game && (!ended || !host));
-  $("start").querySelector("span").textContent = !session?.game
-    ? "Upload HTML"
-    : ended
-      ? "Play again"
-      : "In session";
-  $("roundStatus").textContent = !connected
-    ? "Disconnected"
-    : ended
-      ? "Round complete"
-      : playing
-        ? "Session " + session.round + " live"
-        : "Waiting for a game";
-  const spectator =
-    playing && !session.participants.some((p) => p.id === room.sessionId);
-  $("roundHint").textContent = spectator
-    ? "Watching this session"
-    : playing
-      ? "Shared party screen"
-      : ended
-        ? "Replay or share another game"
-        : "Upload an HTML file to begin";
+  $("start").disabled = !connected;
+  $("replay").hidden = !connected || !host || session?.status !== "finished";
   $("machine").dataset.status = session?.status || "lobby";
   $("machine").dataset.host = session?.host || "";
   $("machine").dataset.epoch = session?.epoch || 0;
@@ -146,55 +113,30 @@ function element(tag, className, content) {
   if (content !== undefined) node.textContent = content;
   return node;
 }
-const avatars = [
-  "M3 4h2V2h2v2h2V2h2v2h2v2h1v5h-2v2h-2v-2H6v2H4v-2H2V6h1z M4 6v2h2V6z M10 6v2h2V6z",
-  "M4 2h8v2h2v8h-2v2h-2v-2H8v2H6v-2H4v2H2V5h2z M4 6v3h3V6z M9 6v3h3V6z",
-  "M6 2h4v2h2v3h2v4h-2v2H4v-2H2V7h2V4h2z M5 7v2h2V7z M9 7v2h2V7z",
-  "M4 3h8v2h2v6h-2v2H4v-2H2V5h2z M4 6v3h3V6z M9 6v3h3V6z",
-];
-const colorOrder = ["#c0fc78", "#bda8ff", "#ffb57a", "#78d9ef"];
 function renderMembers() {
-  $("count").textContent = players.length + " / 4";
   $("players").replaceChildren();
   for (const p of players) {
     const row = element("div", "person");
     const avatar = element("span", "avatar");
     avatar.style.background = p.color;
-    avatar.innerHTML =
-      '<svg viewBox="0 0 16 16" aria-hidden="true"><path fill-rule="evenodd" d="' +
-      avatars[Math.max(0, colorOrder.indexOf(p.color))] +
-      '"/></svg>';
-    row.append(avatar, element("span", "person-name", p.name));
+    row.append(avatar);
     if (p.id === room.sessionId) {
-      row.append(element("span", "you", "you"));
-      const edit = element("button", "edit");
-      edit.ariaLabel = "Edit your name";
-      edit.innerHTML = '<svg><use href="#edit"/></svg>';
+      const edit = element("button", "person-name", p.name);
+      edit.setAttribute("aria-label", "Edit your name");
+      edit.title = "Edit your name";
       edit.onclick = () => {
         $("nameInput").value = p.name;
         $("nameDialog").showModal();
         $("nameInput").select();
       };
-      row.append(edit);
+      row.append(edit, element("span", "you", "you"));
+    } else {
+      row.append(element("span", "person-name", p.name));
     }
     if (p.id === session.host) row.append(element("span", "label", "Host"));
     if (scores[p.id] !== undefined)
       row.append(element("span", "score", scores[p.id] + " pt"));
     $("players").append(row);
-  }
-  $("seats").replaceChildren();
-  if (players.length < 4) {
-    const remaining = 4 - players.length;
-    const seat = element("div", "empty-seat");
-    seat.append(
-      element("span", "empty-icon", "+"),
-      element(
-        "span",
-        "seat",
-        remaining + (remaining === 1 ? " open seat" : " open seats"),
-      ),
-    );
-    $("seats").append(seat);
   }
   for (const [id, node] of markers)
     if (!players.some((p) => p.id === id)) {
@@ -304,7 +246,7 @@ function openUpload() {
     : "Upload one self-contained HTML file to start a session for everyone.";
   $("library").showModal();
 }
-$("cartridges").onclick = openUpload;
+$("start").onclick = openUpload;
 async function share(html, filename, rulesFile) {
   if (!html.trim() || new Blob([html]).size > 96 * 1024)
     throw Error("Choose a nonempty HTML file under 96 KiB.");
@@ -342,10 +284,8 @@ $("demo").onclick = async () => {
     note(error.message);
   }
 };
-$("start").onclick = () => {
-  if (!connected) return;
-  if (!session.game) openUpload();
-  else room.send("start", session.game.id);
+$("replay").onclick = () => {
+  if (connected) room.send("start", session.game.id);
 };
 $("chatForm").onsubmit = (e) => {
   e.preventDefault();
@@ -362,14 +302,6 @@ $("nameForm").onsubmit = (e) => {
   room.send("rename", n);
   localStorage.setItem("sidequest-name", n);
   $("nameDialog").close();
-};
-$("expandBtn").onclick = async () => {
-  try {
-    if (document.fullscreenElement) await document.exitFullscreen();
-    else await $("machine").requestFullscreen();
-  } catch {
-    note("Fullscreen is unavailable in this browser");
-  }
 };
 $("invite").onclick = async () => {
   const u = new URL(location.href);
@@ -405,33 +337,27 @@ $("copy").onclick = async () => {
 function disconnected(message) {
   connected = false;
   ready = false;
-  $("connection").querySelector("span").textContent = "Offline";
   $("invite").disabled = true;
   $("start").disabled = true;
+  $("replay").hidden = true;
   $("message").disabled = true;
-  $("roundStatus").textContent = "Party unavailable";
-  $("roundHint").textContent = message;
-  $("sessionStatus").textContent = "Disconnected";
-  const button = $("start");
-  button.disabled = false;
-  button.querySelector("span").textContent = "New party";
-  button.onclick = () => location.assign("/");
+  $("offline").querySelector("span").textContent = message;
+  $("offline").hidden = false;
 }
 async function connect() {
   const client = new Colyseus.Client(location.origin.replace(/^http/, "ws"));
-  const code = new URL(location.href).searchParams.get("party");
+  const url = new URL(location.href);
+  const code = (
+    url.pathname.split("/")[2] || url.searchParams.get("party")
+  )?.toUpperCase();
   const options = { name: localStorage.getItem("sidequest-name") || "" };
   try {
     room = code
       ? await client.joinById(code, options)
       : await client.create("party", options);
     connected = true;
-    const url = new URL(location.href);
-    url.searchParams.set("party", room.roomId);
-    history.replaceState(null, "", url);
-    $("roomCode").textContent = "ROOM / " + room.roomId;
-    $("sessionStatus").textContent = "Party server online";
-    $("connection").querySelector("span").textContent = "Connected";
+    history.replaceState(null, "", "/party/" + room.roomId);
+    $("message").disabled = false;
     $("invite").disabled = false;
     room.onMessage("welcome", (m) => {
       players = m.people;
