@@ -1,0 +1,579 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width,initial-scale=1" />
+    <title>Neon Snake · Sidequest</title>
+    <style>
+      * {
+        box-sizing: border-box;
+      }
+      html,
+      body {
+        margin: 0;
+        height: 100%;
+        background: #0d1612;
+        color: #edffdc;
+        font-family: system-ui, sans-serif;
+      }
+      body {
+        display: grid;
+        place-items: center;
+      }
+      .game {
+        position: relative;
+        width: min(100%, 150vh);
+        aspect-ratio: 36/20;
+        overflow: hidden;
+      }
+      .embedded .game {
+        width: 100%;
+        height: 100%;
+        aspect-ratio: auto;
+      }
+      canvas {
+        width: 100%;
+        height: 100%;
+        display: block;
+        touch-action: none;
+      }
+      .overlay {
+        position: absolute;
+        inset: 0;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        flex-direction: column;
+        pointer-events: none;
+        text-align: center;
+      }
+      .overlay[hidden],
+      button[hidden],
+      .help[hidden] {
+        display: none;
+      }
+      .title {
+        width: clamp(100px, 38%, 360px);
+        filter: drop-shadow(0 4px 0 #243729);
+        overflow: visible;
+      }
+      .help,
+      .status {
+        font:
+          650 clamp(9px, 1.5vw, 14px) ui-monospace,
+          monospace;
+        letter-spacing: 0.13em;
+        text-transform: uppercase;
+      }
+      .help {
+        color: #c4d3c8;
+        margin-top: 6%;
+      }
+      .status {
+        font-size: clamp(18px, 4vw, 42px);
+        color: #ceffa4;
+        background: #101a15e8;
+        padding: 0.3em 0.65em;
+      }
+      .solo-action {
+        pointer-events: auto;
+        margin: 14px 0 0;
+        border: 0;
+        color: #15230f;
+        background: #bdfe80;
+        padding: 12px 26px;
+        border-radius: 5px;
+        font-weight: 750;
+        font-size: 15px;
+        cursor: pointer;
+      }
+      .corners {
+        position: absolute;
+        inset: 4.5%;
+        pointer-events: none;
+        background:
+          linear-gradient(#57705b, #57705b) left top/12px 1px,
+          linear-gradient(#57705b, #57705b) left top/1px 12px,
+          linear-gradient(#57705b, #57705b) right bottom/12px 1px,
+          linear-gradient(#57705b, #57705b) right bottom/1px 12px;
+        background-repeat: no-repeat;
+      }
+      .embedded .help {
+        font-size: clamp(8px, 1.5vw, 14px);
+        margin-top: 4%;
+      }
+    </style>
+  </head>
+  <body>
+    <main class="game">
+      <canvas aria-label="Neon Snake arena"></canvas>
+      <div class="corners"></div>
+      <div class="overlay" id="overlay">
+        <svg
+          class="title"
+          id="title"
+          role="img"
+          aria-label="Neon Snake"
+          viewBox="0 0 32 17"
+          shape-rendering="crispEdges"
+        ></svg
+        ><span class="help" id="hint">Arrow keys / WASD to steer</span
+        ><strong id="status" class="status" hidden></strong
+        ><button class="solo-action" id="soloAction" hidden>
+          Start solo round
+        </button>
+      </div>
+    </main>
+    <script>
+      "use strict";
+      const W = 36,
+        H = 20,
+        STEP = 145;
+      const vectors = {
+        up: [0, -1],
+        right: [1, 0],
+        down: [0, 1],
+        left: [-1, 0],
+      };
+      const spawns = [
+        [5, 5, "right"],
+        [30, 14, "left"],
+        [5, 14, "right"],
+        [30, 5, "left"],
+      ];
+      const key = ([x, y]) => x + "," + y;
+      function nextRandom(s) {
+        s.seed = (Math.imul(1664525, s.seed) + 1013904223) >>> 0;
+        return s.seed / 4294967296;
+      }
+      function spawnFood(s) {
+        const occupied = new Set([
+          ...s.snakes.flatMap((p) => p.cells.map(key)),
+          ...s.food.map(key),
+        ]);
+        const free = [];
+        for (let y = 0; y < H; y++)
+          for (let x = 0; x < W; x++)
+            if (!occupied.has(key([x, y]))) free.push([x, y]);
+        if (free.length)
+          s.food.push(free[Math.floor(nextRandom(s) * free.length)]);
+      }
+      function initial(players, seed) {
+        const s = {
+          seed,
+          tick: 0,
+          countdown: 16,
+          over: false,
+          winner: null,
+          food: [],
+          snakes: players.map((p, i) => {
+            const [x, y, dir] = spawns[i],
+              [dx, dy] = vectors[dir];
+            return {
+              id: p.id,
+              name: p.name,
+              color: p.color,
+              dir,
+              score: 0,
+              alive: true,
+              cells: [0, 1, 2, 3].map((n) => [x - dx * n, y - dy * n]),
+            };
+          }),
+        };
+        for (let i = 0; i < Math.max(2, players.length); i++) spawnFood(s);
+        return s;
+      }
+      function advance(previous, inputs, connected) {
+        if (previous.over) return previous;
+        const s = structuredClone(previous);
+        s.tick++;
+        for (const p of s.snakes) {
+          if (!connected.includes(p.id)) p.alive = false;
+          const next = inputs[p.id],
+            a = vectors[next],
+            b = vectors[p.dir];
+          if (a && a[0] * b[0] + a[1] * b[1] === 0) p.dir = next;
+        }
+        if (s.countdown > 0) {
+          s.countdown--;
+          return s;
+        }
+        const plans = s.snakes
+          .filter((p) => p.alive)
+          .map((p) => {
+            const head = p.cells[0],
+              d = vectors[p.dir],
+              cell = [head[0] + d[0], head[1] + d[1]];
+            return {
+              p,
+              cell,
+              k: key(cell),
+              grows: s.food.some((f) => key(f) === key(cell)),
+            };
+          });
+        const occupied = new Set(
+          plans.flatMap(({ p, grows }) =>
+            (grows ? p.cells : p.cells.slice(0, -1)).map(key),
+          ),
+        );
+        const heads = new Map();
+        for (const { k } of plans) heads.set(k, (heads.get(k) || 0) + 1);
+        let eaten = 0;
+        for (const { p, cell, k, grows } of plans) {
+          const [x, y] = cell;
+          if (
+            x < 0 ||
+            x >= W ||
+            y < 0 ||
+            y >= H ||
+            occupied.has(k) ||
+            heads.get(k) > 1
+          ) {
+            p.alive = false;
+            continue;
+          }
+          p.cells.unshift(cell);
+          if (grows) {
+            p.score++;
+            s.food = s.food.filter((f) => key(f) !== k);
+            eaten++;
+          } else p.cells.pop();
+        }
+        for (let i = 0; i < eaten; i++) spawnFood(s);
+        const live = s.snakes.filter((p) => p.alive);
+        if (!live.length || (s.snakes.length > 1 && live.length === 1)) {
+          s.over = true;
+          s.winner = live[0]?.id || null;
+        }
+        return s;
+      }
+
+      const canvas = document.querySelector("canvas"),
+        ctx = canvas.getContext("2d");
+      let state = null;
+      function paint() {
+        const width = canvas.clientWidth,
+          height = canvas.clientHeight,
+          scale = Math.min(devicePixelRatio || 1, 2);
+        if (!width || !height) return;
+        canvas.width = width * scale;
+        canvas.height = height * scale;
+        ctx.setTransform(canvas.width / W, 0, 0, canvas.height / H, 0, 0);
+        ctx.fillStyle = "#101917";
+        ctx.fillRect(0, 0, W, H);
+        const glow = ctx.createRadialGradient(18, 10, 1, 18, 10, 25);
+        glow.addColorStop(0, "#1b2821");
+        glow.addColorStop(1, "#0b1212");
+        ctx.fillStyle = glow;
+        ctx.fillRect(0, 0, W, H);
+        ctx.lineWidth = 0.024;
+        ctx.strokeStyle = "#47614e";
+        ctx.globalAlpha = 0.5;
+        ctx.beginPath();
+        for (let x = 0; x <= W; x++) {
+          ctx.moveTo(x, 0);
+          ctx.lineTo(x, H);
+        }
+        for (let y = 0; y <= H; y++) {
+          ctx.moveTo(0, y);
+          ctx.lineTo(W, y);
+        }
+        ctx.stroke();
+        ctx.globalAlpha = 1;
+        for (let x = 2; x < W; x += 4)
+          for (let y = 2; y < H; y += 4) {
+            ctx.fillStyle = "#4d6454";
+            ctx.fillRect(x - 0.09, y - 0.018, 0.18, 0.036);
+            ctx.fillRect(x - 0.018, y - 0.09, 0.036, 0.18);
+          }
+        const preview = [
+          {
+            color: "#bafb74",
+            dir: "down",
+            cells: [
+              [7, 9],
+              [7, 8],
+              [7, 7],
+              [7, 6],
+              [6, 6],
+              [5, 6],
+              [4, 6],
+              [4, 5],
+              [4, 4],
+              [3, 4],
+              [2, 4],
+            ],
+          },
+          {
+            color: "#ac99ee",
+            dir: "left",
+            cells: [
+              [27, 14],
+              [28, 14],
+              [29, 14],
+              [30, 14],
+              [30, 13],
+              [30, 12],
+              [31, 12],
+              [32, 12],
+              [33, 12],
+              [33, 11],
+              [33, 10],
+            ],
+          },
+        ];
+        for (const p of state?.snakes || preview) {
+          ctx.globalAlpha = p.alive === false ? 0.18 : 1;
+          p.cells.forEach(([x, y], i) => {
+            ctx.fillStyle = p.color;
+            ctx.fillRect(x + 0.05, y + 0.05, 0.9, 0.9);
+            ctx.fillStyle = "#13211b";
+            ctx.globalAlpha *= 0.2;
+            ctx.fillRect(x + 0.12, y + 0.69, 0.75, 0.13);
+            ctx.globalAlpha /= 0.2;
+            if (i === 0) {
+              ctx.fillStyle = "#152219";
+              const eyes = {
+                left: [
+                  [0.15, 0.17],
+                  [0.15, 0.66],
+                ],
+                right: [
+                  [0.67, 0.17],
+                  [0.67, 0.66],
+                ],
+                up: [
+                  [0.16, 0.15],
+                  [0.66, 0.15],
+                ],
+                down: [
+                  [0.16, 0.66],
+                  [0.66, 0.66],
+                ],
+              };
+              for (const [a, b] of eyes[p.dir])
+                ctx.fillRect(x + a, y + b, 0.17, 0.17);
+            }
+          });
+          ctx.globalAlpha = 1;
+        }
+        for (const [x, y] of state?.food || [
+          [10, 3],
+          [24, 7],
+          [8, 15],
+          [31, 3],
+        ]) {
+          ctx.fillStyle = "#fca57c";
+          ctx.fillRect(x + 0.2, y + 0.32, 0.63, 0.45);
+          ctx.fillRect(x + 0.34, y + 0.2, 0.34, 0.7);
+          ctx.fillStyle = "#c6f288";
+          ctx.fillRect(x + 0.55, y + 0.04, 0.2, 0.22);
+        }
+      }
+      new ResizeObserver(paint).observe(canvas);
+
+      const embedded = parent !== window;
+      document.body.classList.toggle("embedded", embedded);
+      let origin = document.referrer ? new URL(document.referrer).origin : null;
+      const bridge = "sidequest/1";
+      const send = (type, data = {}) => {
+        if (embedded) parent.postMessage({ bridge, type, ...data }, origin ?? "*");
+      };
+      const glyphs = {
+        N: ["10001", "11001", "10101", "10011", "10001", "10001", "10001"],
+        E: ["11111", "10000", "10000", "11110", "10000", "10000", "11111"],
+        O: ["01110", "11011", "10001", "10001", "10001", "11011", "01110"],
+        S: ["01111", "11000", "10000", "01110", "00001", "00011", "11110"],
+        A: ["01110", "11011", "10001", "11111", "10001", "10001", "10001"],
+        K: ["10011", "10110", "11100", "11000", "11100", "10110", "10011"],
+      };
+      const title = document.querySelector("#title");
+      function pixelWord(word, y, color) {
+        let d = "";
+        [...word].forEach((letter, i) =>
+          glyphs[letter].forEach((row, dy) =>
+            [...row].forEach((bit, dx) => {
+              if (bit === "1")
+                d +=
+                  "M" +
+                  ((32 - (word.length * 6 - 1)) / 2 + i * 6 + dx) +
+                  " " +
+                  (y + dy) +
+                  "h1v1h-1z";
+            }),
+          ),
+        );
+        const path = document.createElementNS(
+          "http://www.w3.org/2000/svg",
+          "path",
+        );
+        path.setAttribute("d", d);
+        path.setAttribute("fill", color);
+        title.append(path);
+      }
+      pixelWord("NEON", 0, "#c7ff8c");
+      pixelWord("SNAKE", 10, "#bba6f5");
+      const solo = { id: "solo", name: "You", color: "#bafb74" };
+      let session = "",
+        epoch = 0,
+        host = false,
+        players = [],
+        connected = [],
+        timer,
+        inputs = {},
+        authoritative = null;
+      function summary(s) {
+        return {
+          finished: s.over,
+          score: Object.fromEntries(s.snakes.map((p) => [p.id, p.score])),
+          result: s.winner
+            ? s.snakes.find((p) => p.id === s.winner)?.name + " wins!"
+            : s.snakes.length === 1
+              ? "Game over"
+              : "Draw game",
+        };
+      }
+      function show(s) {
+        state = s;
+        paint();
+        const status = document.querySelector("#status"),
+          hint = document.querySelector("#hint");
+        title.style.display = s ? "none" : "block";
+        hint.hidden = Boolean(s);
+        document.querySelector("#overlay").hidden = Boolean(
+          s && !s.over && !s.countdown,
+        );
+        status.hidden = !s || (!s.over && !s.countdown);
+        status.style.display = status.hidden ? "none" : "block";
+        status.textContent = s
+          ? s.over
+            ? summary(s).result
+            : String(Math.ceil((s.countdown * STEP) / 1000))
+          : "";
+        hint.textContent = embedded
+          ? "Ready to play"
+          : "Arrow keys / WASD to steer";
+        const button = document.querySelector("#soloAction");
+        button.hidden = embedded || Boolean(s && !s.over);
+        button.textContent = s?.over ? "Play again" : "Start solo round";
+      }
+      function publish() {
+        const info = summary(authoritative);
+        if (embedded)
+          send("checkpoint", {
+            session,
+            epoch,
+            tick: authoritative.tick,
+            state: authoritative,
+            finished: info.finished,
+          });
+        else show(authoritative);
+        if (info.finished) clearInterval(timer);
+      }
+      function run(snapshot) {
+        clearInterval(timer);
+        inputs = {};
+        authoritative =
+          snapshot ||
+          initial(players, crypto.getRandomValues(new Uint32Array(1))[0]);
+        if (!snapshot) publish();
+        if (authoritative.over) return;
+        timer = setInterval(() => {
+          authoritative = advance(authoritative, inputs, connected);
+          inputs = {};
+          publish();
+        }, STEP);
+      }
+      function input(dir) {
+        if (embedded) send("input", { session, value: dir });
+        else inputs.solo = dir;
+      }
+      const directions = {
+        ArrowUp: "up",
+        ArrowDown: "down",
+        ArrowLeft: "left",
+        ArrowRight: "right",
+        w: "up",
+        a: "left",
+        s: "down",
+        d: "right",
+      };
+      function keyDown(key) {
+        const dir = directions[key];
+        if (dir) input(dir);
+        return Boolean(dir);
+      }
+      window.addEventListener("keydown", (e) => {
+        if (keyDown(e.key)) e.preventDefault();
+      });
+      let lastCursor = 0,
+        swipe;
+      canvas.onpointermove = (e) => {
+        if (performance.now() - lastCursor < 35) return;
+        lastCursor = performance.now();
+        const r = canvas.getBoundingClientRect();
+        send("cursor", {
+          point: {
+            x: (e.clientX - r.left) / r.width,
+            y: (e.clientY - r.top) / r.height,
+          },
+        });
+      };
+      canvas.onpointerleave = () => send("cursor", { point: null });
+      canvas.onpointerdown = (e) => {
+        swipe = [e.clientX, e.clientY];
+      };
+      canvas.onpointerup = (e) => {
+        if (!swipe) return;
+        const dx = e.clientX - swipe[0],
+          dy = e.clientY - swipe[1];
+        swipe = null;
+        if (Math.max(Math.abs(dx), Math.abs(dy)) > 12)
+          input(
+            Math.abs(dx) > Math.abs(dy)
+              ? dx > 0
+                ? "right"
+                : "left"
+              : dy > 0
+                ? "down"
+                : "up",
+          );
+      };
+      window.addEventListener("message", (e) => {
+        const m = e.data;
+        if (!embedded || e.source !== parent || (origin && e.origin !== origin) || m?.bridge !== bridge)
+          return;
+        if (m.type === "configure") {
+          origin = e.origin;
+          clearInterval(timer);
+          session = m.session;
+          epoch = m.epoch;
+          host = m.isHost;
+          players = m.participants;
+          connected = m.connected;
+          inputs = {};
+          show(m.latest?.state || null);
+          if (m.latest)
+            send("summary", { session, ...summary(m.latest.state) });
+          if (host && m.status === "playing") run(m.latest?.state);
+        } else if (m.session === session) {
+          if (m.type === "render") {
+            show(m.state);
+            send("summary", { session, ...summary(m.state) });
+          }
+          if (m.type === "members") connected = m.connected;
+          if (m.type === "input" && host && m.epoch === epoch)
+            inputs[m.id] = m.value;
+          if (m.type === "key") keyDown(m.key);
+        }
+      });
+      document.querySelector("#soloAction").onclick = () => {
+        players = [solo];
+        connected = ["solo"];
+        run(null);
+      };
+      show(null);
+      send("ready");
+    </script>
+  </body>
+</html>

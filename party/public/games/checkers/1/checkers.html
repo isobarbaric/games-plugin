@@ -1,0 +1,259 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Checkers</title>
+<style>
+*{box-sizing:border-box}
+:root{color-scheme:dark;font-family:system-ui,sans-serif;background:#15241f;color:#f5eedf}
+body{margin:0}
+main{height:100vh;height:100dvh;display:flex;align-items:center;justify-content:center;gap:clamp(12px,4vw,60px);padding:2vmin}
+aside{width:clamp(105px,24vw,245px)}
+h1{margin:0;font:500 clamp(22px,5vw,64px)/1 Georgia,serif;letter-spacing:-.04em}
+#players{margin:clamp(5px,3vh,23px) 0;padding:0;list-style:none}
+li{display:flex;align-items:center;gap:.55em;padding:.38em 0;border-bottom:1px solid #eef5d82b;font-size:clamp(10px,1.8vw,16px)}
+.seat-button{appearance:none;width:100%;border:1px solid #acc3b0;border-radius:4px;padding:.55em .65em;background:#243c31;color:inherit;text-align:left;font:inherit;cursor:pointer}
+.seat-button:disabled{border-color:transparent;background:transparent;cursor:default}
+.seat-button:focus-visible{outline:2px solid #ffdb80}
+li::before{content:"";width:.8em;height:.8em;border-radius:100%;background:var(--disc);flex:none}
+.red{--disc:#dc7257;--ink:#713b2f;--edge:#8c4434}
+.ivory{--disc:#f4e4bd;--ink:#826d44;--edge:#ac976d}
+h2{font-size:clamp(13px,2.1vw,22px);margin:.55em 0 .2em}
+p{font-size:clamp(10px,1.6vw,15px);line-height:1.35;color:#c7d4c6;margin:0}
+#board{width:min(94vh,65vw);width:min(94dvh,65vw);aspect-ratio:1;display:grid;grid-template-columns:repeat(8,1fr);grid-template-rows:repeat(8,1fr);padding:clamp(3px,.8vmin,8px);background:#384e42;box-shadow:0 4px 18px #09151066}
+.cell{appearance:none;border:0;border-radius:0;padding:0;min-width:0;min-height:0;display:grid;place-items:center;background:#cdd3b7;position:relative;touch-action:manipulation}
+.dark{background:#587664}
+.piece{width:77%;height:77%;border-radius:50%;background:var(--disc);box-shadow:inset 0 -.35vmin var(--edge),0 .28vmin .42vmin #17231888;display:grid;place-items:center;pointer-events:none}
+.piece::after{content:"";border:1px solid var(--edge);width:68%;height:68%;border-radius:50%;display:grid;place-items:center}
+.king::after{content:"♛";line-height:1;font-size:min(5.5vh,3.8vw);color:var(--ink)}
+.selected{box-shadow:inset 0 0 0 .6vmin #ffdb80}
+.target::after{content:"";background:#ffe4a3;width:23%;height:23%;border-radius:50%}
+.cell:focus-visible{outline:2px solid #ffdb80;outline-offset:-2px;z-index:1}
+.can-move,.target{cursor:pointer}
+#again{margin-top:8px;border:1px solid #c7d4c6;background:transparent;color:inherit;border-radius:4px;padding:.4em .7em;cursor:pointer}
+@media(max-aspect-ratio:4/5){main{flex-direction:column;gap:14px}aside{width:min(94vw,64vh)}#board{width:min(94vw,64vh)}#players{display:flex;gap:15px;margin:5px 0}h1{font-size:28px}}
+</style>
+</head>
+<body>
+<main>
+<aside>
+<h1>Checkers</h1>
+<ul id="players"><li class="red"><button class="seat-button" id="red">Choose Red</button></li><li class="ivory"><button class="seat-button" id="ivory">Choose Ivory</button></li></ul>
+<h2 id="status" aria-live="polite"></h2><p id="hint"></p>
+<button id="again" hidden>Play again</button>
+</aside>
+<div id="board" role="group" aria-label="Checkers board"></div>
+</main>
+<script id="rules">
+const directions = [-1, 1];
+function initialState() {
+  const board = Array.from({length:64}, (_, i) => {
+    const r = Math.floor(i / 8), c = i % 8;
+    if ((r+c)%2 === 0) return 0;
+    return r < 3 ? -1 : r > 4 ? 1 : 0;
+  });
+  return {board, turn:1, chain:null, tick:0, winner:0, seats:{1:null, "-1":null}};
+}
+function bothSeated(state) {
+  return Boolean(state.seats[1] && state.seats[-1]);
+}
+function chooseSide(state, side, player) {
+  if (state.winner || (side !== 1 && side !== -1) || !player || state.seats[side] || state.seats[-side]?.id === player.id) return;
+  return {...state, seats:{...state.seats, [side]:player}, tick:state.tick+1};
+}
+function legalMoves(state) {
+  if (state.winner) return [];
+  const jumps = [], steps = [];
+  state.board.forEach((piece, from) => {
+    if (Math.sign(piece) !== state.turn || (state.chain !== null && state.chain !== from)) return;
+    const r = Math.floor(from/8), c = from%8;
+    const rows = Math.abs(piece) === 2 ? directions : [-state.turn];
+    for (const dr of rows) for (const dc of directions) {
+      const y = r+dr, x = c+dc;
+      if (y<0 || y>7 || x<0 || x>7) continue;
+      const near = y*8+x, occupant = state.board[near];
+      if (!occupant && state.chain === null) steps.push({from,to:near});
+      const yy = y+dr, xx = x+dc;
+      if (Math.sign(occupant) === -state.turn && yy>=0 && yy<8 && xx>=0 && xx<8 && !state.board[yy*8+xx])
+        jumps.push({from,to:yy*8+xx,over:near});
+    }
+  });
+  return jumps.length ? jumps : steps;
+}
+function applyMove(state, value) {
+  if (!bothSeated(state) || value?.tick !== state.tick) return;
+  const move = legalMoves(state).find(m => m.from === value.from && m.to === value.to);
+  if (!move) return;
+  const {from,to,over} = move, board = state.board.slice(), side = state.turn;
+  const promoted = Math.abs(board[from]) === 1 && (side === 1 ? to < 8 : to >= 56);
+  board[to] = promoted ? 2*side : board[from];
+  board[from] = 0;
+  const next = {...state, board, tick:state.tick+1, chain:null};
+  if (over !== undefined) {
+    board[over] = 0;
+    if (!promoted) {
+      next.chain = to;
+      if (legalMoves(next).length) return next;
+    }
+  }
+  next.chain = null;
+  next.turn = -side;
+  if (!legalMoves(next).length) next.winner = side;
+  return next;
+}
+</script>
+<script>
+const $ = id => document.getElementById(id);
+const embedded = parent !== window;
+let origin = document.referrer ? new URL(document.referrer).origin : null;
+let config = null, state = embedded ? null : initialState(), selected = null;
+const sideName = side => side === 1 ? "Red" : "Ivory";
+// Older party shells omit selfId. Echo a local marker for UI ownership on those clients.
+const localTag = Array.from(crypto.getRandomValues(new Uint32Array(2))).join("-");
+const seat = side => state?.seats[side];
+function isMine(player) {
+  return player && (config?.selfId ? player.id === config.selfId : player.tag === localTag);
+}
+function canClaim() {
+  return state && !state.winner && (!embedded || (!!config &&
+    (!config.selfId || config.participants.some(p=>p.id===config.selfId)) &&
+    !isMine(seat(1)) && !isMine(seat(-1))));
+}
+function requestSide(side) {
+  if (!canClaim() || seat(side)) return;
+  if (embedded) post("input",{value:{type:"seat", side, tag:localTag}});
+  else {
+    const name = seat(-side) ? "Player 2" : "Player 1";
+    accept(chooseSide(state,side,{id:name,name}));
+  }
+}
+$("red").onclick = () => requestSide(1);
+$("ivory").onclick = () => requestSide(-1);
+const coord = index => "abcdefgh"[index % 8] + (8 - Math.floor(index / 8));
+function post(type, fields = {}) {
+  parent.postMessage({bridge:"sidequest/1",type,session:config?.session,...fields}, origin ?? "*");
+}
+function canPlay() {
+  return state && !state.winner && bothSeated(state) && (!embedded || isMine(seat(state.turn)));
+}
+function syncRoster() {
+  if (config.isHost && state && !state.winner) {
+    const seats = {...state.seats};
+    let changed = false;
+    for (const side of [1,-1]) {
+      if (seats[side] && !config.connected.includes(seats[side].id)) {
+        seats[side] = null;
+        changed = true;
+      }
+    }
+    if (changed) return publish({...state,seats,tick:state.tick+1});
+  }
+  draw();
+}
+const cells = Array.from({length:64}, (_, index) => {
+  const cell = document.createElement("button");
+  cell.className = "cell" + ((Math.floor(index/8)+index%8)%2 ? " dark" : "");
+  cell.onclick = () => select(index);
+  $("board").append(cell);
+  return cell;
+});
+function draw() {
+  const moves = state ? legalMoves(state) : [];
+  for (const side of [1,-1]) {
+    const player = seat(side);
+    const button = $(side === 1 ? "red" : "ivory");
+    button.textContent = player ? sideName(side)+" · "+player.name+(isMine(player)?" (you)":"") : "Choose "+sideName(side);
+    button.disabled = !!player || !canClaim();
+  }
+  cells.forEach((cell, i) => {
+    const piece = state?.board[i] || 0;
+    cell.disabled = !canPlay();
+    cell.replaceChildren();
+    if (piece) {
+      const disc = document.createElement("span");
+      disc.className = "piece " + (piece>0?"red":"ivory") + (Math.abs(piece)===2?" king":"");
+      cell.append(disc);
+    }
+    cell.setAttribute("aria-label",coord(i) + (piece ? " "+sideName(Math.sign(piece))+(Math.abs(piece)===2?" king":" piece") : " empty"));
+    cell.classList.toggle("selected",selected === i);
+    cell.classList.toggle("target",!!canPlay() && moves.some(m=>m.from===selected && m.to===i));
+    cell.classList.toggle("can-move",!!canPlay() && moves.some(m=>m.from===i));
+  });
+  let title = "Joining game…", hint = "";
+  if (state?.winner) {
+    title = sideName(state.winner)+" wins";
+    hint = embedded ? "Choose Restart for a rematch." : "The other side has no legal move.";
+  } else if (state && !bothSeated(state)) {
+    const openSide = seat(1) ? "Ivory" : "Red";
+    const claimed = seat(1) || seat(-1);
+    title = claimed && isMine(claimed) ? "Waiting for "+openSide : "Choose a side";
+    hint = !embedded ? (claimed ? "Pass the device to Player 2." : "Player 1 picks a color first.") :
+      "Play begins when both sides are taken. Red moves first.";
+    if (config?.connected.some(id=>!config.participants.some(p=>p.id===id)))
+      hint += " New arrivals can choose sides after a party restart.";
+  } else if (state) {
+    title = sideName(state.turn)+" to move";
+    hint = !canPlay() ? "Watching the board." : state.chain !== null ? "Continue jumping with the same piece." :
+      moves[0]?.over !== undefined ? "A capture is required. Select a piece, then its landing square." :
+      "Select a piece, then a highlighted square.";
+  }
+  $("status").textContent = title;
+  $("hint").textContent = hint;
+  $("again").hidden = embedded || !state?.winner;
+}
+function accept(next) {
+  state = next;
+  selected = next.chain;
+  draw();
+}
+function publish(next) {
+  accept(next);
+  post("checkpoint",{epoch:config.epoch,tick:next.tick,state:next,finished:!!next.winner});
+}
+function select(index) {
+  if (!canPlay()) return;
+  const moves = legalMoves(state);
+  const move = moves.find(m=>m.from===selected && m.to===index);
+  if (move) {
+    const value = {tick:state.tick,from:move.from,to:move.to};
+    if (embedded) post("input",{value});
+    else accept(applyMove(state,value));
+  } else {
+    selected = state.chain ?? (moves.some(m=>m.from===index) && selected!==index ? index : null);
+    draw();
+  }
+}
+$("again").onclick = () => accept(initialState());
+addEventListener("message", event => {
+  const m = event.data;
+  if (!embedded || event.source!==parent || (origin && event.origin!==origin) || m?.bridge!=="sidequest/1") return;
+  if (m.type==="configure") {
+    origin = event.origin;
+    const elected = config?.epoch!==m.epoch || config?.session!==m.session;
+    config = m;
+    if (m.latest && (elected || !state || m.latest.tick>state.tick)) accept(m.latest.state);
+    else if (m.isHost && (elected || !state) && !m.latest) publish(initialState());
+    syncRoster();
+    return;
+  }
+  if (!config || m.session!==config.session) return;
+  if (m.type==="members") { config.connected = m.connected; syncRoster(); }
+  if (m.type==="render" && (!state || m.state.tick>state.tick)) accept(m.state);
+  if (m.type==="input" && config.isHost && m.epoch===config.epoch && state && config.connected.includes(m.id)) {
+    const player = config.participants.find(p=>p.id===m.id);
+    if (!player) return;
+    let next;
+    if (m.value?.type === "seat") {
+      next = chooseSide(state,m.value.side,{id:player.id,name:player.name,tag:m.value.tag});
+    } else if (seat(state.turn)?.id===m.id) {
+      next = applyMove(state,m.value);
+    }
+    if (next) publish(next);
+  }
+});
+draw();
+if (embedded) post("ready");
+</script>
+</body>
+</html>

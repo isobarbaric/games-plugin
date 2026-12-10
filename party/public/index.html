@@ -1,0 +1,117 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta name="theme-color" content="#000000" />
+    <title>Party</title>
+    <link rel="icon" href="/mark.svg" />
+    <link rel="stylesheet" href="/style.css" />
+  </head>
+  <body>
+    <main class="room">
+      <section id="machine" aria-label="Shared screen">
+        <div id="arena" class="arena">
+          <iframe
+            hidden
+            sandbox="allow-scripts"
+            id="game"
+            title="Shared game"
+          ></iframe>
+          <div id="cursors"></div>
+        </div>
+      </section>
+      <aside>
+        <section class="people">
+          <div class="row">
+            <h2>People</h2>
+            <button id="invite" disabled>Invite</button>
+          </div>
+          <div id="players"></div>
+        </section>
+        <section class="chat">
+          <div class="row">
+            <h2>Chat</h2>
+            <button id="start" disabled>Upload HTML</button>
+            <button id="restart" hidden title="Start a fresh round for everyone">Restart</button>
+          </div>
+          <div id="feed" role="log" aria-label="Party chat"></div>
+          <div id="offline" hidden role="status">
+            <span></span> <a href="/">New party</a>
+          </div>
+          <form id="chatForm">
+            <input
+              id="message"
+              maxlength="400"
+              aria-label="Chat message"
+              placeholder="Message…"
+              autocomplete="off"
+              disabled
+            /><button aria-label="Send message" id="send">↑</button>
+          </form>
+        </section>
+      </aside>
+    </main>
+    <dialog id="inviteDialog">
+      <form method="dialog">
+        <button class="close" aria-label="Close">×</button>
+      </form>
+      <h2>Invite to party</h2>
+      <p id="inviteHelp">
+        Open this link in another browser to join this party.
+      </p>
+      <input id="inviteUrl" readonly aria-label="Party invite link" /><button
+        class="invite"
+        id="copy"
+      >
+        Copy link
+      </button>
+    </dialog>
+    <dialog id="library">
+      <form method="dialog">
+        <button class="close" aria-label="Close cartridges">×</button>
+      </form>
+      <h2>Share a game</h2>
+      <p id="uploadHint">
+        Upload one self-contained HTML file to start a session for everyone.
+      </p>
+      <details>
+        <summary>Include game rules (optional)</summary>
+        <label
+          >JSON data or rules<input
+            type="file"
+            id="rulesFile"
+            accept=".json,application/json"
+        /></label>
+      </details>
+      <label class="file-label"
+        >Choose HTML file<input
+          type="file"
+          id="gameFile"
+          accept=".html,.htm,text/html" /></label
+      ><small
+        >Trusted HTML up to 96 KiB. Shared gameplay uses the party
+        bridge.</small
+      ><button type="button" id="demo" class="pick-game">Try Neon Snake</button>
+    </dialog>
+    <dialog id="nameDialog">
+      <form id="nameForm">
+        <h2>Your player name</h2>
+        <input
+          aria-label="Your name"
+          id="nameInput"
+          maxlength="20"
+          required
+          autocomplete="off"
+        />
+        <div class="actions">
+          <button type="button" id="cancelName">Cancel</button
+          ><button class="invite">Save</button>
+        </div>
+      </form>
+    </dialog>
+    <div id="toast" role="status"></div>
+    <script src="/room-client.js"></script>
+    <script type="module" src="/party.js"></script>
+  </body>
+</html>
