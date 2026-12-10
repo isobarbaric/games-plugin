@@ -4,11 +4,11 @@ A self-hosted party for up to four browsers. The room shares chat, board-relativ
 
 ## Play
 
-From the repository’s `party/` directory, with Node.js 22 or newer, run `npm ci` and `npm start`, then open **http://localhost:4317**. Opening the root creates a party at `/party/<id>`. Opening that path directly joins the room. After a room expires, opening its invite creates a fresh lobby at the same URL with an empty game screen and chat history. Use **Invite** to copy the room link. Other tabs can use the address from the browser bar. Devices on the same Wi-Fi can use the LAN invite when the host firewall permits port 4317.
+From the repository’s `party/` directory, with Node.js 22 or newer, run `npm ci` and `npm start`, then open **http://localhost:4317**. Opening the root creates a party at `/party/<id>`. Opening that path directly joins the room. After a room expires, opening its invite creates a fresh lobby at the same URL with an empty game screen and chat history. Click the link icon beside **People** to copy the room URL. Other tabs can use the address from the browser bar. Devices on the same Wi-Fi can use the LAN invite when the host firewall permits port 4317.
 
-The party starts with a black screen, member cursors and chat. An invite link grants access without an account. **Any member** can choose **Upload HTML**, optionally attach a JSON rules/data file, and choose one self-contained HTML game. The upload starts a session immediately, pins the game and rules by content hash, and makes the uploader the initial simulation host. Uploading another HTML file replaces the session while preserving the party URL, members, and chat. Any member can select **Restart** during or after play to host a fresh round of the same game with the same rules. The party URL, roster, and chat carry over. Concurrent uploads or restarts from an outdated session are rejected.
+**Browse games** opens a selection of bundled games from the empty lobby or the toolbar above an active game. **Preview** lets one player try a game privately. **Play in party** starts a fresh copy for everyone through the upload API. An invite link grants access without an account. Use **Play next** above the shared screen to request a game from the connected catalog. To load a specific HTML game and optional JSON rules, use the [party upload API](#upload-a-game-over-http). The upload starts a session immediately and pins the game and rules by content hash. Any member can select **Restart** during or after play to host a fresh round of the same game with the same rules. The party URL, roster, and chat carry over. Concurrent uploads or restarts from an outdated session are rejected.
 
-**Try Snake:** choose **Upload HTML** and select [snake.html](../games/snake/1/snake.html). Each player steers with arrow keys, WASD, or a swipe. A guest joining mid-round spectates until the next round. Try closing the host tab with three players in the round: the remaining two continue. In a two-player match the remaining player wins when the other leaves.
+**Try Snake:** send [snake.html](../games/snake/1/snake.html) using the upload command below. Each player steers with arrow keys, WASD, or a swipe. A guest joining mid-round spectates until the next round. Try closing the host tab with three players in the round: the remaining two continue. In a two-player match the remaining player wins when the other leaves.
 
 **Offline solo:** double-click the same Snake HTML, then choose **Start solo round**. All game code, styles, and artwork live in this file.
 
@@ -62,7 +62,7 @@ Run `npm test` for the relay integration checks. The server keeps the uploaded H
 
 ## Cloudflare deployment
 
-Open [Sidequest Party](https://sidequest-party-dev.melbourneandrew.com/) to create a room, then share its party URL. Download a game from the [repository catalog](../games/README.md), then use the file picker or the HTTP upload endpoint to start it in a party. Each party has its own Durable Object for WebSockets and in-memory room state. Rooms expire 30 seconds after the last connection closes. An instance reset can end a room.
+Open [Sidequest Party](https://sidequest-party-dev.melbourneandrew.com/) to create a room, then share its party URL. Download a game from the [repository catalog](../games/README.md), then POST it to the HTTP upload endpoint on the party’s origin. Each party has its own Durable Object for WebSockets and in-memory room state. Rooms expire 30 seconds after the last connection closes. An instance reset can end a room.
 
 To deploy this checkout to the configured Cloudflare Worker, run `npm ci`, `npx cf auth login`, and `npm run deploy` in the `party` directory.
 
