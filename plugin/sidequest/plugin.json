@@ -1,7 +1,7 @@
 {
   "$schema": "https://agent-plugins.org/schemas/1.0.0/plugin.schema.json",
   "name": "sidequest",
-  "version": "0.3.1",
+  "version": "0.3.2",
   "description": "Build HTML games, discover catalog listings and play together in Sidequest.",
   "repository": "https://github.com/isobarbaric/games-plugin",
   "extensions": {
