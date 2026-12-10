@@ -99,6 +99,7 @@ function setSession(data) {
   renderStatus();
 }
 function renderStatus() {
+  $("nextGame").disabled = !connected;
   $("start").disabled = !connected;
   $("restart").hidden = !connected || !session?.game;
   $("machine").dataset.status = session?.status || "lobby";
@@ -286,6 +287,7 @@ $("demo").onclick = async () => {
 function startRound(expectedSession, { name, html, rules }) {
   room.send("cartridge", { expectedSession, name, html, rules });
 }
+$("nextGame").onclick = () => room.send("next_game", { session: session?.session ?? null });
 $("restart").onclick = () => {
   if (connected && session?.game) startRound(session.session, session.game);
 };
@@ -341,6 +343,7 @@ function disconnected(message) {
   ready = false;
   $("invite").disabled = true;
   $("start").disabled = true;
+  $("nextGame").disabled = true;
   $("restart").hidden = true;
   $("message").disabled = true;
   $("offline").querySelector("span").textContent = message;

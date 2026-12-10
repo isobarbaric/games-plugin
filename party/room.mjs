@@ -66,6 +66,7 @@ export const withParty = Base => class Party extends Base {
       if (client.sessionId === this.host && generation === this.epoch)
         this.lastHostPulse = Date.now();
     });
+    this.onMessage("next_game", (client, request) => this.playNext(client, request?.session));
     this.onMessage("cartridge", (client, choice) => {
       const result = this.publishGame(choice, client.sessionId);
       if (result.error) client.send("notice", result.error);
@@ -118,7 +119,32 @@ export const withParty = Base => class Party extends Base {
     });
   }
 
-  publishGame(choice, uploaderId) {
+  async playNext(client, expectedSession) {
+    if (this.loadingNext || expectedSession !== this.session || !this.people.has(client.sessionId)) return;
+    if (!this.loadNext) return client.send("notice", "The game catalog is not connected.");
+    const roster = [...this.people.keys()];
+    this.loadingNext = true;
+    try {
+      const game = await this.loadNext(roster.length, this.game);
+      if (!this.people.has(client.sessionId)) return;
+      if (this.session !== expectedSession || roster.length !== this.people.size || roster.some(id => !this.people.has(id))) {
+        client.send("notice", "The room changed. Choose Play next again.");
+        return;
+      }
+      if (!game) {
+        client.send("notice", "No other published game supports this party size.");
+        return;
+      }
+      const result = this.publishGame({ expectedSession, name: game.name, html: game.html }, client.sessionId, game.id);
+      if (result.error) client.send("notice", result.error);
+    } catch {
+      if (this.people.has(client.sessionId)) client.send("notice", "Could not load the next game. Try again.");
+    } finally {
+      this.loadingNext = false;
+    }
+  }
+
+  publishGame(choice, uploaderId, catalogId = null) {
     if (choice?.expectedSession !== this.session)
       return {
         status: 409,
@@ -143,6 +169,8 @@ export const withParty = Base => class Party extends Base {
       .digest("hex");
     this.game = {
       id: hash,
+      catalogId,
+      htmlSha256: createHash("sha256").update(choice.html).digest("hex"),
       version: hash.slice(0, 12),
       url: "cartridge:" + hash,
       html: choice.html,

@@ -16,10 +16,10 @@ async function rpc(owner: string | null, method: string, params: object) {
   return JSON.parse(data ? data.slice(6) : body);
 }
 
-test('HTTP MCP discovers exactly six tools and validates tool calls', async () => {
+test('HTTP MCP discovers the catalog and upload tools and validates tool calls', async () => {
   const tools = await rpc(null, 'tools/list', {});
   expect(tools.result.tools.map((tool: { name: string }) => tool.name).sort()).toEqual([
-    'create_game', 'get_game', 'list_games', 'publish_game', 'unpublish_game', 'update_game',
+    'complete_game_upload', 'create_game', 'get_game', 'list_games', 'prepare_game_upload', 'publish_game', 'unpublish_game', 'update_game',
   ]);
   const denied = await rpc(null, 'tools/call', { name: 'create_game', arguments: draft(), _meta: { 'openai/subject': 'forged' } });
   expect(denied.result.isError).toBe(true);

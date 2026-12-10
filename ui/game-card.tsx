@@ -18,7 +18,7 @@ export function GameCard({ listing, onOpen }: GameCardProps) {
       />
       <strong>{listing.title}</strong>
       <span className="meta">
-        {listing.play_mode === PlayMode.Solo ? "Solo" : "2 players"}
+        {listing.play_mode === PlayMode.Solo ? "Solo" : "Multiplayer"}
         {listing.tags.length > 0 &&
           ` · ${listing.tags.slice(0, 2).join(" · ")}`}
       </span>

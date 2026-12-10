@@ -1,3 +1,4 @@
+import { fetchNextGame } from "./catalog-next.mjs";
 import express from "express";
 import { AsyncLocalStorage } from "node:async_hooks";
 import { networkInterfaces } from "node:os";
@@ -12,6 +13,10 @@ const sdk = fileURLToPath(
 );
 const inviteId = new AsyncLocalStorage();
 class Party extends withParty(Room) {
+  loadNext = process.env.CATALOG_ORIGIN
+    ? (count, game) => fetchNextGame(process.env.CATALOG_ORIGIN, count, game)
+    : undefined;
+
   get publicRoomId() { return inviteId.getStore(); }
 }
 

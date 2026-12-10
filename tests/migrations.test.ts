@@ -8,7 +8,7 @@ const { database } = useTestCatalog();
 
 test('migration is repeatable and constraints survive direct SQL callers', async () => {
   await migrate(database);
-  expect((await database.query('SELECT * FROM schema_migrations')).rows).toHaveLength(1);
+  expect((await database.query('SELECT * FROM schema_migrations')).rows).toHaveLength(2);
   await expect(database.query(`INSERT INTO game_listings (id,owner_id,title,play_mode) VALUES ($1,'alice','Bad','three')`, [randomUUID()])).rejects.toThrow();
   await expect(database.query(`INSERT INTO game_listings (id,owner_id,title,play_mode,status) VALUES ($1,'alice','Bad','solo','published')`, [randomUUID()])).rejects.toThrow();
 });
@@ -26,6 +26,6 @@ test('an interrupted initial migration rolls back and can be retried', async () 
     await expect(migrate(interrupted)).rejects.toThrow('Interrupted migration');
     expect((await isolatedDatabase.query("SELECT to_regclass('game_listings') AS name")).rows[0].name).toBeNull();
     await migrate(isolatedDatabase);
-    expect((await isolatedDatabase.query('SELECT * FROM schema_migrations')).rows).toHaveLength(1);
+    expect((await isolatedDatabase.query('SELECT * FROM schema_migrations')).rows).toHaveLength(2);
   } finally { await isolated.close(); }
 });

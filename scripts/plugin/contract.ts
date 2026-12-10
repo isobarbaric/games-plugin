@@ -1,6 +1,6 @@
 export const expectedTools = [
   'list_games', 'get_game', 'create_game',
-  'update_game', 'publish_game', 'unpublish_game',
+  'prepare_game_upload', 'complete_game_upload', 'update_game', 'publish_game', 'unpublish_game',
 ];
 
 export function validateEndpoint(endpoint: string): URL {

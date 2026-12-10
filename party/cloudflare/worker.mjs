@@ -1,3 +1,4 @@
+import { fetchNextGame } from "../catalog-next.mjs";
 import { withParty } from "../room.mjs";
 import { DurableObject } from "cloudflare:workers";
 
@@ -58,6 +59,7 @@ export class PartyObject extends DurableObject {
         return {clear:() => clearTimeout(timer)};
       },
     };
+    if (this.env.CATALOG_ORIGIN) room.loadNext = (count, game) => fetchNextGame(this.env.CATALOG_ORIGIN, count, game);
     room.onCreate();
     this.room = room;
     return room;

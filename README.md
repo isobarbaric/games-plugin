@@ -156,3 +156,11 @@ Embedded UI calls tools through the MCP Apps host bridge. It respects host theme
 `pnpm dev`, `pnpm build`, and `pnpm test` build the HTML resource first. When editing UI files during development, rerun `pnpm ui:build` and reload the view. Next output tracing includes the generated HTML in the MCP function bundle. `/preview` serves the same UI with a direct, same-origin MCP client only when `CATALOG_PREVIEW=1`; it returns 404 otherwise. Keep that variable unset on hosted deployments. See [local preview](docs/local-preview.md).
 
 No component supplies game execution, rooms, uploads, bookmarks, or play history.
+
+## Game file uploads and party selection
+
+Run the catalog migrations, then configure a private Cloudflare R2 bucket using the four R2 variables in .env.example. Use an HTTPS MCP_RESOURCE_URL on the catalog origin for thumbnail links. Configure an R2 lifecycle rule to expire objects under staging/ after one day. Committed bytes use separate game-scoped, content-addressed keys.
+
+A signed-in creator calls prepare_game_upload with game_id, sha256 (hex), and an asset. Both roles require content_type and size_bytes. Cartridges also require min_players and max_players. PUT the original bytes to the returned URL using the supplied headers within 15 minutes. Call complete_game_upload with game_id, upload_id and expected_version. Each completion returns the new listing version. Upload and attach each asset before publishing a new listing. Existing published listings remain browsable without a cartridge.
+
+The party server uses the public catalog selection endpoint to retrieve a published, compatible cartridge as JSON. HTML executes only in the party's existing sandboxed frame. The thumbnail endpoint serves the active image of a published listing. See party/README.md for room configuration.
