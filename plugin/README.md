@@ -1,0 +1,35 @@
+# Games Catalog plugin
+
+This is the private plugin's source package, built on the existing Games Catalog HTTP MCP server. It adds a manifest and a conversational workflow for the six game-listing tools. It does not add a UI, deploy a server, create a database, or implement sign-in.
+
+## Package against a running server
+
+After a real HTTPS MCP endpoint and its database are available:
+
+```sh
+pnpm plugin:package https://YOUR_DEPLOYED_HOST/api/mcp
+```
+
+The command performs MCP initialization, discovers exactly the six expected tools, and verifies one anonymous `list_game_listings` call before producing `dist/plugins/games-catalog.zip`. It never calls a mutation or supplies an owner identity. A discovery-only server with a broken database fails this check.
+
+`mcp.json` is generated with the supplied, verified URL. No fake deployment address or credentials are checked into the source package. The ZIP contains exactly the plugin manifest, MCP connection, and workflow skill. The archive is reopened and its entries checked before writing.
+
+The private plugin can then be saved with Plugin Creator and installed through the host's supported flow. Saving a package does not deploy the endpoint or authenticate its users. Verify discovery and a public read again in ChatGPT after connecting. This source directory alone is not a connected plugin, and no account plugin has been created yet.
+
+## Current capability
+
+Public catalog search and game details can work without authentication. The server advertises owned reads and creator tools, but those remain unavailable until server-side authentication is configured. The workflow explains that limitation and can prepare proposed listing text in chat without claiming it was saved. It does not bypass auth or use ChatGPT metadata as ownership.
+
+Publication refers only to catalog metadata. Game execution, game rooms, prototype uploads and multiplayer integration are not available. Plugin UI surfaces and optional branding are separate follow-up work.
+
+This package is for private development, not a public directory submission. Public listing assets, policy URLs and review materials have not been prepared.
+
+## Packaging code
+
+- `scripts/plugin-package.ts`: CLI arguments, orchestration and output path.
+- `scripts/plugin/contract.ts`: required tool names and endpoint URL rules.
+- `scripts/plugin/connection.ts`: read-only MCP discovery and public-read verification.
+- `scripts/plugin/source.ts`: manifest and skill loading/validation.
+- `scripts/plugin/archive.ts`: connection generation, ZIP inventory and archive verification.
+
+The connection check requests the first catalog page with `page_size: 1` and validates the `next_page` response. The workflow uses the same numbered pagination contract documented in the root README.

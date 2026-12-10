@@ -1,0 +1,19 @@
+{
+  "$schema": "https://agent-plugins.org/schemas/1.0.0/plugin.schema.json",
+  "name": "games-catalog",
+  "version": "0.1.0",
+  "description": "Discover games and manage their marketplace listings through the Games Catalog MCP server.",
+  "repository": "https://github.com/isobarbaric/games-plugin",
+  "extensions": {
+    "com.openai": {
+      "interface": {
+        "displayName": "Games Catalog",
+        "shortDescription": "Discover and list games",
+        "longDescription": "Browse and search published game listings. When creator authentication is configured, create private drafts, edit listing metadata, and publish or unpublish your listings. Listing publication does not deploy game code. Gameplay, rooms, and multiplayer runtime integration are not available yet.",
+        "category": "Entertainment",
+        "capabilities": [],
+        "defaultPrompt": ["Find a game in the catalog.", "Show my game listings.", "Help me prepare a game listing."]
+      }
+    }
+  }
+}

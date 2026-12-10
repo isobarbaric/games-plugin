@@ -83,3 +83,35 @@ Metadata/status writes lock the owned row and check version within a service-own
 ## Verification
 
 See `VERIFICATION.md` for checks, coverage, and deployment limitations.
+
+## Private ChatGPT plugin
+
+Plugin source and connection instructions live in [plugin/README.md](plugin/README.md). Once the MCP endpoint is reachable, `pnpm plugin:package <https-mcp-url>` verifies tool discovery and a public read, then creates a private plugin archive. Auth is unchanged; creator actions remain protected.
+
+## Catalog pages
+
+`list_game_listings` uses one-based numbered pages. `page` defaults to `1`; `page_size` defaults to `20` and must be an integer from `1` to `100`. Page numbers must be positive integers.
+
+First request:
+
+```json
+{"query":"chess","owned_only":false,"page":1,"page_size":20}
+```
+
+The MCP response's `structuredContent.data` contains:
+
+```json
+{"listings":[{"id":"…","title":"…"}],"next_page":2}
+```
+
+The listings above are abbreviated; the actual response contains complete listing records. Pass the returned page number into the next request, keeping the query, ownership filter and page size the same:
+
+```json
+{"query":"chess","owned_only":false,"page":2,"page_size":20}
+```
+
+Stop when `next_page` is `null`. Empty or out-of-range pages return `{"listings":[],"next_page":null}`. No total count or total page count is computed. Restart at page 1 after changing filters or page size.
+
+The repository applies visibility and search filters first, orders by `created_at DESC, id DESC`, and uses `OFFSET (page - 1) * page_size`. It fetches one extra row to determine whether another page exists. Publication changes between calls can shift results and cause repeats or skips; pages are not snapshots. Owned queries still require authentication.
+
+These parameters paginate game listings returned by our tool. MCP's own `tools/list` discovery pagination is separate and continues to use the SDK's protocol behavior.

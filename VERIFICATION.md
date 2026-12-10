@@ -84,6 +84,22 @@ Renamed all six public MCP identifiers to the approved game-listing vocabulary i
 
 Verification: `pnpm test` (10 passed), `pnpm typecheck`, code-contracts (`--changed-since main --profile general`, 12 files, zero diagnostics), and `git diff --check` passed. Searching the source, tests, and repository documentation for the six previous tool identifiers returned no matches (rg exit 1).
 
+## Private plugin setup (stacked PR)
+
+Status: **VERIFIED WITH LIMITATIONS**. The plugin manifest, conversational workflow, and endpoint-verifying package command are implemented. Live installation remains pending a reachable HTTPS MCP endpoint and database; no plugin was uploaded and no external services were provisioned. Authentication and backend tool behavior are unchanged. UI surfaces are not included in this setup change.
+
+The packaging script uses the MCP SDK client to initialize, discover exactly six game-listing tools, and perform one public catalog read before writing an archive. The archive inventory is explicitly limited to the manifest, generated MCP connection, and skill; it is reopened and compared before writing. Credentials and local dependencies cannot enter through directory recursion. Tests exercise the client against the actual HTTP MCP handler with embedded Postgres, inspect the archive, reject credential-bearing/plaintext URLs, and reject an unavailable endpoint. The test endpoint is an in-process fixture and is not an upload target.
+
+Checks from the target checkout:
+
+- `pnpm test`: exit 0, 14 tests across two suites.
+- `pnpm typecheck`: exit 0.
+- `pnpm build`: exit 0.
+- `git diff --check`: exit 0.
+- `node /Users/krish/Desktop/code/software-engineering/packages/code-contracts/bin/code-contracts.js check --repo '/Users/krish/Documents/ChatGPT/chatgpt-plugin 2' --changed-since codex/games-catalog-backend --profile general --format json`: exit 0, zero diagnostics. Checked `scripts/plugin-package.ts`, `tests/catalog.test.ts`, and `tests/plugin-package.test.ts`. Base: `db38581c504058b76b1b0afdea26043894b1a663`; tool revision and pre-existing local modifications are as recorded above.
+
+Applied Plugin Creator's existing-server and package guidance, plus the previously loaded backend, TypeScript, and implementation-verification contracts. No new UI framework, hosting provider, or identity flow was introduced.
+
 ## Backend module split and numbered pages
 
 Input schemas now live in `listing-input.ts`; domain errors and MCP result/error conversion have separate modules. Tests are separated into reads, writes, authentication, migrations, and MCP suites with shared database and listing fixtures. No lifecycle or authorization rules changed.
@@ -91,3 +107,9 @@ Input schemas now live in `listing-input.ts`; domain errors and MCP result/error
 The approved pagination simplification replaces the cursor/limit contract with one-based `page` (default 1), `page_size` (default 20, maximum 100), and nullable `next_page`. Queries apply visibility and search before LIMIT/OFFSET with deterministic ordering. Publication changes between requests can shift later pages. No legacy cursor aliases remain; this server has no deployed consumers. Earlier cursor-specific verification entries above are historical and superseded by this check.
 
 `pnpm typecheck`, `pnpm test` (10 tests in five suites), `pnpm build`, and `git diff --check` passed. code-contracts with `--changed-since main --profile general` checked all 21 TypeScript files with zero diagnostics at the previously recorded tool revision. New pagination tests cover successive pages, exhaustion, out-of-range pages, invalid page/page-size values, search, and owner visibility. Hosted-service limitations remain unchanged.
+
+## Packaging split and final stack verification
+
+The packaging entrypoint is now 18 lines and only coordinates CLI input, endpoint verification, archive construction, and output. `scripts/plugin/contract.ts`, `connection.ts`, `source.ts`, and `archive.ts` own endpoint/tool requirements, MCP checks, source validation, and ZIP creation respectively. The plugin connection test has its own suite. Plugin instructions and smoke checks now use `page_size` and nullable `next_page`; README includes numbered-page examples and consistency limits.
+
+`pnpm typecheck`, `pnpm test` (14 tests across seven suites), `pnpm build`, and `git diff --check` passed. code-contracts with `--changed-since main --profile general` checked 28 TypeScript files with zero diagnostics. The source and plugin docs contain no obsolete cursor contract. Trailing blank lines found when the new backend tests were first staged were removed. This supersedes earlier file inventories; the external-service limitations remain unchanged.
