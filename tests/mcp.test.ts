@@ -41,6 +41,9 @@ test('catalog advertises sidebar and conversation entrypoints and serves a self-
   expect(resource.result.contents[0].mimeType).toBe('text/html;profile=mcp-app');
   expect(resource.result.contents[0].text).toContain('<title>Sidequest</title>');
   expect(resource.result.contents[0]._meta.ui.csp.connectDomains).toEqual([]);
+  const previousUri = 'ui://sidequest/browse-v5';
+  const previous = await rpc(null, 'resources/read', { uri: previousUri });
+  expect(previous.result.contents[0]).toEqual({ ...resource.result.contents[0], uri: previousUri });
   const emptyInput = await rpc(null, 'tools/call', { name: 'list_games', arguments: {} });
   expect(emptyInput.result.isError).not.toBe(true);
 });
