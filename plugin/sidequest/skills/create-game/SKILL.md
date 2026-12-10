@@ -22,6 +22,14 @@ Fit the board, score, prompts and touch controls inside a uniformly scaled 3:2 l
 - Players submit `input` with the session and a game-defined value. The host receives the relay's player ID and epoch, validates the move and advances the game. Only the host sends `checkpoint` with session, epoch, an increasing integer tick, full state and a finished flag. Include everything a promoted host needs, including timers or randomness when applicable. Restore from `latest.state` and `latest.tick` on promotion. All clients draw the accepted `render.state`.
 - Exercise the actual controls, win/loss, replay and narrow layout. For shared play, test two browsers in a local party, a late join and a host handoff. Opening details in the catalog is not a play event.
 
+## Capture the listing thumbnail
+
+When preparing a new listing or a requested cover, use the creator’s chosen artwork if supplied. Otherwise, capture a PNG of the actual game during the playtest. Keep an existing cover when editing unrelated listing details.
+
+1. Open the playable HTML and play until the core action is visible. For example, steer the snake toward food or make the first capture in checkers. For a multiplayer-only game, capture the shared board after players have joined.
+2. Frame the game at its native 3:2 aspect ratio (960 × 640 is a good starting size). Take a PNG screenshot of the **rendered game stage** using the browser’s element screenshot or a screenshot clipped to the stage bounds. Include the in-game HUD and exclude browser chrome, party chat, and surrounding margins.
+3. Open the saved PNG at card size. Check that the main action is recognizable and stays visible in a centered crop. If the file exceeds 4 MiB, reduce the dimensions proportionally and export again. Deliver the PNG alongside the HTML. When attaching it to a listing, use role `thumbnail` and content type `image/png` in **Attach files** below.
+
 ## Deliver or launch
 
 Give the user the playable HTML and its controls. For a requested room launch, follow [Play Games](../play-games/SKILL.md#start-a-round).
