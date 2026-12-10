@@ -4,14 +4,15 @@ import { buildPluginArchive } from '../scripts/plugin/archive';
 import { validateEndpoint } from '../scripts/plugin/contract';
 import { verifyCatalog } from '../scripts/plugin/connection';
 
-test('private archive contains only manifest, icons, connection and workflow', async () => {
+test('private archive contains only manifest, icons, connection and both skill bundles', async () => {
   const archive = await buildPluginArchive(new URL('https://catalog.example/api/mcp'));
   const files = unzipSync(archive);
   expect(Object.keys(files).sort()).toEqual([
     'games-catalog/assets/games-dark.svg', 'games-catalog/assets/games.svg',
     'games-catalog/mcp.json', 'games-catalog/plugin.json',
-    'games-catalog/skills/create-game/SKILL.md', 'games-catalog/skills/create-game/assets/blackout.html',
-    'games-catalog/skills/manage-game-listings/SKILL.md',
+    'games-catalog/skills/create-game/SKILL.md', 'games-catalog/skills/create-game/agents/openai.yaml',
+    'games-catalog/skills/create-game/assets/blackout.html',
+    'games-catalog/skills/play-games/SKILL.md', 'games-catalog/skills/play-games/agents/openai.yaml',
   ]);
   const example = files['games-catalog/skills/create-game/assets/blackout.html'];
   expect(example.byteLength).toBeLessThanOrEqual(96 * 1024);
