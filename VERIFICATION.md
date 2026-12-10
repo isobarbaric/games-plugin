@@ -1,0 +1,73 @@
+# Backend verification
+
+Status: **VERIFIED WITH LIMITATIONS** — local implementation checks pass. Hosted Postgres, OAuth provider integration and Vercel deployment were intentionally not connected at the user's request.
+
+Environment: Node.js 24.18.0, pnpm 9.15.0, macOS. Target checkout: `/Users/krish/Documents/ChatGPT/chatgpt-plugin 2`. At implementation verification time, the repository had an unborn `main` branch and no baseline commit; all source files were new and untracked. PR preparation subsequently created an empty `main` baseline and a feature branch; no published history was rewritten.
+
+Skills applied: build-backend, build-migrations, name-software-concepts, write-code-comments, and verify-implementation. The supplied catalog skills were used; no Cursor-only skills were loaded.
+
+## Evidence matrix
+
+| Contract | Enforcement | Evidence | Result |
+| --- | --- | --- | --- |
+| Six tools and validated arguments | MCP transport and Zod | Real HTTP Request/Response calls through mcp-handler; exact tools/list; valid/invalid calls | Pass |
+| Draft/private ownership isolation | Service and scoped SQL | Owner versus other owner/anonymous reads and updates; forged metadata denied | Pass |
+| Publication requirements and lifecycle | Service, database CHECK | Missing description, published edits, unpublish draft, repeated publish | Pass |
+| Required play mode, two allowed values | Schema and database CHECK | Direct SQL invalid mode rejected; MCP invalid mode rejected | Pass |
+| Search and pagination cannot leak drafts | Repository predicates | Public versus owned search; pagination without duplicates; cursor scope mismatch; literal SQL-like query | Pass |
+| Listing version guards | Transaction, row lock and conditional update | Stale edit rejected; two competing edits yield one success; no-op does not increment | Pass in embedded Postgres |
+| Retry-safe creation | Advisory lock, unique request key, transaction | Same-input retry, conflicting reuse, separate owners | Pass in embedded Postgres |
+| Atomic creation | Service-owned transaction | Failure injected between listing and request record; rollback and retry | Pass |
+| Migration integrity and recovery | Transaction, checksum ledger | Fresh apply, repeated apply, injected interruption rolls back DDL, subsequent retry succeeds | Pass |
+| Verified identity | jose JWT verification | Signature, issuer, audience, expiry, missing config and forged user header checks | Pass with locally signed test keys |
+| Build/type correctness | TypeScript and Next.js | Commands below | Pass |
+| Deterministic contracts | code-contracts general profile | All 12 TypeScript files, zero diagnostics | Pass |
+| Hosted driver, network/TLS, multi-process locks | pg, hosted Postgres, provider | No external service connected | Not run |
+| Real OAuth linking and ChatGPT user sign-in | Future identity provider | No provider provisioned | Not run |
+| Vercel deployment | Vercel platform | Configuration and local production build only | Not deployed |
+
+## Commands and results
+
+All target commands ran from the target checkout:
+
+- `pnpm test`: exit 0; 10 tests passed in one suite. Tests execute SQL against PGlite's embedded Postgres engine, not a mocked repository. Its single-process environment does not prove hosted network or cross-process lock behavior.
+- `pnpm typecheck`: exit 0.
+- `pnpm build`: exit 0; Next.js 16.5.1 generated `/api/mcp` and `/.well-known/oauth-protected-resource` as dynamic server routes.
+- `git diff --check`: exit 0; limited usefulness because this initial checkout consists of untracked files.
+
+Required deterministic lint:
+
+```sh
+node /Users/krish/Desktop/code/software-engineering/packages/code-contracts/bin/code-contracts.js check \
+  --repo '/Users/krish/Documents/ChatGPT/chatgpt-plugin 2' \
+  --all --profile general --format json
+```
+
+Exit 0, diagnostics `[]`. `--all` establishes the initial repository baseline because there is no commit to supply to `--changed-since`; it covers exactly this task's new code.
+
+Tool checkout revision: `4ec04f7853957c456198d8debafedbc057bc98c0`. Pre-existing local changes were present in the tool README and Python rules/tests (`no_name_mangled_service_init_attributes`, and package `__init__.py` files); they were left untouched. The checked target sources are TypeScript.
+
+Checked files:
+
+- `app/.well-known/oauth-protected-resource/route.ts`
+- `app/api/mcp/route.ts`
+- `next-env.d.ts`
+- `scripts/migrate.ts`
+- `src/auth.ts`
+- `src/database.ts`
+- `src/mcp.ts`
+- `src/migrations.ts`
+- `src/model.ts`
+- `src/repository.ts`
+- `src/service.ts`
+- `tests/catalog.test.ts`
+
+## Limits and decisions
+
+- Public publication means metadata discoverability. Executable hosting, runtime binding and playability checks are deferred, as is the plugin UI.
+- JWT verification and OAuth resource discovery are prepared; no identity provider or sign-in flow is created. Private operations fail closed without a verified principal.
+- The migration is the first schema, with no legacy data or mixed-version deployment. It creates new tables and indexes transactionally. No destructive downgrade is provided; shipped corrections must use a new forward migration.
+- Search is bounded in result size but uses substring scanning. The current owner/catalog indexes support scope and pagination; larger catalogs may require measured search indexing work.
+- Next.js builds and tests made no deployment, database-provider, or identity-provider calls. Package installation downloaded public dependencies. The local pnpm configuration emitted an unresolved GITHUB_TOKEN warning; public dependency installation and all checks succeeded without exposing credentials.
+
+PR preparation reran the same CLI with `--changed-since main` against the new empty baseline `6665e1a` (replacing `--all`). Exit 0; the same 12 TypeScript files were checked with zero diagnostics.

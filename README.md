@@ -1,0 +1,85 @@
+# Games Catalog backend
+
+Six MCP tools backed by Postgres, prepared for Vercel's Node.js runtime. No Vercel project, database, identity provider, or plugin has been provisioned or connected.
+
+## Run locally
+
+Requires Node.js 24 and pnpm 9.15.0.
+
+```sh
+pnpm install --frozen-lockfile
+pnpm test
+pnpm typecheck
+pnpm build
+```
+
+Copy `.env.example` to `.env.local`, configure a Postgres database, and run:
+
+```sh
+node --env-file=.env.local --import tsx scripts/migrate.ts
+pnpm dev
+```
+
+The HTTP MCP endpoint is `/api/mcp`. `pnpm migrate` also works when `DATABASE_URL` is already exported. Database creation is an operator step; migrations are not run during builds or requests.
+
+## Tool contract
+
+| Tool | Input |
+| --- | --- |
+| `list_listings` | Optional `query`, `owned_only` (false), `cursor`, `limit` (20; maximum 100). |
+| `get_listing` | `id`. |
+| `create_listing` | `request_key` (UUID), `title`, `play_mode`; optional `description`, `thumbnail_url`, `tags`. |
+| `update_listing` | `id`, `expected_version`, `changes` containing only editable metadata. |
+| `publish_listing` | `id`, `expected_version`. |
+| `unpublish_listing` | `id`, `expected_version`. |
+
+Results use `structuredContent.data` and matching JSON text. Lists contain `listings` and `next_cursor`; mutations and get return one listing. Domain failures return MCP `isError` with a stable `code` and message. Unknown fields and invalid input are rejected.
+
+`play_mode` is required, with no default: `solo` or `multiplayer`. Multiplayer means exactly two players. There are no player-limit fields.
+
+Listings contain `id`, `owner_id`, `title`, `description`, `thumbnail_url`, `tags`, `play_mode`, `status`, `version`, `created_at`, and `updated_at`. Description includes instructions. Tags are trimmed, lowercased, deduplicated and sorted. Thumbnail URLs must use HTTPS; the server does not fetch them.
+
+- Creation produces a private `draft`. Ownership comes only from verified request identity.
+- `owned_only=false` returns published listings; true returns only the caller's listings in every state. Search is literal case-insensitive title/description substring matching.
+- Pagination orders by immutable creation time and ID. Cursors bind to query and owner scope. Concurrent catalog changes are visible; pagination is not a snapshot.
+- Drafts and unpublished listings are visible only to their owner. Missing and inaccessible IDs have the same not-found result.
+- Publishing requires a nonblank description. It publishes listing metadata only; game execution and runtime eligibility checks are deferred.
+- Published metadata edits take effect immediately. They cannot clear the required description.
+- Unpublishing preserves identity and data. Drafts cannot be unpublished. Repeated publication/unpublication is a no-op.
+- Actual metadata/status changes increment `version`. Conflicting writes fail; an already-satisfied request returns the current row without incrementing. Version refers to listing metadata, never game code.
+- Creation retries use a durable owner-scoped request key. Reusing it with different normalized input conflicts; matching retries return the existing listing's current state.
+
+## Ownership and authentication
+
+Anonymous callers may read published listings. Owned reads and all writes require an authenticated principal. Incoming tool arguments, custom user headers, and `openai/subject` metadata never establish ownership.
+
+The optional JWT resource-server adapter verifies signature, issuer, audience, subject, issued-at presence and expiry using a configured HTTPS JWKS endpoint. It accepts RS256/ES256. Identity is the issuer/subject pair. Without auth configuration, private operations remain unavailable; there is no development identity bypass.
+
+`/.well-known/oauth-protected-resource` publishes configured authorization-server discovery. Missing authentication on a private tool returns `mcp/www_authenticate`. Invalid bearer credentials receive HTTP 401. Configuring a compatible OAuth authorization server and its user sign-in remains deployment work; this repository does not implement an authorization server or provision accounts.
+
+OpenAI distinguishes client metadata from authenticated end-user authorization: [plugin authentication](https://developers.openai.com/plugins/build/auth). The HTTP transport uses Vercel's [mcp-handler](https://github.com/vercel-labs/mcp-handler).
+
+## Vercel preparation
+
+When external setup is authorized:
+
+1. Create a Vercel project using this directory and Node.js 24.
+2. Connect a durable Postgres database. Use a provider-supported pooled connection string with verified TLS; never disable certificate verification.
+3. Configure `DATABASE_URL` and the canonical `MCP_RESOURCE_URL` in the relevant Vercel environment. Keep preview databases separate from production.
+4. Configure `AUTH_ISSUER`, `AUTH_AUDIENCE`, and `AUTH_JWKS_URL` once sign-in is chosen. The issuer must support the MCP client's OAuth requirements.
+5. Apply migrations once with the deployment database credentials, then deploy using the included `vercel.json`.
+6. Verify HTTP discovery, public reads, authenticated ownership isolation, and a full listing lifecycle before connecting the plugin.
+
+Requests with an Origin header must match the canonical resource origin. Browser cross-origin access is not enabled; ChatGPT's server-to-server MCP requests do not need it. Responses are not cacheable.
+
+## Schema rollout and recovery
+
+`001_listings` is the initial migration on an empty application database. It creates `game_listings`, owner/catalog indexes and `listing_create_requests`; the runner creates `schema_migrations`. No existing data or application version needs a compatibility window or backfill.
+
+DDL and the checksum marker commit together under a transaction-scoped advisory lock. Failure rolls the migration back; rerunning applies it or verifies the checksum. DDL takes locks on the new tables; no existing application table is scanned or rewritten. Run before serving traffic. Preserve applied migrations and add forward migrations for corrections. No destructive downgrade is supplied.
+
+Metadata/status writes lock the owned row and check version within a service-owned transaction. Creation serializes the owner/request key with an advisory lock and commits the listing and request record together.
+
+## Verification
+
+See `VERIFICATION.md` for checks, coverage, and deployment limitations.
