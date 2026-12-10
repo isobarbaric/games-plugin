@@ -3,6 +3,7 @@ import { mkdir, readFile, writeFile } from "node:fs/promises";
 const result = await build({
   entryPoints: ["ui/main.tsx"],
   bundle: true,
+  loader: { ".png": "dataurl" },
   write: false,
   minify: true,
   platform: "browser",

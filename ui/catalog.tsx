@@ -1,5 +1,6 @@
 import { useState, useSyncExternalStore } from "react";
 import { CatalogStore, type CatalogSnapshot } from "./catalog-store";
+import { CatalogEmpty } from "./catalog-empty";
 import { CatalogToolbar } from "./catalog-toolbar";
 import { GameCard } from "./game-card";
 import { GameFeed } from "./game-feed";
@@ -51,7 +52,7 @@ export function Catalog({ store }: CatalogProps) {
         </button>
       </nav>
       <div className="section-heading">
-        <h2>{state.request.owned_only ? "My Games" : "Browse Games"}</h2>
+        <h2>{state.request.owned_only ? "My Games" : "All Games"}</h2>
         <span className="meta">
           {state.data?.listings.length ?? 0} on this page
         </span>
@@ -73,10 +74,7 @@ export function Catalog({ store }: CatalogProps) {
         </div>
       )}
       {state.data?.listings.length === 0 && (
-        <div className="empty">
-          <h3>No games found</h3>
-          <p>Try a different search or browse All Games.</p>
-        </div>
+        <CatalogEmpty request={state.request} onReset={() => search({})} />
       )}
       {state.data && (
         <>

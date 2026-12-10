@@ -168,34 +168,8 @@ button[aria-pressed="true"] {
   display: block;
   border-radius: 13px;
 }
-.placeholder {
-  background: #203b32;
-  color: #c1d9cb;
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  justify-content: center;
-  gap: 10px;
-}
-.placeholder svg {
-  width: 42%;
-  max-width: 140px;
-  fill: none;
-  stroke: currentColor;
-  stroke-width: 5;
-  stroke-linecap: round;
-  stroke-linejoin: round;
-}
-.placeholder span {
-  font-size: 11px;
-}
-.game-card:nth-child(3n + 2) .placeholder {
-  background: #282846;
-  color: #c6c7f1;
-}
-.game-card:nth-child(3n) .placeholder {
-  background: #493329;
-  color: #efd2ba;
+.pixel-cover {
+  image-rendering: pixelated;
 }
 .pagination {
   display: flex;
@@ -274,10 +248,6 @@ button[aria-pressed="true"] {
   -webkit-box-orient: vertical;
   overflow: hidden;
   margin: 12px 0 20px;
-}
-.slide .placeholder {
-  justify-content: flex-start;
-  padding-top: 42px;
 }
 .action {
   background: #fff;
@@ -364,9 +334,6 @@ dialog p {
   }
   .games {
     gap: 24px 14px;
-  }
-  .placeholder span {
-    font-size: 10px;
   }
   .section-heading .meta {
     font-size: 12px;
