@@ -1,0 +1,301 @@
+:root {
+  color-scheme: dark;
+  font:
+    14px/1.45 Inter,
+    system-ui,
+    sans-serif;
+  background: #000;
+  color: #e5e5e5;
+}
+* {
+  box-sizing: border-box;
+}
+body {
+  margin: 0;
+}
+[hidden] {
+  display: none !important;
+}
+button,
+input {
+  font: inherit;
+}
+button,
+a {
+  color: inherit;
+}
+button {
+  cursor: pointer;
+}
+button:disabled {
+  opacity: 0.45;
+  cursor: default;
+}
+button:focus-visible,
+a:focus-visible,
+input:focus-visible,
+summary:focus-visible {
+  outline: 2px solid #bbb;
+  outline-offset: 2px;
+}
+.room {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) clamp(220px, 23vw, 320px);
+  height: 100vh;
+  height: 100dvh;
+}
+#machine {
+  background: #000;
+  min-height: 0;
+  min-width: 0;
+  display: grid;
+  place-items: center;
+  container-type: size;
+}
+.arena {
+  position: relative;
+  width: 100%;
+  height: 100%;
+  background: #000;
+  overflow: hidden;
+}
+#machine[data-session]:not([data-session=""]) .arena {
+  width: min(100cqw, 180cqh);
+  height: auto;
+  aspect-ratio: 36/20;
+}
+#game,
+#cursors {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  border: none;
+}
+#cursors {
+  pointer-events: none;
+  overflow: hidden;
+}
+.pointer {
+  position: absolute;
+  transform: translate(-1px, -2px);
+  white-space: nowrap;
+}
+.pointer svg {
+  width: 16px;
+  height: 20px;
+  fill: var(--pointer);
+  stroke: #161616;
+  vertical-align: top;
+}
+.pointer small {
+  background: var(--pointer);
+  color: #151515;
+  border-radius: 3px;
+  padding: 2px 5px;
+  display: inline-block;
+  margin: 14px 0 0 -4px;
+  font-size: 11px;
+}
+aside {
+  display: flex;
+  flex-direction: column;
+  min-height: 0;
+  background: #111;
+  border-left: 1px solid #292929;
+}
+.people,
+.chat {
+  padding: 16px;
+}
+.people {
+  border-bottom: 1px solid #292929;
+}
+.row,
+.person,
+#chatForm,
+.actions {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+h2 {
+  margin: 0;
+  font-size: 15px;
+  font-weight: 600;
+  letter-spacing: -0.02em;
+}
+.row h2 {
+  margin-right: auto;
+}
+.row button,
+.actions button,
+#copy,
+#demo {
+  border: 1px solid #383838;
+  border-radius: 5px;
+  background: #1b1b1b;
+  color: #d4d4d4;
+  padding: 4px 8px;
+  font-size: 12px;
+}
+button:hover:enabled {
+  color: white;
+  background: #2a2a2a;
+}
+#players {
+  margin-top: 10px;
+}
+.person {
+  min-height: 26px;
+  min-width: 0;
+}
+.avatar {
+  height: 7px;
+  width: 7px;
+  border-radius: 50%;
+  flex: none;
+}
+.person-name {
+  background: none;
+  border: none;
+  padding: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  font-size: 13px;
+}
+.you,
+.label,
+.score,
+.system {
+  color: #a0a0a0;
+  font-size: 12px;
+}
+.score {
+  margin-left: auto;
+}
+.chat {
+  display: flex;
+  flex-direction: column;
+  flex: 1;
+  min-height: 0;
+  gap: 12px;
+}
+#feed {
+  overflow: auto;
+  overflow-wrap: anywhere;
+  min-height: 0;
+  flex: 1;
+}
+#feed p {
+  margin: 0 0 8px;
+}
+#feed b {
+  margin-right: 6px;
+}
+input {
+  min-width: 0;
+  border: 1px solid #383838;
+  background: #191919;
+  color: #eee;
+  border-radius: 5px;
+  padding: 8px;
+}
+#chatForm {
+  border: 1px solid #383838;
+  background: #191919;
+  border-radius: 6px;
+  padding: 4px;
+}
+#message {
+  width: 100%;
+  border: 0;
+  background: none;
+  padding: 5px;
+}
+#send,
+.close {
+  background: none;
+  color: #ccc;
+  border: 0;
+  font-size: 19px;
+  padding: 2px 7px;
+}
+#offline {
+  color: #ccc;
+  font-size: 13px;
+}
+#offline a {
+  text-decoration: underline;
+}
+#toast {
+  display: none;
+  position: fixed;
+  bottom: 14px;
+  left: 14px;
+  padding: 9px 14px;
+  background: #292929;
+  color: white;
+  border-radius: 5px;
+}
+dialog {
+  max-width: min(390px, 92vw);
+  color: #eee;
+  background: #171717;
+  border: 1px solid #404040;
+  border-radius: 10px;
+  padding: 20px;
+}
+dialog::backdrop {
+  background: #000b;
+}
+.close {
+  float: right;
+}
+dialog p,
+dialog small,
+dialog summary {
+  color: #aaa;
+}
+dialog input {
+  width: 100%;
+  margin: 8px 0;
+}
+dialog label {
+  display: block;
+  margin-top: 12px;
+}
+dialog small {
+  display: block;
+  margin: 3px 0 12px;
+}
+.actions {
+  justify-content: flex-end;
+}
+#copy {
+  margin-top: 8px;
+}
+@media (max-width: 640px) {
+  .room {
+    grid-template-columns: 1fr;
+    grid-template-rows: minmax(185px, 48%) minmax(0, 1fr);
+  }
+  aside {
+    border-left: 0;
+    border-top: 1px solid #292929;
+  }
+  .people,
+  .chat {
+    padding: 10px 14px;
+  }
+  #players {
+    display: flex;
+    gap: 12px;
+    flex-wrap: wrap;
+    margin-top: 4px;
+  }
+  .chat {
+    gap: 8px;
+  }
+}
