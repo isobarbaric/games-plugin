@@ -1,0 +1,40 @@
+# Sidequest party arcade
+
+A self-hosted party for up to four browsers. The room shares chat, board-relative cursors, a pinned HTML cartridge, and an active round. One player runs the game. The server relays input and retains the latest full checkpoint for late joins and host migration.
+
+## Play
+
+From the repository’s `party/` directory, with Node.js 22 or newer, run `npm ci` and `npm start`, then open **http://localhost:4317**. The first browser creates a party. Use **Invite friends** to copy the room link. Other tabs can use the address from the browser bar. Devices on the same Wi-Fi can use the LAN invite when the host firewall permits port 4317.
+
+The party starts with a black screen, member cursors and chat. An invite link grants access without an account. **Any member** can choose **Upload HTML**, optionally attach a JSON rules/data file, and choose one self-contained HTML game. The upload starts a session immediately, pins the game and rules by content hash, and makes the uploader the initial simulation host. **Change game** replaces the session while preserving the party URL, members, and chat. Concurrent uploads from an outdated session are rejected.
+
+**Try Snake:** choose **Upload HTML → Try Neon Snake**, or select [snake.html](public/games/snake/1/snake.html). Each player steers with arrow keys, WASD, or a swipe. A guest joining mid-round spectates until the next round. Try closing the host tab with three players in the round: the remaining two continue. In a two-player match the remaining player wins when the other leaves.
+
+**Offline solo:** double-click the same Snake HTML, then choose **Start solo round**. All game code, styles, and artwork live in this file.
+
+Plain HTML opens on everyone's shared screen. Animated and interactive multiplayer games implement the bridge below to keep their changing state in sync. Optional JSON is exposed as `configure.rules` for the cartridge to interpret. A future AI author can produce the same HTML and JSON pair through this versioned session model.
+
+## Cartridge bridge
+
+Cartridges run in a scripts-only sandboxed iframe. The shell and cartridge exchange `postMessage` objects with `bridge: "sidequest/1"` and a `type`. Inside an embedded cartridge, send to `parent` using the parent origin from `document.referrer`. Accept messages from that parent window and origin. At top level, the Snake cartridge runs its own solo loop.
+
+| Direction | Type | Payload and behavior |
+| --- | --- | --- |
+| Game → shell | ready | Register after the game can receive messages. |
+| Shell → game | configure | Includes session, epoch, isHost, status, participants, connected IDs, and latest checkpoint or null. Stop any previous simulation. The host initializes from participants or restores the checkpoint. Guests render it. |
+| Game → shell | input | Send session and a game-defined value. The relay attaches the sender's player ID. |
+| Shell → host game | input | Includes session, epoch, id, and value. |
+| Host game → shell | checkpoint | Send session, epoch, strictly increasing integer tick, full serializable state and a finished flag. The server distributes accepted frames. |
+| Shell → game | render | Render the supplied state for this session. All clients receive the same accepted frame. |
+| Shell → game | members | Connected player IDs for this session. |
+| Shell → game | key | Keyboard key for a steering key pressed in the shell. The iframe can also capture its own keys and touch input. |
+| Game → shell | cursor | A point with x and y in [0,1] relative to the play surface, or null on pointer exit. |
+| Game → shell | summary | Optional score map keyed by player ID, with the session ID. |
+
+A checkpoint must include everything needed on the next tick, including any random-generator state and timers. The room checks the sender, session, generation, and tick before accepting authoritative updates. Host disconnect or eight seconds without host heartbeats can cause promotion. The successor resumes from the latest accepted tick. An input still in flight at handoff may be lost.
+
+## Deployment and checks
+
+The static assets and Colyseus WebSocket server share one Node process. Use `PORT` and `HOST` to change the default `0.0.0.0:4317` listener. For internet play, put the process behind an HTTPS reverse proxy with WebSocket upgrades and share its public room URL. Rooms, chat, uploaded HTML (up to 96 KiB), and checkpoints live in memory. They expire when the last member leaves or the server restarts.
+
+Run `npm test` for the relay integration checks. The server keeps the uploaded HTML and optional rules together for the duration of the session.
