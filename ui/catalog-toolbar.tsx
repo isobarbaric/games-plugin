@@ -42,10 +42,10 @@ export function CatalogFilters({ request, onSearch }: CatalogToolbarProps) {
   return (
     <div className="filters" aria-label="Listing visibility">
       <button aria-pressed={!request.owned_only} onClick={all}>
-        Published games
+        Discover
       </button>
       <button aria-pressed={!!request.owned_only} onClick={owned}>
-        Editable listings
+        My Games
       </button>
     </div>
   );
