@@ -1,6 +1,6 @@
 # Sidequest
 
-A collaborative game player in a ChatGPT Plugin — build, share, and play real-time multiplayer web games directly inside ChatGPT while waiting on coding agents.
+A collaborative game player in a ChatGPT Plugin. Build, share, and play real-time multiplayer web games directly inside ChatGPT while waiting on coding agents.
 
 4th Place & Best Codex Extension at the **OpenAI Built for ChatGPT Hackathon** (San Francisco, Dec 2026).
 
